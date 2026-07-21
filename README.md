@@ -12,6 +12,8 @@
 - Roadmap, progress, XP, glossary, hints และเฉลยทุกข้อ
 - ตัวอักษรขนาดใหญ่พิเศษ: เนื้อหา 18px, Guide 19px, โค้ด 17px และ responsive game-like UI สำหรับ desktop/mobile
 - Cyber Archipelago Pixel RPG World Map and Quest/Battle Lab interface
+- Interactive ocean map composed from local island artwork; islands enlarge on hover/focus
+- Final Boss island unlocks after all 25 Lab exercises are complete
 - Light/Night Mode follows the system on first use and remembers an explicit choice
 - Compile/Test statuses and all test-case labels are Thai
 - Original code-native Byte Guardian and biome emblems
