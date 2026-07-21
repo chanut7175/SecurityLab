@@ -25,6 +25,7 @@ pnpm-debug.log*
 .superpowers/
 .codex/
 .agents/
+.worktrees/
 SKILL.md
 
 # Editor and OS files
