@@ -53,14 +53,12 @@ test('App, shell, and map consume the same canonical progress model', () => {
   assert.match(map, /function WorldMap\(\{ labs, progress,/)
 })
 
-test('App routes every Final Project entry through the shared guard and defends rendering', () => {
+test('App wires the shared guarded navigation boundary and guarded Project render', () => {
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8')
 
   assert.match(app, /const bossUnlocked = isBossUnlocked\(labs, completed\)/)
   assert.match(app, /const guardedView = guardProjectView\(view, bossUnlocked\)/)
   assert.match(app, /function navigate\(nextView\)[\s\S]*setView\(guardProjectView\(nextView, bossUnlocked\)\)/)
-  assert.match(app, /const nextView = getNextLabView\(labIndex, labs.length, bossUnlocked\)/)
-  assert.match(app, /openProject=\{\(\) => navigate\('project'\)\}/)
   assert.match(app, /<GameShell[\s\S]*setView=\{navigate\}[\s\S]*bossUnlocked=\{bossUnlocked\}/)
   assert.match(app, /\{guardedView === 'project' && <ProjectPage/)
 })

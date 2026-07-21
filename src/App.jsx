@@ -14,7 +14,7 @@ import CodeBattleConsole from './components/game/CodeBattleConsole'
 import BattleLog from './components/game/BattleLog'
 import LearningTools from './components/game/LearningTools'
 import { BiomeEmblem } from './components/game/PixelArt'
-import { guardProjectView, getNextLabView, isBossUnlocked } from './components/game/map-model'
+import { createNextMissionHandler, guardProjectView, isBossUnlocked } from './components/game/map-model'
 
 
 function formatOutput(value) {
@@ -165,11 +165,13 @@ export default function App() {
     setCompletedItems((items) => canonicalizeProgress([...items, id]))
   }
 
-  function goNextLab() {
-    const nextView = getNextLabView(labIndex, labs.length, bossUnlocked)
-    if (nextView === 'lab') openLab(labIndex + 1, 0)
-    else navigate(nextView)
-  }
+  const goNextLab = createNextMissionHandler({
+    labIndex,
+    labCount: labs.length,
+    bossUnlocked,
+    openLab,
+    navigate,
+  })
 
   return (
     <GameShell

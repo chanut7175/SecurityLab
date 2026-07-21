@@ -54,3 +54,31 @@ test('routes the final Lab next path to the map while locked and project when un
   assert.equal(mapModel.getNextLabView?.(4, labs.length, false), 'map')
   assert.equal(mapModel.getNextLabView?.(4, labs.length, true), 'project')
 })
+
+test('Lab 5 Next Mission controller blocks locked Boss entry and enters when unlocked', () => {
+  const lockedActions = []
+  const lockedNext = mapModel.createNextMissionHandler?.({
+    labIndex: labs.length - 1,
+    labCount: labs.length,
+    bossUnlocked: false,
+    openLab: (...args) => lockedActions.push(['lab', ...args]),
+    navigate: (view) => lockedActions.push(['view', view]),
+  })
+
+  assert.equal(typeof lockedNext, 'function')
+  lockedNext()
+  assert.deepEqual(lockedActions, [['view', 'map']])
+
+  const unlockedActions = []
+  const unlockedNext = mapModel.createNextMissionHandler?.({
+    labIndex: labs.length - 1,
+    labCount: labs.length,
+    bossUnlocked: true,
+    openLab: (...args) => unlockedActions.push(['lab', ...args]),
+    navigate: (view) => unlockedActions.push(['view', view]),
+  })
+
+  assert.equal(typeof unlockedNext, 'function')
+  unlockedNext()
+  assert.deepEqual(unlockedActions, [['view', 'project']])
+})

@@ -30,7 +30,7 @@ export default function IslandNode({
       aria-disabled={locked || undefined}
       onClick={() => onSelect(mission.id)}
     >
-      <img src={image} alt="" draggable="false" />
+      <img src={image} alt="" draggable="false" loading="lazy" decoding="async" />
       <span className="island-marker" aria-hidden="true">{marker}</span>
       <span className="island-caption">{mission.worldName}</span>
       {state === 'completed' && <span className="island-state-badge" aria-hidden="true">✓</span>}

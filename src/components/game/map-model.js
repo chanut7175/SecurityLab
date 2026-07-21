@@ -36,3 +36,17 @@ export function getNextLabView(labIndex, labCount, bossUnlocked) {
   if (labIndex < labCount - 1) return 'lab'
   return guardProjectView('project', bossUnlocked)
 }
+
+export function createNextMissionHandler({
+  labIndex,
+  labCount,
+  bossUnlocked,
+  openLab,
+  navigate,
+}) {
+  return function handleNextMission() {
+    const nextView = getNextLabView(labIndex, labCount, bossUnlocked)
+    if (nextView === 'lab') openLab(labIndex + 1, 0)
+    else navigate(nextView)
+  }
+}

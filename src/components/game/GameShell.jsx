@@ -31,7 +31,9 @@ export default function GameShell({ view, setView, progress, bossUnlocked = fals
                 className={`${view === id ? 'active' : ''}${locked ? ' is-locked' : ''}`.trim()}
                 type="button"
                 key={id}
-                onClick={() => setView(id)}
+                onClick={() => {
+                  if (!locked) setView(id)
+                }}
                 aria-label={locked ? `${label} ล็อกอยู่` : label}
                 aria-disabled={locked || undefined}
                 disabled={locked}

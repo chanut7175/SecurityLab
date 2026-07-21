@@ -3,16 +3,17 @@ import assert from 'node:assert/strict'
 import React from 'react'
 import { finalProject, labs } from '../src/data/course.js'
 import { createProgressModel } from '../src/progress.js'
+import { getMissionState } from '../src/components/game/map-model.js'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
+import { findHostElements } from './react-elements.js'
 
 let server
 let WorldMap
-let getMissionState
 
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
-  ;({ default: WorldMap, getMissionState } = await server.ssrLoadModule('/src/components/game/WorldMap.jsx'))
+  ;({ default: WorldMap } = await server.ssrLoadModule('/src/components/game/WorldMap.jsx'))
 })
 
 after(async () => server?.close())
@@ -85,9 +86,11 @@ test('renders the ocean, five Lab islands, and a locked Boss island', () => {
   }))
   assert.match(html, /bgwater\.png/)
   for (let number = 1; number <= 5; number += 1) {
-    assert.match(html, new RegExp(`island${number}-transparent\\.png`))
+    assert.match(html, new RegExp(`island${number}-desktop\\.webp`))
+    assert.match(html, new RegExp(`island${number}-thumb\\.webp`))
   }
-  assert.match(html, /islandboss-transparent\.png/)
+  assert.match(html, /islandboss-desktop\.webp/)
+  assert.match(html, /islandboss-thumb\.webp/)
   assert.match(html, /เลือก Boss Fortress สถานะ ล็อกอยู่/)
   assert.match(html, /aria-disabled="true"/)
   assert.match(html, /ผ่าน Lab 1–5 ให้ครบเพื่อปลดล็อก/)
@@ -106,4 +109,92 @@ test('unlocks the Boss entry after exactly 25 Lab exercises', () => {
   assert.match(html, /เลือก Boss Fortress สถานะ พร้อมเล่น/)
   assert.doesNotMatch(html, /ผ่าน Lab 1–5 ให้ครบเพื่อปลดล็อก/)
   assert.match(html, />เข้าสู่ Final Boss</)
+})
+
+function worldMapElement({ completedIds, selectedId = finalProject.id, onSelect, onEnterProject, labRecords = labs }) {
+  return React.createElement(WorldMap, {
+    labs: labRecords,
+    progress: createProgressModel(completedIds),
+    selectedId,
+    onSelect,
+    onEnterLab() {},
+    onEnterProject,
+  })
+}
+
+test('locked desktop/mobile Boss selection never enters through the Mission Card', () => {
+  const selections = []
+  let projectEntries = 0
+  const root = worldMapElement({
+    completedIds: [],
+    onSelect: (id) => selections.push(id),
+    onEnterProject: () => { projectEntries += 1 },
+  })
+  const buttons = findHostElements(root, (element) => element.type === 'button')
+  const bossSelectors = buttons.filter((element) =>
+    element.props['aria-label'] === 'เลือก Boss Fortress สถานะ ล็อกอยู่',
+  )
+  const entry = buttons.find((element) => element.props.className?.includes('enter-mission'))
+
+  assert.equal(bossSelectors.length, 2, 'desktop island and mobile row both select the Boss card')
+  bossSelectors.forEach((button) => button.props.onClick())
+  entry.props.onClick?.()
+  assert.deepEqual(selections, [finalProject.id, finalProject.id])
+  assert.equal(entry.props.disabled, true)
+  assert.equal(projectEntries, 0)
+})
+
+test('unlocked desktop/mobile Boss selection enters through the Mission Card callback', () => {
+  const selections = []
+  let projectEntries = 0
+  const root = worldMapElement({
+    completedIds: labProgressIds,
+    onSelect: (id) => selections.push(id),
+    onEnterProject: () => { projectEntries += 1 },
+  })
+  const buttons = findHostElements(root, (element) => element.type === 'button')
+  const bossSelectors = buttons.filter((element) =>
+    element.props['aria-label'] === 'เลือก Boss Fortress สถานะ พร้อมเล่น',
+  )
+  const entry = buttons.find((element) => element.props.className?.includes('enter-mission'))
+
+  assert.equal(bossSelectors.length, 2, 'desktop island and mobile row both select the Boss card')
+  bossSelectors.forEach((button) => button.props.onClick())
+  assert.deepEqual(selections, [finalProject.id, finalProject.id])
+  assert.equal(entry.props.disabled, false)
+  entry.props.onClick()
+  assert.equal(projectEntries, 1)
+})
+
+test('derives locked Boss readiness total from the supplied Lab records', () => {
+  const html = renderToStaticMarkup(worldMapElement({
+    completedIds: [],
+    labRecords: [lab],
+    onSelect() {},
+    onEnterProject() {},
+  }))
+
+  assert.match(html, /ผ่านแล้ว 0 จาก 2 ภารกิจ/)
+  assert.match(html, />0\/2 COMPLETE</)
+  assert.doesNotMatch(html, />0\/25 COMPLETE</)
+})
+
+test('uses responsive WebP variants with lazy asynchronous image work', () => {
+  const root = worldMapElement({
+    completedIds: [],
+    onSelect() {},
+    onEnterProject() {},
+  })
+  const images = findHostElements(root, (element) =>
+    element.type === 'img' && element.props.src.includes('/imgs/map/island'),
+  )
+  const desktop = images.filter((image) => image.props.src.includes('-desktop.webp'))
+  const thumbnails = images.filter((image) => image.props.src.includes('-thumb.webp'))
+
+  assert.equal(desktop.length, 6)
+  assert.equal(thumbnails.length, 6)
+  for (const image of images) {
+    assert.equal(image.props.loading, 'lazy')
+    assert.equal(image.props.decoding, 'async')
+  }
 })

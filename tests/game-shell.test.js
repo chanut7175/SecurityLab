@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
 import { labs } from '../src/data/course.js'
 import { createProgressModel } from '../src/progress.js'
+import { findHostElements } from './react-elements.js'
 
 let server
 let GameShell
@@ -29,6 +30,17 @@ function renderShell({ bossUnlocked = false, progress = createProgressModel([]) 
     theme: 'light',
     onToggleTheme() {},
   }, React.createElement('p', null, 'Game stage')))
+}
+
+function createShellElement({ bossUnlocked = false, setView = () => {} } = {}) {
+  return React.createElement(GameShell, {
+    view: 'map',
+    setView,
+    progress: createProgressModel(bossUnlocked ? completedLabIds : []),
+    bossUnlocked,
+    theme: 'light',
+    onToggleTheme() {},
+  }, React.createElement('p', null, 'Game stage'))
 }
 
 test('renders the pixel game navigation, status, theme control, and content', () => {
@@ -59,4 +71,27 @@ test('enables the Final Boss sidebar entry after all 25 Lab exercises', () => {
   assert.match(html, /aria-label="Final Boss"/)
   assert.doesNotMatch(html, /Final Boss ล็อกอยู่/)
   assert.doesNotMatch(html, /disabled=""/)
+})
+
+test('sidebar Final Boss callback blocks locked entry and navigates when unlocked', () => {
+  const requestedViews = []
+  const lockedButton = findHostElements(
+    createShellElement({ setView: (view) => requestedViews.push(view) }),
+    (element) => element.props['aria-label'] === 'Final Boss ล็อกอยู่',
+  ).at(0)
+
+  assert.ok(lockedButton)
+  assert.equal(lockedButton.props.disabled, true)
+  lockedButton.props.onClick()
+  assert.deepEqual(requestedViews, [])
+
+  const unlockedButton = findHostElements(
+    createShellElement({ bossUnlocked: true, setView: (view) => requestedViews.push(view) }),
+    (element) => element.props['aria-label'] === 'Final Boss',
+  ).at(0)
+
+  assert.ok(unlockedButton)
+  assert.equal(unlockedButton.props.disabled, false)
+  unlockedButton.props.onClick()
+  assert.deepEqual(requestedViews, ['project'])
 })

@@ -9,16 +9,22 @@ import {
   MAP_NODE_LAYOUT,
 } from './map-model'
 import bgwater from '../../imgs/bgwater.png'
-import island1 from '../../imgs/map/island1-transparent.png'
-import island2 from '../../imgs/map/island2-transparent.png'
-import island3 from '../../imgs/map/island3-transparent.png'
-import island4 from '../../imgs/map/island4-transparent.png'
-import island5 from '../../imgs/map/island5-transparent.png'
-import islandBoss from '../../imgs/map/islandboss-transparent.png'
+import island1 from '../../imgs/map/island1-desktop.webp'
+import island2 from '../../imgs/map/island2-desktop.webp'
+import island3 from '../../imgs/map/island3-desktop.webp'
+import island4 from '../../imgs/map/island4-desktop.webp'
+import island5 from '../../imgs/map/island5-desktop.webp'
+import islandBoss from '../../imgs/map/islandboss-desktop.webp'
+import island1Thumb from '../../imgs/map/island1-thumb.webp'
+import island2Thumb from '../../imgs/map/island2-thumb.webp'
+import island3Thumb from '../../imgs/map/island3-thumb.webp'
+import island4Thumb from '../../imgs/map/island4-thumb.webp'
+import island5Thumb from '../../imgs/map/island5-thumb.webp'
+import islandBossThumb from '../../imgs/map/islandboss-thumb.webp'
 
-export { getMissionState } from './map-model'
 
 const LAB_ISLANDS = [island1, island2, island3, island4, island5]
+const LAB_THUMBNAILS = [island1Thumb, island2Thumb, island3Thumb, island4Thumb, island5Thumb]
 const STATE_LABELS = {
   completed: 'ผ่านแล้ว',
   active: 'กำลังทำ',
@@ -33,11 +39,13 @@ export default function WorldMap({ labs, progress, selectedId, onSelect, onEnter
   const active = labs.find((lab) => lab.exercises.some((exercise) => !completed.has(exercise.id))) ?? labs.at(-1)
   const bossUnlocked = isBossUnlocked(labs, completed)
   const bossState = getBossState(completed, bossUnlocked)
-  const completedLabExercises = labs.reduce(
-    (sum, lab) => sum + lab.exercises.filter((exercise) => completed.has(exercise.id)).length,
-    0,
+  const bossReadiness = labs.reduce(
+    (readiness, lab) => ({
+      done: readiness.done + lab.exercises.filter((exercise) => completed.has(exercise.id)).length,
+      total: readiness.total + lab.exercises.length,
+    }),
+    { done: 0, total: 0 },
   )
-  const bossReadiness = { done: completedLabExercises, total: 25 }
   const selectedIsFinal = selected?.id === finalProject.id
 
   return (
@@ -92,7 +100,13 @@ export default function WorldMap({ labs, progress, selectedId, onSelect, onEnter
                   aria-label={`เลือก ${lab.worldName} สถานะ ${STATE_LABELS[state]}`}
                   onClick={() => onSelect(lab.id)}
                 >
-                  <img className="mobile-island-thumb" src={LAB_ISLANDS[index]} alt="" />
+                  <img
+                    className="mobile-island-thumb"
+                    src={LAB_THUMBNAILS[index]}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span aria-hidden="true">{index + 1}</span>
                   <strong>{lab.worldName}</strong>
                   <small>{STATE_LABELS[state]}</small>
@@ -106,7 +120,13 @@ export default function WorldMap({ labs, progress, selectedId, onSelect, onEnter
               aria-disabled={!bossUnlocked || undefined}
               onClick={() => onSelect(finalProject.id)}
             >
-              <img className="mobile-island-thumb" src={islandBoss} alt="" />
+              <img
+                className="mobile-island-thumb"
+                src={islandBossThumb}
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
               <span aria-hidden="true">B</span>
               <strong>Boss Fortress</strong>
               <small>{STATE_LABELS[bossState]}</small>
