@@ -65,3 +65,9 @@ test('keeps active island state visible when reduced motion is enabled', () => {
   assert.doesNotMatch(motion, /@keyframes node-pulse\s*\{[^}]*stroke-width/)
   assert.match(motion, /@media\s*\(prefers-reduced-motion:\s*reduce\)/)
 })
+
+test('keeps the ocean frame fitted to the aspect-ratio map', () => {
+  assert.match(map, /\.world-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*310px/)
+  assert.match(map, /\.archipelago-frame\s*\{[^}]*align-self:\s*start/)
+  assert.match(map, /\.island-map\s*\{[^}]*aspect-ratio:\s*1672\s*\/\s*941/)
+})
