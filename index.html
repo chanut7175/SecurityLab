@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Secure Quest เกมฝึกพื้นฐาน Web Security ผ่าน 25 โจทย์และ Final Project" />
+    <meta name="theme-color" content="#f7f4eb" />
+    <title>Secure Quest — Web Security Learning Game</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      (() => {
+        const themeKey = 'secure-quest-theme'
+        let savedTheme = null
+
+        try {
+          savedTheme = window.localStorage.getItem(themeKey)
+        } catch {
+          savedTheme = null
+        }
+
+        const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches
+        const theme = savedTheme === 'light' || savedTheme === 'dark'
+          ? savedTheme
+          : prefersDark ? 'dark' : 'light'
+
+        document.documentElement.dataset.theme = theme
+      })()
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
