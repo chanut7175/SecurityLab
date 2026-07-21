@@ -1,16 +1,20 @@
 :root { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 .game-shell, .pixel-frame, .quest-log, .learning-guide, .battle-log, button { transition: color 160ms steps(2), background-color 160ms steps(2), border-color 160ms steps(2), box-shadow 160ms steps(2); }
-.map-node--active { animation: node-float 1.8s steps(3) infinite; transform-box: fill-box; transform-origin: center; }
-.map-node--active rect { animation: node-pulse 1.2s steps(2) infinite; }
+.island-node--active:not(:hover):not(:focus-visible) { animation: island-float 1.8s steps(3) infinite; }
+.island-node--active .island-marker { animation: node-pulse 1.2s steps(2) infinite; }
 .pixel-loader { display: block; width: 160px; height: 14px; border: 2px solid currentColor; background: linear-gradient(90deg, var(--pixel-accent) 0 34%, transparent 34%); animation: loader-sweep .8s steps(4) infinite; }
 .test-list article { animation: result-enter 240ms steps(3) both; animation-delay: calc(var(--result-index) * 70ms); }
 .victory-banner { animation: victory-pop 420ms steps(4) both; }
-@keyframes node-float { 50% { translate: 0 -2px; } }
+@keyframes island-float { 50% { transform: translateY(-5px); } }
 @keyframes node-pulse { 50% { stroke-width: 2; } }
 @keyframes loader-sweep { to { background-position: 160px 0; } }
 @keyframes result-enter { from { opacity: 0; translate: 0 8px; } }
 @keyframes victory-pop { 0% { scale: .96; } 60% { scale: 1.02; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .island-node:is(:hover, :focus-visible) {
+    transform: none;
+    filter: none;
+  }
 }

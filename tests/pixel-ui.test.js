@@ -20,7 +20,7 @@ test('defines both semantic theme palettes', () => {
 
 test('provides pixel focus, map, lab, and console contracts', () => {
   assert.match(shell, /:focus-visible/)
-  assert.match(map, /\.archipelago-map/)
+  assert.match(map, /\.island-map/)
   assert.match(lab, /\.learning-guide/)
   assert.match(lab, /\.battle-workbench/)
   assert.match(lab, /\.battle-log/)
@@ -42,5 +42,19 @@ test('turns off decorative motion for reduced-motion users', () => {
 })
 
 test('keeps all mobile mission button content on one explicit grid row', () => {
-  assert.match(responsive, /\.mobile-quest-path button\s*\{[^}]*grid-template-columns:\s*42px minmax\(0,\s*1fr\) auto/)
+  assert.match(responsive, /\.mobile-quest-path button\s*\{[^}]*grid-template-columns:\s*42px 36px minmax\(0,\s*1fr\) auto/)
+})
+test('composes the art map and enlarges only the hovered or focused island', () => {
+  assert.match(map, /\.island-map\s*\{[^}]*background-image:\s*var\(--ocean-background\)/)
+  assert.match(map, /\.island-node\s*\{[^}]*position:\s*absolute/)
+  assert.match(map, /\.island-node:is\(:hover,\s*:focus-visible\)\s*\{[^}]*scale\(1\.12\)/)
+  assert.match(map, /\.island-node--locked/)
+  assert.match(map, /\.island-routes/)
+})
+
+test('keeps island state understandable with reduced motion and mobile thumbnails', () => {
+  assert.match(motion, /\.island-node--active/)
+  assert.match(motion, /prefers-reduced-motion:\s*reduce/)
+  assert.match(responsive, /\.island-map\s*\{[^}]*display:\s*none/)
+  assert.match(responsive, /\.mobile-island-thumb/)
 })

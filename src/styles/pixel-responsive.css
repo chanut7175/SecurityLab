@@ -13,9 +13,13 @@
   .system-status { display: none; }
   .xp-counter { font-size: 14px; }
   .game-stage { padding: 18px 14px 110px; }
-  .archipelago-map { display: none; }
+  .island-map { display: none; }
   .mobile-quest-path { display: grid; gap: 12px; padding: 18px; }
-  .mobile-quest-path button { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; min-height: 58px; border: 2px solid var(--pixel-border); color: var(--pixel-ink); background: var(--pixel-elevated); box-shadow: 3px 3px 0 var(--pixel-shadow); text-align: left; }
+  .mobile-quest-path button { display: grid; grid-template-columns: 42px 36px minmax(0, 1fr) auto; align-items: center; min-height: 58px; border: 2px solid var(--pixel-border); color: var(--pixel-ink); background: var(--pixel-elevated); box-shadow: 3px 3px 0 var(--pixel-shadow); text-align: left; }
+  .mobile-island-thumb { grid-column: 1; }
+  .mobile-quest-path button > span { grid-column: 2; }
+  .mobile-quest-path button > strong { grid-column: 3; min-width: 0; }
+  .mobile-quest-path button > small { grid-column: 4; }
   .world-status-stack { grid-template-columns: 1fr; }
   .learning-guide { padding: 18px; }
   .guide-heading, .before-code dl, .guide-step, .battle-workbench, .learning-tools { grid-template-columns: 1fr; }

@@ -6,17 +6,27 @@
 .world-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 24px; }
 .archipelago-frame, .pixel-frame { border: 3px solid var(--pixel-border); background: var(--pixel-surface); box-shadow: 5px 5px 0 var(--pixel-shadow); }
 .archipelago-frame { overflow: hidden; }
-.archipelago-map { display: block; width: 100%; min-height: 540px; }
-.ocean { fill: color-mix(in srgb, var(--pixel-blue) 30%, var(--pixel-page)); }
-.route { fill: none; stroke: var(--pixel-border); stroke-width: 1; stroke-dasharray: 2 2; }
-.map-node rect { fill: var(--pixel-elevated); stroke: var(--pixel-border); stroke-width: 1; }
-.map-node button { width: 100%; height: 100%; padding: 0; border: 0; color: var(--pixel-ink); background: transparent; cursor: pointer; }
-.map-node button .biome-emblem { width: 100%; height: 100%; border: 0; box-shadow: none; font-size: 3px; }
-.map-node--active rect { fill: var(--pixel-warning); }
-.map-node--completed rect { fill: var(--pixel-accent); }
-.map-node--boss rect { fill: var(--pixel-danger); }
-.map-node.is-selected rect { stroke-width: 2; }
-.map-node--boss button { font-family: var(--pixel-font); font-size: 7px; font-weight: 700; }
+.island-map { position: relative; isolation: isolate; width: 100%; aspect-ratio: 1672 / 941; overflow: hidden; background-color: var(--pixel-blue); background-image: var(--ocean-background); background-position: center; background-size: cover; }
+.island-map::before { content: ""; position: absolute; z-index: 0; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 65%, color-mix(in srgb, var(--pixel-blue) 18%, transparent)); }
+.island-routes { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.island-routes path { fill: none; stroke: rgba(255, 255, 255, .94); stroke-width: 1.25; stroke-linecap: round; stroke-dasharray: 1 2.3; filter: drop-shadow(0 2px 0 rgba(8, 36, 67, .45)); }
+.island-node { position: absolute; z-index: 2; top: var(--island-top); left: var(--island-left); width: var(--island-width); padding: 0; border: 0; color: var(--pixel-ink); background: transparent; cursor: pointer; transform-origin: center bottom; transition: transform 180ms ease-out, filter 180ms ease-out; }
+.island-node img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; filter: drop-shadow(0 9px 7px rgba(5, 37, 57, .34)); }
+.island-node:is(:hover, :focus-visible) { z-index: 12; transform: translateY(-8px) scale(1.12); filter: saturate(1.08) brightness(1.05); }
+.island-node:focus-visible { outline: 4px solid var(--pixel-warning); outline-offset: 4px; }
+.island-node.is-selected { z-index: 8; }
+.island-node.is-selected::after { content: ""; position: absolute; inset: 12% 9% 4%; border: 4px solid var(--pixel-warning); border-radius: 50%; pointer-events: none; filter: drop-shadow(0 0 9px var(--pixel-warning)); }
+.island-marker, .island-state-badge, .island-lock { position: absolute; display: grid; place-items: center; border: 3px solid var(--pixel-border); font-family: var(--pixel-font); color: var(--pixel-on-bright); background: var(--pixel-warning); box-shadow: 3px 3px 0 var(--pixel-shadow); }
+.island-marker { top: -5%; left: 50%; width: 38px; height: 38px; translate: -50% 0; }
+.island-state-badge { right: 6%; bottom: 12%; width: 32px; height: 32px; background: var(--pixel-accent); }
+.island-lock { top: 26%; left: 50%; width: 44px; height: 44px; translate: -50% 0; background: var(--pixel-danger); }
+.island-caption { position: absolute; right: 5%; bottom: 0; left: 5%; padding: 5px 7px; border: 2px solid var(--pixel-border); font-family: var(--pixel-font); font-size: 14px; line-height: 1.1; color: var(--pixel-ink); background: color-mix(in srgb, var(--pixel-surface) 92%, transparent); box-shadow: 3px 3px 0 var(--pixel-shadow); }
+.island-node--completed img { filter: drop-shadow(0 9px 7px rgba(5, 37, 57, .34)) saturate(1.08); }
+.island-node--locked img { filter: grayscale(.78) brightness(.54) saturate(.55) drop-shadow(0 8px 10px rgba(0, 0, 0, .58)); }
+.island-node--locked { cursor: help; }
+.boss-lock-copy { padding: 10px; border: 2px solid var(--pixel-border); color: var(--pixel-ink); background: color-mix(in srgb, var(--pixel-warning) 24%, var(--pixel-elevated)); }
+.enter-mission:disabled { cursor: not-allowed; opacity: .62; filter: grayscale(.45); }
+.mobile-island-thumb { width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .28)); }
 .world-status-stack { display: grid; align-content: start; gap: 20px; }
 .mission-card, .trainer-status { padding: 20px; }
 .mission-card > header { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
@@ -39,9 +49,8 @@
 
 @media (max-width: 720px) {
   .world-layout { grid-template-columns: 1fr; }
-  .archipelago-map { display: none; }
   .mobile-quest-path { display: grid; gap: 10px; padding: 14px; }
-  .mobile-quest-path button { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 9px; min-height: 54px; padding: 7px; border: 2px solid var(--pixel-border); color: var(--pixel-ink); background: var(--pixel-elevated); text-align: left; }
+  .mobile-quest-path button { display: grid; align-items: center; gap: 9px; min-height: 54px; padding: 7px; border: 2px solid var(--pixel-border); color: var(--pixel-ink); background: var(--pixel-elevated); text-align: left; }
   .mobile-quest-path button.is-selected { color: var(--pixel-on-bright); background: var(--pixel-warning); box-shadow: 3px 3px 0 var(--pixel-shadow); }
   .mobile-quest-path button.is-selected small { color: var(--pixel-on-bright); }
   .mobile-quest-path button > span { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--pixel-border); background: var(--pixel-page); font-family: var(--pixel-font); }
