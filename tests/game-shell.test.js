@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
+import { labs } from '../src/data/course.js'
 import { createProgressModel } from '../src/progress.js'
 
 let server
@@ -15,14 +16,23 @@ before(async () => {
 
 after(async () => server?.close())
 
-test('renders the pixel game navigation, status, theme control, and content', () => {
-  const html = renderToStaticMarkup(React.createElement(GameShell, {
+const completedLabIds = labs.flatMap((lab) =>
+  lab.exercises.map((exercise) => exercise.id),
+)
+
+function renderShell({ bossUnlocked = false, progress = createProgressModel([]) } = {}) {
+  return renderToStaticMarkup(React.createElement(GameShell, {
     view: 'map',
     setView() {},
-    progress: createProgressModel([]),
+    progress,
+    bossUnlocked,
     theme: 'light',
     onToggleTheme() {},
   }, React.createElement('p', null, 'Game stage')))
+}
+
+test('renders the pixel game navigation, status, theme control, and content', () => {
+  const html = renderShell()
   assert.match(html, /SECURE QUEST/)
   assert.match(html, /เมนูภารกิจ/)
   assert.match(html, /แผนที่โลก/)
@@ -31,4 +41,22 @@ test('renders the pixel game navigation, status, theme control, and content', ()
   assert.match(html, /เปลี่ยนเป็นโหมดกลางคืน/)
   assert.match(html, /Byte Guardian/)
   assert.match(html, /Game stage/)
+})
+
+test('visibly and accessibly disables the Final Boss sidebar entry while locked', () => {
+  const html = renderShell()
+  assert.match(html, /aria-label="Final Boss ล็อกอยู่"/)
+  assert.match(html, /aria-disabled="true"/)
+  assert.match(html, /disabled=""/)
+  assert.ok(html.includes('Final Boss</span><small>ล็อกอยู่</small>'))
+})
+
+test('enables the Final Boss sidebar entry after all 25 Lab exercises', () => {
+  const html = renderShell({
+    bossUnlocked: true,
+    progress: createProgressModel(completedLabIds),
+  })
+  assert.match(html, /aria-label="Final Boss"/)
+  assert.doesNotMatch(html, /Final Boss ล็อกอยู่/)
+  assert.doesNotMatch(html, /disabled=""/)
 })

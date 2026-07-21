@@ -26,3 +26,13 @@ export function getBossState(completed, unlocked) {
   if (completed.has(finalProject.id)) return 'completed'
   return 'available'
 }
+
+export function guardProjectView(requestedView, bossUnlocked) {
+  if (requestedView === 'project' && !bossUnlocked) return 'map'
+  return requestedView
+}
+
+export function getNextLabView(labIndex, labCount, bossUnlocked) {
+  if (labIndex < labCount - 1) return 'lab'
+  return guardProjectView('project', bossUnlocked)
+}

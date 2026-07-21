@@ -1,12 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { labs } from '../src/data/course.js'
-import {
+import * as mapModel from '../src/components/game/map-model.js'
+
+const {
   MAP_NODE_LAYOUT,
   getBossState,
   getMissionState,
   isBossUnlocked,
-} from '../src/components/game/map-model.js'
+} = mapModel
 
 const labIds = labs.flatMap((lab) => lab.exercises.map((exercise) => exercise.id))
 
@@ -39,4 +41,16 @@ test('derives locked, available, and completed Boss states', () => {
   assert.equal(getBossState(new Set(), false), 'locked')
   assert.equal(getBossState(new Set(), true), 'available')
   assert.equal(getBossState(new Set(['final-project']), true), 'completed')
+})
+
+test('guards every requested project view at the shared navigation boundary', () => {
+  assert.equal(mapModel.guardProjectView?.('project', false), 'map')
+  assert.equal(mapModel.guardProjectView?.('project', true), 'project')
+  assert.equal(mapModel.guardProjectView?.('glossary', false), 'glossary')
+})
+
+test('routes the final Lab next path to the map while locked and project when unlocked', () => {
+  assert.equal(mapModel.getNextLabView?.(3, labs.length, false), 'lab')
+  assert.equal(mapModel.getNextLabView?.(4, labs.length, false), 'map')
+  assert.equal(mapModel.getNextLabView?.(4, labs.length, true), 'project')
 })

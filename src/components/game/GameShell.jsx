@@ -1,7 +1,7 @@
 import ThemeToggle from './ThemeToggle'
 import { ByteGuardian } from './PixelArt'
 
-export default function GameShell({ view, setView, progress, theme, onToggleTheme, children }) {
+export default function GameShell({ view, setView, progress, bossUnlocked = false, theme, onToggleTheme, children }) {
   const { xp, cleared, total } = progress
   const nav = [
     ['map', '▦', 'แผนที่โลก'],
@@ -24,11 +24,24 @@ export default function GameShell({ view, setView, progress, theme, onToggleThem
         <h2>เมนูภารกิจ</h2>
         <div className="guardian-card"><ByteGuardian size="small" /><span>Byte Guardian</span></div>
         <nav aria-label="เมนูหลัก">
-          {nav.map(([id, icon, label]) => (
-            <button className={view === id ? 'active' : ''} type="button" key={id} onClick={() => setView(id)} aria-label={label}>
-              <span aria-hidden="true">{icon}</span>{label}
-            </button>
-          ))}
+          {nav.map(([id, icon, label]) => {
+            const locked = id === 'project' && !bossUnlocked
+            return (
+              <button
+                className={`${view === id ? 'active' : ''}${locked ? ' is-locked' : ''}`.trim()}
+                type="button"
+                key={id}
+                onClick={() => setView(id)}
+                aria-label={locked ? `${label} ล็อกอยู่` : label}
+                aria-disabled={locked || undefined}
+                disabled={locked}
+              >
+                <span aria-hidden="true">{locked ? '🔒' : icon}</span>
+                <span>{label}</span>
+                {locked && <small>ล็อกอยู่</small>}
+              </button>
+            )
+          })}
         </nav>
         <div className="sidebar-progress"><span>ภารกิจสำเร็จ</span><strong>{cleared}/{total}</strong></div>
       </aside>

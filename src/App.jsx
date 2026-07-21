@@ -14,6 +14,7 @@ import CodeBattleConsole from './components/game/CodeBattleConsole'
 import BattleLog from './components/game/BattleLog'
 import LearningTools from './components/game/LearningTools'
 import { BiomeEmblem } from './components/game/PixelArt'
+import { guardProjectView, getNextLabView, isBossUnlocked } from './components/game/map-model'
 
 
 function formatOutput(value) {
@@ -141,16 +142,22 @@ export default function App() {
   const [completedItems, setCompletedItems] = useState(readProgress)
   const progress = useMemo(() => createProgressModel(completedItems), [completedItems])
   const { completed } = progress
+  const bossUnlocked = isBossUnlocked(labs, completed)
+  const guardedView = guardProjectView(view, bossUnlocked)
   const { theme, toggleTheme } = useTheme()
 
   useEffect(() => {
     writeProgress(progress.items)
   }, [progress])
 
+  function navigate(nextView) {
+    setView(guardProjectView(nextView, bossUnlocked))
+  }
+
   function openLab(nextLabIndex, nextExerciseIndex = 0) {
     setLabIndex(nextLabIndex)
     setExerciseIndex(nextExerciseIndex)
-    setView('lab')
+    navigate('lab')
     window.scrollTo({ top: 0 })
   }
 
@@ -159,22 +166,24 @@ export default function App() {
   }
 
   function goNextLab() {
-    if (labIndex < labs.length - 1) openLab(labIndex + 1, 0)
-    else setView('project')
+    const nextView = getNextLabView(labIndex, labs.length, bossUnlocked)
+    if (nextView === 'lab') openLab(labIndex + 1, 0)
+    else navigate(nextView)
   }
 
   return (
     <GameShell
-      view={view}
-      setView={setView}
+      view={guardedView}
+      setView={navigate}
       progress={progress}
+      bossUnlocked={bossUnlocked}
       theme={theme}
       onToggleTheme={toggleTheme}
     >
-      {view === 'map' && <Dashboard progress={progress} openLab={openLab} openProject={() => setView('project')} />}
-      {view === 'lab' && <LabPage labIndex={labIndex} exerciseIndex={exerciseIndex} completed={completed} selectExercise={setExerciseIndex} completeChallenge={completeChallenge} goBack={() => setView('map')} goNextLab={goNextLab} />}
-      {view === 'project' && <ProjectPage completed={completed} completeChallenge={completeChallenge} goBack={() => setView('map')} />}
-      {view === 'glossary' && <GlossaryPage goBack={() => setView('map')} />}
+      {guardedView === 'map' && <Dashboard progress={progress} openLab={openLab} openProject={() => navigate('project')} />}
+      {guardedView === 'lab' && <LabPage labIndex={labIndex} exerciseIndex={exerciseIndex} completed={completed} selectExercise={setExerciseIndex} completeChallenge={completeChallenge} goBack={() => navigate('map')} goNextLab={goNextLab} />}
+      {guardedView === 'project' && <ProjectPage completed={completed} completeChallenge={completeChallenge} goBack={() => navigate('map')} />}
+      {guardedView === 'glossary' && <GlossaryPage goBack={() => navigate('map')} />}
     </GameShell>
   )
 }
