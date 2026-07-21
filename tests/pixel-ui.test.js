@@ -58,3 +58,10 @@ test('keeps island state understandable with reduced motion and mobile thumbnail
   assert.match(responsive, /\.island-map\s*\{[^}]*display:\s*none/)
   assert.match(responsive, /\.mobile-island-thumb/)
 })
+
+test('keeps active island state visible when reduced motion is enabled', () => {
+  assert.match(map, /\.island-node--active \.island-marker\s*\{[^}]*background:\s*var\(--pixel-accent\)[^}]*box-shadow:[^}]*var\(--pixel-accent-strong\)/)
+  assert.match(motion, /@keyframes node-pulse\s*\{[^}]*scale:\s*1\.08/)
+  assert.doesNotMatch(motion, /@keyframes node-pulse\s*\{[^}]*stroke-width/)
+  assert.match(motion, /@media\s*\(prefers-reduced-motion:\s*reduce\)/)
+})
