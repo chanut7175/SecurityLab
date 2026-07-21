@@ -1,4 +1,4 @@
-﻿export const UI_COPY = Object.freeze({
+export const UI_COPY = Object.freeze({
   outputTitle: 'ผลการรันและทดสอบ',
   allPass: 'ผ่านทั้งหมด',
   checkCode: 'ตรวจโค้ดอีกครั้ง',
@@ -13,4 +13,10 @@
   missionCleared: 'ภารกิจสำเร็จ',
   testsPassed: 'ผ่านชุดทดสอบทั้งหมดแล้ว!',
   nextMission: 'ภารกิจถัดไป',
+  alreadyCleared: 'ภารกิจนี้ผ่านแล้ว — รอบนี้ไม่ได้รับ XP เพิ่ม',
 })
+
+export function getVictoryFeedback(newlyCompleted, project = false) {
+  if (!newlyCompleted) return UI_COPY.alreadyCleared
+  return `รับ +${project ? 500 : 100} XP`
+}

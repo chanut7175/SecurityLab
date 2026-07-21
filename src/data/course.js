@@ -4,6 +4,8 @@ export const labs = [
     number: 1,
     icon: '🛡️',
     title: 'Input Guardian',
+    biome: 'input',
+    worldName: 'Input Forest',
     subtitle: 'รับข้อมูลยังไงให้ไม่โดนหลอก',
     description: 'ฝึกมองทุก input ว่าไม่น่าเชื่อถือ แล้วใช้ validation, allowlist และ safe output',
     color: '#7c5cff',
@@ -34,9 +36,9 @@ export const labs = [
         ],
         hints: ['ไม่ต้องลบอักขระ < หรือ >', 'เป้าหมายคือรักษาข้อความเดิมไว้'],
         tests: [
-          { label: 'HTML-like text stays text', args: ['<b>Hello</b>'], expected: '<b>Hello</b>' },
-          { label: 'Number becomes text', args: [42], expected: '42' },
-          { label: 'Empty input stays empty', args: [''], expected: '' },
+          { label: 'ข้อความที่คล้าย HTML ยังคงเป็นข้อความ', args: ['<b>Hello</b>'], expected: '<b>Hello</b>' },
+          { label: 'ตัวเลขถูกแปลงเป็นข้อความ', args: [42], expected: '42' },
+          { label: 'ข้อความว่างยังคงว่าง', args: [''], expected: '' },
         ],
       },
       {
@@ -64,9 +66,9 @@ export const labs = [
         syntax: [['const', 'สร้างตัวแปรที่ไม่ถูกกำหนดใหม่'], ['&&', 'ทุกเงื่อนไขต้องเป็นจริง'], ['{ ok, value }', 'Object shorthand เมื่อชื่อ key ตรงกับตัวแปร']],
         hints: ['เริ่มจาก String(value).trim()', 'ใช้ >= 2 และ <= 40'],
         tests: [
-          { label: 'Trims a valid name', args: ['  Mira  '], expected: { ok: true, value: 'Mira' } },
-          { label: 'Rejects a one-letter name', args: [' A '], expected: { ok: false, value: 'A' } },
-          { label: 'Rejects over 40 chars', args: ['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'], expected: { ok: false, value: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' } },
+          { label: 'ตัดช่องว่างจากชื่อที่ถูกต้อง', args: ['  Mira  '], expected: { ok: true, value: 'Mira' } },
+          { label: 'ปฏิเสธชื่อที่มีตัวอักษรเดียว', args: [' A '], expected: { ok: false, value: 'A' } },
+          { label: 'ปฏิเสธชื่อที่ยาวเกิน 40 ตัวอักษร', args: ['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'], expected: { ok: false, value: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' } },
         ],
       },
       {
@@ -93,10 +95,10 @@ export const labs = [
         syntax: [['Number(value)', 'แปลงค่าเป็นตัวเลข'], ['Number.isInteger()', 'ตรวจว่าเป็นจำนวนเต็มจริง'], ['>= / <=', 'รวมค่าขอบเขตด้วย']],
         hints: ['แปลงด้วย Number ก่อน', 'ใช้ Number.isInteger ไม่ใช่ parseInt'],
         tests: [
-          { label: 'Accepts numeric text', args: ['18'], expected: true },
-          { label: 'Rejects below range', args: [12], expected: false },
-          { label: 'Rejects mixed text', args: ['18x'], expected: false },
-          { label: 'Rejects decimals', args: [18.5], expected: false },
+          { label: 'ยอมรับตัวเลขในรูปข้อความ', args: ['18'], expected: true },
+          { label: 'ปฏิเสธอายุที่ต่ำกว่าช่วง', args: [12], expected: false },
+          { label: 'ปฏิเสธข้อความที่ปนตัวอักษร', args: ['18x'], expected: false },
+          { label: 'ปฏิเสธเลขทศนิยม', args: [18.5], expected: false },
         ],
       },
       {
@@ -125,9 +127,9 @@ export const labs = [
         syntax: [['??', 'ใช้ค่าด้านขวาเมื่อค่าซ้ายเป็น null/undefined'], ['{ key: value }', 'สร้าง object ด้วย field ที่กำหนดเอง'], ['String()', 'บังคับ output type ให้คาดเดาได้']],
         hints: ['สร้าง object ใหม่ด้วย field ที่อนุญาตเท่านั้น', 'ให้ค่าว่างเมื่อ field ไม่มี'],
         tests: [
-          { label: 'Drops a forged role', args: [{ displayName: 'Mira', bio: 'Hi', role: 'admin' }], expected: { displayName: 'Mira', bio: 'Hi' } },
-          { label: 'Supplies missing bio', args: [{ displayName: 'Beam' }], expected: { displayName: 'Beam', bio: '' } },
-          { label: 'Converts values to text', args: [{ displayName: 7, bio: true }], expected: { displayName: '7', bio: 'true' } },
+          { label: 'ตัด role ที่ถูกปลอมเข้ามา', args: [{ displayName: 'Mira', bio: 'Hi', role: 'admin' }], expected: { displayName: 'Mira', bio: 'Hi' } },
+          { label: 'เติม bio ที่หายไป', args: [{ displayName: 'Beam' }], expected: { displayName: 'Beam', bio: '' } },
+          { label: 'แปลงค่าเป็นข้อความ', args: [{ displayName: 7, bio: true }], expected: { displayName: '7', bio: 'true' } },
         ],
       },
       {
@@ -157,9 +159,9 @@ export const labs = [
         syntax: [['object[key]', 'อ่านค่า object ด้วย key แบบ dynamic'], ['?.', 'หยุดอย่างปลอดภัยถ้า error ไม่มี'], ['??', 'ใช้ fallback กับ code ที่ไม่รู้จัก']],
         hints: ['ทำ allowlist ของ code ที่เผยได้', 'ถ้าไม่รู้จัก code ให้ใช้ generic message'],
         tests: [
-          { label: 'Known validation error', args: [{ code: 'VALIDATION_FAILED', message: 'DB failed' }], expected: 'ข้อมูลไม่ถูกต้อง' },
-          { label: 'Known missing data', args: [{ code: 'NOT_FOUND' }], expected: 'ไม่พบข้อมูล' },
-          { label: 'Hides an internal stack', args: [{ code: 'DB_DOWN', message: 'password=secret', stack: 'internal/path' }], expected: 'เกิดข้อผิดพลาด กรุณาลองใหม่' },
+          { label: 'แสดงข้อผิดพลาดการตรวจข้อมูลที่รู้จัก', args: [{ code: 'VALIDATION_FAILED', message: 'DB failed' }], expected: 'ข้อมูลไม่ถูกต้อง' },
+          { label: 'แสดงข้อผิดพลาดข้อมูลหายที่รู้จัก', args: [{ code: 'NOT_FOUND' }], expected: 'ไม่พบข้อมูล' },
+          { label: 'ซ่อน stack ภายในระบบ', args: [{ code: 'DB_DOWN', message: 'password=secret', stack: 'internal/path' }], expected: 'เกิดข้อผิดพลาด กรุณาลองใหม่' },
         ],
       },
     ],
@@ -169,6 +171,8 @@ export const labs = [
     number: 2,
     icon: '🔑',
     title: 'Identity Quest',
+    biome: 'identity',
+    worldName: 'Identity City',
     subtitle: 'ยืนยันว่าคุณคือใคร',
     description: 'เข้าใจ Authentication, password policy, MFA และการลดการเดารหัส',
     color: '#ff5d8f',
@@ -199,9 +203,9 @@ export const labs = [
         syntax: [['=== true', 'เช็ก boolean true แบบไม่แปลง type'], ['? :', 'Ternary: เลือกค่าตามเงื่อนไข'], ['&&', 'ต้องมีบัญชีและรหัสตรงกัน']],
         hints: ['กรณี false ทั้งหมดต้องได้ message เดียวกัน'],
         tests: [
-          { label: 'Successful sign in', args: [true, true], expected: { ok: true, message: 'เข้าสู่ระบบสำเร็จ' } },
-          { label: 'Unknown account is generic', args: [false, false], expected: { ok: false, message: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' } },
-          { label: 'Wrong password is generic', args: [true, false], expected: { ok: false, message: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' } },
+          { label: 'เข้าสู่ระบบสำเร็จ', args: [true, true], expected: { ok: true, message: 'เข้าสู่ระบบสำเร็จ' } },
+          { label: 'บัญชีที่ไม่รู้จักใช้ข้อความกลาง', args: [false, false], expected: { ok: false, message: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' } },
+          { label: 'รหัสผ่านผิดใช้ข้อความกลาง', args: [true, false], expected: { ok: false, message: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' } },
         ],
       },
       {
@@ -228,10 +232,10 @@ export const labs = [
         syntax: [['typeof', 'ตรวจ type ก่อนเรียก string methods'], ['!', 'กลับค่า boolean'], ['includes()', 'ตรวจว่า array มีค่านั้นหรือไม่']],
         hints: ['เช็ก typeof ก่อน', 'แปลง password เป็น lowercase ก่อนเทียบ blocklist'],
         tests: [
-          { label: 'Accepts a long passphrase', args: ['correct horse battery staple', ['password1!', 'letmein123456789']], expected: true },
-          { label: 'Rejects short password', args: ['Tiny7!', []], expected: false },
-          { label: 'Rejects blocked password', args: ['Password1!Password1!', ['password1!password1!']], expected: false },
-          { label: 'Rejects over 64 chars', args: ['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', []], expected: false },
+          { label: 'ยอมรับ passphrase ที่ยาวพอ', args: ['correct horse battery staple', ['password1!', 'letmein123456789']], expected: true },
+          { label: 'ปฏิเสธรหัสผ่านสั้น', args: ['Tiny7!', []], expected: false },
+          { label: 'ปฏิเสธรหัสผ่านต้องห้าม', args: ['Password1!Password1!', ['password1!password1!']], expected: false },
+          { label: 'ปฏิเสธรหัสผ่านยาวเกิน 64 ตัวอักษร', args: ['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', []], expected: false },
         ],
       },
       {
@@ -255,9 +259,9 @@ export const labs = [
         syntax: [['if (!value)', 'เข้าเงื่อนไขเมื่อค่าไม่มี'], ['>=', 'เวลาถึงหรือเลยกำหนดแล้ว']],
         hints: ['lockedUntil เป็น timestamp', 'ถ้าไม่มี lockedUntil ให้ผ่านได้'],
         tests: [
-          { label: 'No lock allows login', args: [{ lockedUntil: null }, 1000], expected: true },
-          { label: 'Active lock blocks login', args: [{ lockedUntil: 5000 }, 4000], expected: false },
-          { label: 'Expired lock allows login', args: [{ lockedUntil: 5000 }, 5000], expected: true },
+          { label: 'ไม่มีการล็อกจึงเข้าสู่ระบบได้', args: [{ lockedUntil: null }, 1000], expected: true },
+          { label: 'การล็อกที่ยังทำงานปิดกั้นการเข้าสู่ระบบ', args: [{ lockedUntil: 5000 }, 4000], expected: false },
+          { label: 'การล็อกหมดอายุจึงเข้าสู่ระบบได้', args: [{ lockedUntil: 5000 }, 5000], expected: true },
         ],
       },
       {
@@ -282,10 +286,10 @@ export const labs = [
         syntax: [['||', 'เป็นจริงเมื่ออย่างน้อยหนึ่งเงื่อนไขเป็นจริง'], ['>= 70', 'รวมค่า threshold ด้วย']],
         hints: ['ใช้ OR (||) เชื่อม 3 เงื่อนไข'],
         tests: [
-          { label: 'New device requires MFA', args: [{ newDevice: true, sensitiveAction: false, riskScore: 10 }], expected: true },
-          { label: 'Sensitive action requires MFA', args: [{ newDevice: false, sensitiveAction: true, riskScore: 10 }], expected: true },
-          { label: 'High risk requires MFA', args: [{ newDevice: false, sensitiveAction: false, riskScore: 70 }], expected: true },
-          { label: 'Routine action does not', args: [{ newDevice: false, sensitiveAction: false, riskScore: 20 }], expected: false },
+          { label: 'อุปกรณ์ใหม่ต้องใช้ MFA', args: [{ newDevice: true, sensitiveAction: false, riskScore: 10 }], expected: true },
+          { label: 'การกระทำสำคัญต้องใช้ MFA', args: [{ newDevice: false, sensitiveAction: true, riskScore: 10 }], expected: true },
+          { label: 'ความเสี่ยงสูงต้องใช้ MFA', args: [{ newDevice: false, sensitiveAction: false, riskScore: 70 }], expected: true },
+          { label: 'การใช้งานทั่วไปไม่ต้องใช้ MFA', args: [{ newDevice: false, sensitiveAction: false, riskScore: 20 }], expected: false },
         ],
       },
       {
@@ -313,9 +317,9 @@ export const labs = [
         syntax: [['attempts + 1', 'สร้าง state ใหม่จากค่าเดิม'], ['? :', 'กำหนด timestamp เฉพาะเมื่อครบเกณฑ์']],
         hints: ['คำนวณ nextAttempts ก่อน', '5 นาที = 300000 milliseconds'],
         tests: [
-          { label: 'First failure is not locked', args: [0, 1000], expected: { attempts: 1, lockedUntil: null } },
-          { label: 'Fourth failure is not locked', args: [3, 1000], expected: { attempts: 4, lockedUntil: null } },
-          { label: 'Fifth failure locks', args: [4, 1000], expected: { attempts: 5, lockedUntil: 301000 } },
+          { label: 'ล้มเหลวครั้งแรกยังไม่ล็อก', args: [0, 1000], expected: { attempts: 1, lockedUntil: null } },
+          { label: 'ล้มเหลวครั้งที่สี่ยังไม่ล็อก', args: [3, 1000], expected: { attempts: 4, lockedUntil: null } },
+          { label: 'ล้มเหลวครั้งที่ห้าทำให้ถูกล็อก', args: [4, 1000], expected: { attempts: 5, lockedUntil: 301000 } },
         ],
       },
     ],
@@ -325,6 +329,8 @@ export const labs = [
     number: 3,
     icon: '🎯',
     title: 'Access Arena',
+    biome: 'access',
+    worldName: 'Access Arena',
     subtitle: 'ใครทำอะไรกับของชิ้นไหนได้',
     description: 'เขียน authorization จาก role, ownership และ attributes โดย deny เป็นค่าเริ่มต้น',
     color: '#00a88f',
@@ -352,10 +358,10 @@ export const labs = [
         syntax: [['early return', 'จบฟังก์ชันทันทีเมื่อได้คำตอบ'], ['===', 'เทียบทั้งค่าและ type'], ['||', 'เจ้าของหรือ admin ผ่านได้']],
         hints: ['อย่าอนุญาตเมื่อไม่มี document'],
         tests: [
-          { label: 'Anonymous reads public', args: [null, { visibility: 'public', ownerId: 'u1' }], expected: true },
-          { label: 'Owner reads private', args: [{ id: 'u1', role: 'member' }, { visibility: 'private', ownerId: 'u1' }], expected: true },
-          { label: 'Other member is denied', args: [{ id: 'u2', role: 'member' }, { visibility: 'private', ownerId: 'u1' }], expected: false },
-          { label: 'Admin reads private', args: [{ id: 'a1', role: 'admin' }, { visibility: 'private', ownerId: 'u1' }], expected: true },
+          { label: 'ผู้ไม่เข้าสู่ระบบอ่านเอกสารสาธารณะได้', args: [null, { visibility: 'public', ownerId: 'u1' }], expected: true },
+          { label: 'เจ้าของอ่านเอกสารส่วนตัวได้', args: [{ id: 'u1', role: 'member' }, { visibility: 'private', ownerId: 'u1' }], expected: true },
+          { label: 'สมาชิกคนอื่นถูกปฏิเสธ', args: [{ id: 'u2', role: 'member' }, { visibility: 'private', ownerId: 'u1' }], expected: false },
+          { label: 'ผู้ดูแลอ่านเอกสารส่วนตัวได้', args: [{ id: 'a1', role: 'admin' }, { visibility: 'private', ownerId: 'u1' }], expected: true },
         ],
       },
       {
@@ -380,10 +386,10 @@ export const labs = [
         syntax: [['!user || !document', 'ขาดอย่างใดอย่างหนึ่งให้ปฏิเสธ'], ['!==', 'ต้องไม่เท่ากับค่าที่ห้าม']],
         hints: ['admin ผ่านได้ก่อน', 'เจ้าของต้องผ่านทั้ง ownerId และ status'],
         tests: [
-          { label: 'Owner edits active doc', args: [{ id: 'u1', role: 'member' }, { ownerId: 'u1', status: 'draft' }], expected: true },
-          { label: 'Owner cannot edit archived', args: [{ id: 'u1', role: 'member' }, { ownerId: 'u1', status: 'archived' }], expected: false },
-          { label: 'Other user denied', args: [{ id: 'u2', role: 'member' }, { ownerId: 'u1', status: 'draft' }], expected: false },
-          { label: 'Admin can edit archived', args: [{ id: 'a1', role: 'admin' }, { ownerId: 'u1', status: 'archived' }], expected: true },
+          { label: 'เจ้าของแก้เอกสารที่ใช้งานอยู่ได้', args: [{ id: 'u1', role: 'member' }, { ownerId: 'u1', status: 'draft' }], expected: true },
+          { label: 'เจ้าของแก้เอกสารที่เก็บถาวรไม่ได้', args: [{ id: 'u1', role: 'member' }, { ownerId: 'u1', status: 'archived' }], expected: false },
+          { label: 'ผู้ใช้อื่นถูกปฏิเสธ', args: [{ id: 'u2', role: 'member' }, { ownerId: 'u1', status: 'draft' }], expected: false },
+          { label: 'ผู้ดูแลแก้เอกสารที่เก็บถาวรได้', args: [{ id: 'a1', role: 'admin' }, { ownerId: 'u1', status: 'archived' }], expected: true },
         ],
       },
       {
@@ -411,11 +417,11 @@ export const labs = [
         syntax: [['?.', 'อ่านต่อเมื่อค่าก่อนหน้ามี'], ['?? false', 'ค่าที่ไม่รู้จักจะถูกปฏิเสธ'], ['includes(action)', 'ตรวจ action ในรายการสิทธิ์']],
         hints: ['ใช้ object ที่ key เป็น role', 'จบด้วย ?? false'],
         tests: [
-          { label: 'Member views', args: [{ role: 'member' }, 'view'], expected: true },
-          { label: 'Member cannot edit', args: [{ role: 'member' }, 'edit'], expected: false },
-          { label: 'Editor edits', args: [{ role: 'editor' }, 'edit'], expected: true },
-          { label: 'Admin deletes', args: [{ role: 'admin' }, 'delete'], expected: true },
-          { label: 'Unknown role denied', args: [{ role: 'superhero' }, 'delete'], expected: false },
+          { label: 'สมาชิกดูข้อมูลได้', args: [{ role: 'member' }, 'view'], expected: true },
+          { label: 'สมาชิกแก้ไขไม่ได้', args: [{ role: 'member' }, 'edit'], expected: false },
+          { label: 'บรรณาธิการแก้ไขได้', args: [{ role: 'editor' }, 'edit'], expected: true },
+          { label: 'ผู้ดูแลลบได้', args: [{ role: 'admin' }, 'delete'], expected: true },
+          { label: 'role ที่ไม่รู้จักถูกปฏิเสธ', args: [{ role: 'superhero' }, 'delete'], expected: false },
         ],
       },
       {
@@ -441,9 +447,9 @@ export const labs = [
         syntax: [['filter()', 'สร้าง array ใหม่จากสมาชิกที่ callback คืน true'], ['=>', 'Arrow function'], ['user && (...)', 'อ่าน role/id เฉพาะเมื่อ user มี']],
         hints: ['ใช้ records.filter', 'public ผ่านได้ก่อน ส่วน private ต้องมี user'],
         tests: [
-          { label: 'Anonymous sees public only', args: [null, [{ id: 1, visibility: 'public', ownerId: 'u1' }, { id: 2, visibility: 'private', ownerId: 'u1' }]], expected: [{ id: 1, visibility: 'public', ownerId: 'u1' }] },
-          { label: 'Member sees own and public', args: [{ id: 'u1', role: 'member' }, [{ id: 1, visibility: 'public', ownerId: 'u2' }, { id: 2, visibility: 'private', ownerId: 'u1' }, { id: 3, visibility: 'private', ownerId: 'u2' }]], expected: [{ id: 1, visibility: 'public', ownerId: 'u2' }, { id: 2, visibility: 'private', ownerId: 'u1' }] },
-          { label: 'Admin sees all', args: [{ id: 'a1', role: 'admin' }, [{ id: 1, visibility: 'private', ownerId: 'u1' }, { id: 2, visibility: 'private', ownerId: 'u2' }]], expected: [{ id: 1, visibility: 'private', ownerId: 'u1' }, { id: 2, visibility: 'private', ownerId: 'u2' }] },
+          { label: 'ผู้ไม่เข้าสู่ระบบเห็นเฉพาะข้อมูลสาธารณะ', args: [null, [{ id: 1, visibility: 'public', ownerId: 'u1' }, { id: 2, visibility: 'private', ownerId: 'u1' }]], expected: [{ id: 1, visibility: 'public', ownerId: 'u1' }] },
+          { label: 'สมาชิกเห็นข้อมูลของตนและข้อมูลสาธารณะ', args: [{ id: 'u1', role: 'member' }, [{ id: 1, visibility: 'public', ownerId: 'u2' }, { id: 2, visibility: 'private', ownerId: 'u1' }, { id: 3, visibility: 'private', ownerId: 'u2' }]], expected: [{ id: 1, visibility: 'public', ownerId: 'u2' }, { id: 2, visibility: 'private', ownerId: 'u1' }] },
+          { label: 'ผู้ดูแลเห็นข้อมูลทั้งหมด', args: [{ id: 'a1', role: 'admin' }, [{ id: 1, visibility: 'private', ownerId: 'u1' }, { id: 2, visibility: 'private', ownerId: 'u2' }]], expected: [{ id: 1, visibility: 'private', ownerId: 'u1' }, { id: 2, visibility: 'private', ownerId: 'u2' }] },
         ],
       },
       {
@@ -470,11 +476,11 @@ export const labs = [
         syntax: [['if (...) return false', 'ปฏิเสธเคสที่ไม่อนุญาตออกก่อน'], ['&&', 'ทั้ง department และ clearance ต้องผ่าน']],
         hints: ['ยอมให้ admin ก่อน', 'ผู้ใช้ทั่วไปทำได้เฉพาะ view'],
         tests: [
-          { label: 'Matching department and clearance', args: [{ role: 'member', department: 'ops', clearance: 3 }, { department: 'ops', classification: 2 }, 'view'], expected: true },
-          { label: 'Low clearance denied', args: [{ role: 'member', department: 'ops', clearance: 1 }, { department: 'ops', classification: 2 }, 'view'], expected: false },
-          { label: 'Different department denied', args: [{ role: 'member', department: 'hr', clearance: 5 }, { department: 'ops', classification: 2 }, 'view'], expected: false },
-          { label: 'Non-view denied', args: [{ role: 'member', department: 'ops', clearance: 5 }, { department: 'ops', classification: 2 }, 'edit'], expected: false },
-          { label: 'Admin allowed', args: [{ role: 'admin' }, { department: 'ops', classification: 5 }, 'edit'], expected: true },
+          { label: 'แผนกและระดับสิทธิ์ตรงกัน', args: [{ role: 'member', department: 'ops', clearance: 3 }, { department: 'ops', classification: 2 }, 'view'], expected: true },
+          { label: 'ระดับสิทธิ์ต่ำถูกปฏิเสธ', args: [{ role: 'member', department: 'ops', clearance: 1 }, { department: 'ops', classification: 2 }, 'view'], expected: false },
+          { label: 'คนละแผนกถูกปฏิเสธ', args: [{ role: 'member', department: 'hr', clearance: 5 }, { department: 'ops', classification: 2 }, 'view'], expected: false },
+          { label: 'การกระทำที่ไม่ใช่การดูถูกปฏิเสธ', args: [{ role: 'member', department: 'ops', clearance: 5 }, { department: 'ops', classification: 2 }, 'edit'], expected: false },
+          { label: 'ผู้ดูแลได้รับอนุญาต', args: [{ role: 'admin' }, { department: 'ops', classification: 5 }, 'edit'], expected: true },
         ],
       },
     ],
@@ -484,6 +490,8 @@ export const labs = [
     number: 4,
     icon: '🍪',
     title: 'Session Station',
+    biome: 'session',
+    worldName: 'Session Harbor',
     subtitle: 'ระบบจำเราได้ยังไง',
     description: 'ฝึก session lifecycle, cookie flags, rotation, logout และ CSRF decision',
     color: '#ff9f1c',
@@ -513,10 +521,10 @@ export const labs = [
         syntax: [['Boolean()', 'บังคับผลให้เป็น true/false'], ['Number.isFinite()', 'ยืนยันว่า timestamp เป็นตัวเลขจำกัด'], ['now < expiresAt', 'เทียบเวลาปัจจุบันกับหมดอายุ']],
         hints: ['ค่าเท่า expiresAt ถือว่าหมดอายุแล้ว'],
         tests: [
-          { label: 'Active before expiry', args: [{ authenticated: true, expiresAt: 5000 }, 4000], expected: true },
-          { label: 'Expired at boundary', args: [{ authenticated: true, expiresAt: 5000 }, 5000], expected: false },
-          { label: 'Unauthenticated denied', args: [{ authenticated: false, expiresAt: 9000 }, 1000], expected: false },
-          { label: 'Missing session denied', args: [null, 1000], expected: false },
+          { label: 'Session ใช้งานได้ก่อนหมดอายุ', args: [{ authenticated: true, expiresAt: 5000 }, 4000], expected: true },
+          { label: 'Session หมดอายุที่ขอบเขตเวลา', args: [{ authenticated: true, expiresAt: 5000 }, 5000], expected: false },
+          { label: 'ผู้ไม่ยืนยันตัวตนถูกปฏิเสธ', args: [{ authenticated: false, expiresAt: 9000 }, 1000], expected: false },
+          { label: 'ไม่มี Session จึงถูกปฏิเสธ', args: [null, 1000], expected: false },
         ],
       },
       {
@@ -543,8 +551,8 @@ export const labs = [
         syntax: [['isProduction === true', 'เปิด Secure เฉพาะ boolean true'], ["sameSite: 'Strict'", 'ค่า string ของ cookie option']],
         hints: ['httpOnly และ sameSite ไม่ควรขาด', 'path ใช้ /'],
         tests: [
-          { label: 'Production cookie', args: [true], expected: { httpOnly: true, secure: true, sameSite: 'Strict', path: '/' } },
-          { label: 'Local learning cookie', args: [false], expected: { httpOnly: true, secure: false, sameSite: 'Strict', path: '/' } },
+          { label: 'Cookie สำหรับ Production', args: [true], expected: { httpOnly: true, secure: true, sameSite: 'Strict', path: '/' } },
+          { label: 'Cookie สำหรับเครื่องเรียนรู้', args: [false], expected: { httpOnly: true, secure: false, sameSite: 'Strict', path: '/' } },
         ],
       },
       {
@@ -566,10 +574,10 @@ export const labs = [
         syntax: [['[a, b, c]', 'สร้าง array ของ event ที่สำคัญ'], ['includes(event)', 'คืน boolean ว่าอยู่ในรายการหรือไม่']],
         hints: ['ใช้ array.includes(event)'],
         tests: [
-          { label: 'Rotate on login', args: ['login'], expected: true },
-          { label: 'Rotate on role change', args: ['privilege_change'], expected: true },
-          { label: 'Rotate on password change', args: ['password_change'], expected: true },
-          { label: 'No rotation for page view', args: ['page_view'], expected: false },
+          { label: 'เปลี่ยน Session ID ตอนเข้าสู่ระบบ', args: ['login'], expected: true },
+          { label: 'เปลี่ยน Session ID เมื่อ role เปลี่ยน', args: ['privilege_change'], expected: true },
+          { label: 'เปลี่ยน Session ID เมื่อรหัสผ่านเปลี่ยน', args: ['password_change'], expected: true },
+          { label: 'ไม่เปลี่ยน Session ID เมื่อดูหน้า', args: ['page_view'], expected: false },
         ],
       },
       {
@@ -596,8 +604,8 @@ export const labs = [
         syntax: [['null', 'ตั้งใจล้างค่า object/id'], ['expiresAt: 0', 'ทำให้หมดอายุแน่นอน']],
         hints: ['สร้าง object ใหม่แทนการ spread ค่าเดิม'],
         tests: [
-          { label: 'Clears a full session', args: [{ authenticated: true, sessionId: 'abc', user: { id: 'u1' }, expiresAt: 9999 }], expected: { authenticated: false, sessionId: null, user: null, expiresAt: 0 } },
-          { label: 'Always returns clean shape', args: [{}], expected: { authenticated: false, sessionId: null, user: null, expiresAt: 0 } },
+          { label: 'ล้าง Session ที่มีข้อมูลครบ', args: [{ authenticated: true, sessionId: 'abc', user: { id: 'u1' }, expiresAt: 9999 }], expected: { authenticated: false, sessionId: null, user: null, expiresAt: 0 } },
+          { label: 'คืนรูปแบบสะอาดเสมอ', args: [{}], expected: { authenticated: false, sessionId: null, user: null, expiresAt: 0 } },
         ],
       },
       {
@@ -622,10 +630,10 @@ export const labs = [
         syntax: [['toUpperCase()', 'จัดรูป method ก่อนเทียบ'], ['unsafeMethods', 'ใช้ allowlist ของ method ที่เปลี่ยน state']],
         hints: ['ตั้ง method เป็น uppercase ก่อน', 'ต้องผ่านทั้ง cookie auth และ unsafe method'],
         tests: [
-          { label: 'Cookie POST needs protection', args: ['POST', true], expected: true },
-          { label: 'Lowercase delete needs protection', args: ['delete', true], expected: true },
-          { label: 'GET does not change state', args: ['GET', true], expected: false },
-          { label: 'No cookie auth', args: ['POST', false], expected: false },
+          { label: 'POST ที่ใช้ Cookie ต้องป้องกัน CSRF', args: ['POST', true], expected: true },
+          { label: 'delete ตัวพิมพ์เล็กต้องป้องกัน CSRF', args: ['delete', true], expected: true },
+          { label: 'GET ไม่เปลี่ยนข้อมูล', args: ['GET', true], expected: false },
+          { label: 'ไม่มีการยืนยันตัวตนด้วย Cookie', args: ['POST', false], expected: false },
         ],
       },
     ],
@@ -635,6 +643,8 @@ export const labs = [
     number: 5,
     icon: '🚀',
     title: 'Ops Observatory',
+    biome: 'ops',
+    worldName: 'Ops Observatory',
     subtitle: 'ปลอดภัยจนถึงตอนรันจริง',
     description: 'ฝึก logging, error handling, CORS allowlist, dependency decision และ security events',
     color: '#168aad',
@@ -658,8 +668,8 @@ export const labs = [
         syntax: [['{ a, ...rest }', 'แยก field a ออก และรวม field ที่เหลือใน rest'], ['return safeFields', 'คืนเฉพาะ object ที่ลดข้อมูลแล้ว']],
         hints: ['Rest syntax (...safeFields) เก็บ field ที่ไม่ถูกแยก'],
         tests: [
-          { label: 'Removes all secrets', args: [{ type: 'LOGIN', userId: 'u1', password: 'nope', token: 'abc', sessionId: 'sid' }], expected: { type: 'LOGIN', userId: 'u1' } },
-          { label: 'Keeps safe context', args: [{ type: 'DENY', userId: 'u2', outcome: 'blocked', ip: '127.0.0.1' }], expected: { type: 'DENY', userId: 'u2', outcome: 'blocked', ip: '127.0.0.1' } },
+          { label: 'ลบข้อมูลลับทั้งหมด', args: [{ type: 'LOGIN', userId: 'u1', password: 'nope', token: 'abc', sessionId: 'sid' }], expected: { type: 'LOGIN', userId: 'u1' } },
+          { label: 'เก็บบริบทที่ปลอดภัย', args: [{ type: 'DENY', userId: 'u2', outcome: 'blocked', ip: '127.0.0.1' }], expected: { type: 'DENY', userId: 'u2', outcome: 'blocked', ip: '127.0.0.1' } },
         ],
       },
       {
@@ -687,9 +697,9 @@ export const labs = [
         syntax: [['error?.code', 'ปลอดภัยเมื่อ error อาจไม่มี'], ['status', 'HTTP-like status ในแบบจำลอง']],
         hints: ['ใช้ early return กับ code ที่รู้จัก', 'จบด้วย generic 500'],
         tests: [
-          { label: 'Validation becomes 400', args: [{ code: 'VALIDATION', message: 'field x failed' }], expected: { status: 400, message: 'ข้อมูลไม่ถูกต้อง' } },
-          { label: 'Missing becomes 404', args: [{ code: 'NOT_FOUND' }], expected: { status: 404, message: 'ไม่พบข้อมูล' } },
-          { label: 'Internal detail stays hidden', args: [{ code: 'DB', message: 'postgres://secret' }], expected: { status: 500, message: 'ระบบขัดข้อง กรุณาลองใหม่' } },
+          { label: 'ข้อผิดพลาดการตรวจข้อมูลเป็น 400', args: [{ code: 'VALIDATION', message: 'field x failed' }], expected: { status: 400, message: 'ข้อมูลไม่ถูกต้อง' } },
+          { label: 'ไม่พบข้อมูลเป็น 404', args: [{ code: 'NOT_FOUND' }], expected: { status: 404, message: 'ไม่พบข้อมูล' } },
+          { label: 'รายละเอียดภายในยังถูกซ่อน', args: [{ code: 'DB', message: 'postgres://secret' }], expected: { status: 500, message: 'ระบบขัดข้อง กรุณาลองใหม่' } },
         ],
       },
       {
@@ -711,9 +721,9 @@ export const labs = [
         syntax: [['allowlist.includes(origin)', 'เทียบ string ทั้งก้อนกับรายการ']],
         hints: ['คำตอบสั้นกว่าที่คิด: ให้ array เป็นคนเทียบ'],
         tests: [
-          { label: 'Exact origin allowed', args: ['https://app.example.com', ['https://app.example.com']], expected: true },
-          { label: 'Attacker suffix denied', args: ['https://app.example.com.attacker.test', ['https://app.example.com']], expected: false },
-          { label: 'Different scheme denied', args: ['http://app.example.com', ['https://app.example.com']], expected: false },
+          { label: 'Origin ตรงกันจึงได้รับอนุญาต', args: ['https://app.example.com', ['https://app.example.com']], expected: true },
+          { label: 'suffix ของผู้โจมตีถูกปฏิเสธ', args: ['https://app.example.com.attacker.test', ['https://app.example.com']], expected: false },
+          { label: 'scheme ต่างกันถูกปฏิเสธ', args: ['http://app.example.com', ['https://app.example.com']], expected: false },
         ],
       },
       {
@@ -737,10 +747,10 @@ export const labs = [
         syntax: [['> 0', 'มี critical แม้หนึ่งรายการก็ block'], ['!pkg.maintained', 'กลับ maintained=false ให้เป็นเงื่อนไขจริง']],
         hints: ['เช็กเหตุผล block ก่อน review'],
         tests: [
-          { label: 'Critical issue blocks', args: [{ criticalVulnerabilities: 1, maintained: true, locked: true }], expected: 'block' },
-          { label: 'Unmaintained needs review', args: [{ criticalVulnerabilities: 0, maintained: false, locked: true }], expected: 'review' },
-          { label: 'Unlocked needs review', args: [{ criticalVulnerabilities: 0, maintained: true, locked: false }], expected: 'review' },
-          { label: 'Healthy package allowed', args: [{ criticalVulnerabilities: 0, maintained: true, locked: true }], expected: 'allow' },
+          { label: 'ช่องโหว่ระดับวิกฤตปิดกั้นการใช้งาน', args: [{ criticalVulnerabilities: 1, maintained: true, locked: true }], expected: 'block' },
+          { label: 'Package ที่ไม่มีผู้ดูแลต้องตรวจสอบ', args: [{ criticalVulnerabilities: 0, maintained: false, locked: true }], expected: 'review' },
+          { label: 'เวอร์ชันที่ไม่ล็อกต้องตรวจสอบ', args: [{ criticalVulnerabilities: 0, maintained: true, locked: false }], expected: 'review' },
+          { label: 'Package ที่แข็งแรงได้รับอนุญาต', args: [{ criticalVulnerabilities: 0, maintained: true, locked: true }], expected: 'allow' },
         ],
       },
       {
@@ -768,8 +778,8 @@ export const labs = [
         syntax: [['event.userId ?? anonymous', 'ใช้ fallback เมื่อไม่มี identity'], ['timestamp', 'เก็บค่าที่ระบบส่งมาโดยไม่สร้างเวลาเองใน pure function']],
         hints: ['อย่าใช้ spread operator', 'สร้าง object ใหม่ด้วย 4 field'],
         tests: [
-          { label: 'Drops password and token', args: [{ type: 'LOGIN', userId: 'u1', outcome: 'FAIL', timestamp: 1000, password: 'secret', token: 'abc' }], expected: { type: 'LOGIN', userId: 'u1', outcome: 'FAIL', timestamp: 1000 } },
-          { label: 'Uses anonymous identity', args: [{ type: 'ACCESS', outcome: 'DENY', timestamp: 2000 }], expected: { type: 'ACCESS', userId: 'anonymous', outcome: 'DENY', timestamp: 2000 } },
+          { label: 'ตัด password และ token', args: [{ type: 'LOGIN', userId: 'u1', outcome: 'FAIL', timestamp: 1000, password: 'secret', token: 'abc' }], expected: { type: 'LOGIN', userId: 'u1', outcome: 'FAIL', timestamp: 1000 } },
+          { label: 'ใช้ตัวตนแบบไม่ระบุชื่อ', args: [{ type: 'ACCESS', outcome: 'DENY', timestamp: 2000 }], expected: { type: 'ACCESS', userId: 'anonymous', outcome: 'DENY', timestamp: 2000 } },
         ],
       },
     ],
@@ -779,14 +789,15 @@ export const labs = [
 export const finalProject = {
   id: 'final-project',
   title: 'Secure Docs: Final Boss',
+  biome: 'boss',
+  worldName: 'Boss Fortress',
+  skills: ['Session', 'Authentication', 'Authorization', 'Safe failure'],
   subtitle: 'รวม AuthN + AuthZ + Session + Safe Failure ในด่านเดียว',
   concept: 'Defense in depth',
   story: 'คุณได้รับ request จาก Team Document Portal ต้องตัดสินให้ถูกว่า view, edit หรือ delete ทำได้หรือไม่',
   objective: 'สร้าง secureDocumentAction(request) ที่ตรวจ session ก่อน จากนั้นบังคับ role + ownership + action และ deny ทุกกรณีที่ไม่รู้จัก',
   functionName: 'secureDocumentAction',
   starterCode: `function secureDocumentAction(request) {
-  const { session, now, user, document, action } = request
-
   // TODO 1: destructure ข้อมูลจาก request
   // TODO 2: ตรวจ authenticated และ expiresAt
   // TODO 3: คืน 401 เมื่อ session ไม่ active
@@ -846,13 +857,13 @@ export const finalProject = {
     ['05', 'Audit ready', 'ผลลัพธ์มี reason code ที่นำไป log ได้'],
   ],
   tests: [
-    { label: 'Expired session returns 401', args: [{ session: { authenticated: true, expiresAt: 1000 }, now: 1000, user: { id: 'u1', role: 'admin' }, document: { ownerId: 'u1', visibility: 'private' }, action: 'delete' }], expected: { allowed: false, status: 401, reason: 'AUTH_REQUIRED' } },
-    { label: 'Member views team document', args: [{ session: { authenticated: true, expiresAt: 9000 }, now: 1000, user: { id: 'u2', role: 'member' }, document: { ownerId: 'u1', visibility: 'team' }, action: 'view' }], expected: { allowed: true, status: 200, reason: 'ALLOWED' } },
-    { label: 'Owner edits private document', args: [{ session: { authenticated: true, expiresAt: 9000 }, now: 1000, user: { id: 'u1', role: 'member' }, document: { ownerId: 'u1', visibility: 'private' }, action: 'edit' }], expected: { allowed: true, status: 200, reason: 'ALLOWED' } },
-    { label: 'Other member cannot edit', args: [{ session: { authenticated: true, expiresAt: 9000 }, now: 1000, user: { id: 'u2', role: 'member' }, document: { ownerId: 'u1', visibility: 'private' }, action: 'edit' }], expected: { allowed: false, status: 403, reason: 'FORBIDDEN' } },
-    { label: 'Only admin deletes', args: [{ session: { authenticated: true, expiresAt: 9000 }, now: 1000, user: { id: 'u1', role: 'member' }, document: { ownerId: 'u1', visibility: 'private' }, action: 'delete' }], expected: { allowed: false, status: 403, reason: 'FORBIDDEN' } },
-    { label: 'Admin deletes', args: [{ session: { authenticated: true, expiresAt: 9000 }, now: 1000, user: { id: 'a1', role: 'admin' }, document: { ownerId: 'u1', visibility: 'private' }, action: 'delete' }], expected: { allowed: true, status: 200, reason: 'ALLOWED' } },
-    { label: 'Unknown action fails closed', args: [{ session: { authenticated: true, expiresAt: 9000 }, now: 1000, user: { id: 'a1', role: 'admin' }, document: { ownerId: 'u1', visibility: 'private' }, action: 'publish' }], expected: { allowed: false, status: 403, reason: 'FORBIDDEN' } },
+    { label: 'Session หมดอายุคืน 401', args: [{ session: { authenticated: true, expiresAt: 1000 }, now: 1000, user: { id: 'u1', role: 'admin' }, document: { ownerId: 'u1', visibility: 'private' }, action: 'delete' }], expected: { allowed: false, status: 401, reason: 'AUTH_REQUIRED' } },
+    { label: 'สมาชิกดูเอกสารของทีมได้', args: [{ session: { authenticated: true, expiresAt: 9000 }, now: 1000, user: { id: 'u2', role: 'member' }, document: { ownerId: 'u1', visibility: 'team' }, action: 'view' }], expected: { allowed: true, status: 200, reason: 'ALLOWED' } },
+    { label: 'เจ้าของแก้เอกสารส่วนตัวได้', args: [{ session: { authenticated: true, expiresAt: 9000 }, now: 1000, user: { id: 'u1', role: 'member' }, document: { ownerId: 'u1', visibility: 'private' }, action: 'edit' }], expected: { allowed: true, status: 200, reason: 'ALLOWED' } },
+    { label: 'สมาชิกคนอื่นแก้ไขไม่ได้', args: [{ session: { authenticated: true, expiresAt: 9000 }, now: 1000, user: { id: 'u2', role: 'member' }, document: { ownerId: 'u1', visibility: 'private' }, action: 'edit' }], expected: { allowed: false, status: 403, reason: 'FORBIDDEN' } },
+    { label: 'เฉพาะผู้ดูแลเท่านั้นที่ลบได้', args: [{ session: { authenticated: true, expiresAt: 9000 }, now: 1000, user: { id: 'u1', role: 'member' }, document: { ownerId: 'u1', visibility: 'private' }, action: 'delete' }], expected: { allowed: false, status: 403, reason: 'FORBIDDEN' } },
+    { label: 'ผู้ดูแลลบได้', args: [{ session: { authenticated: true, expiresAt: 9000 }, now: 1000, user: { id: 'a1', role: 'admin' }, document: { ownerId: 'u1', visibility: 'private' }, action: 'delete' }], expected: { allowed: true, status: 200, reason: 'ALLOWED' } },
+    { label: 'การกระทำที่ไม่รู้จักถูกปฏิเสธโดยค่าเริ่มต้น', args: [{ session: { authenticated: true, expiresAt: 9000 }, now: 1000, user: { id: 'a1', role: 'admin' }, document: { ownerId: 'u1', visibility: 'private' }, action: 'publish' }], expected: { allowed: false, status: 403, reason: 'FORBIDDEN' } },
   ],
 }
 

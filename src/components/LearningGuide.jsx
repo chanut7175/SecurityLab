@@ -18,13 +18,13 @@ export default function LearningGuide({ challengeId, guide }) {
         <div><span aria-hidden="true">🧭</span></div>
         <div>
           <span className="guide-mode">{mode === 'walkthrough' ? 'ดูตัวอย่างไปทีละบรรทัด' : 'เขียนตามลำดับนี้ได้เลย'}</span>
-          <h3 id={`guide-${challengeId}`}>Beginner Guide: ทำไปพร้อมกันทีละขั้น</h3>
+          <h3 id={`guide-${challengeId}`}>Quest Guide: ทำภารกิจไปพร้อมกันทีละขั้น</h3>
           <p>ไม่ต้องจำทุกอย่างในครั้งเดียว อ่านหนึ่งขั้น แล้วกลับไปเขียนหนึ่งส่วนใน Editor</p>
         </div>
       </header>
 
       <div className="before-code">
-        <h4>ก่อนเริ่มเขียน</h4>
+        <h4>เตรียมตัวก่อนเริ่ม</h4>
         <dl>
           <div><dt>📥 Input ที่ได้รับ</dt><dd>{beforeYouCode.input}</dd></div>
           <div><dt>📤 Output ที่ต้องคืน</dt><dd>{beforeYouCode.output}</dd></div>
@@ -33,7 +33,7 @@ export default function LearningGuide({ challengeId, guide }) {
       </div>
 
       <div className="guide-steps">
-        <h4>ทำตามทีละขั้น</h4>
+        <h4>เส้นทางภารกิจ</h4>
         <ol>
           {steps.map((item, index) => (
             <li className="guide-step" key={`${challengeId}-${item.title}`}>

@@ -1,37 +1,49 @@
-export function runCode({ code, functionName, tests, timeout = 1500 }) {
+const RUNNER_FAILURE = {
+  ok: false,
+  passed: false,
+  error: 'คอมไพล์ไม่สำเร็จ — ตรวจ syntax และชื่อฟังก์ชัน',
+}
+
+export function runCode({ code, functionName, tests, timeout = 1500 }, dependencies = {}) {
   return new Promise((resolve) => {
-    const worker = new Worker(new URL('./runner.worker.js', import.meta.url), { type: 'module' })
+    const WorkerConstructor = dependencies.Worker ?? globalThis.Worker
+    const setTimer = dependencies.setTimeout ?? globalThis.setTimeout
+    const clearTimer = dependencies.clearTimeout ?? globalThis.clearTimeout
+    let worker
+    let timer
     let settled = false
 
     const finish = (result) => {
       if (settled) return
       settled = true
-      worker.terminate()
+      try {
+        if (timer !== undefined) clearTimer(timer)
+      } catch {
+        // Timer cleanup must not prevent a settled runner result.
+      }
+      try {
+        worker?.terminate()
+      } catch {
+        // Worker cleanup must not prevent a settled runner result.
+      }
       resolve(result)
     }
 
-    const timer = window.setTimeout(() => {
-      finish({
-        ok: false,
-        passed: false,
-        error: 'หยุดการทำงานเพราะเกิน 1.5 วินาที — ลองตรวจ logic อีกครั้ง',
-      })
-    }, timeout)
+    try {
+      worker = new WorkerConstructor(new URL('./runner.worker.js', import.meta.url), { type: 'module' })
+      timer = setTimer(() => {
+        finish({
+          ok: false,
+          passed: false,
+          error: `หยุดการทำงานเพราะเกิน ${timeout / 1000} วินาที — ลองตรวจ logic อีกครั้ง`,
+        })
+      }, timeout)
 
-    worker.addEventListener('message', (event) => {
-      window.clearTimeout(timer)
-      finish(event.data)
-    })
-
-    worker.addEventListener('error', () => {
-      window.clearTimeout(timer)
-      finish({
-        ok: false,
-        passed: false,
-        error: 'คอมไพล์ไม่สำเร็จ — ตรวจ syntax และชื่อฟังก์ชัน',
-      })
-    })
-
-    worker.postMessage({ code, functionName, tests })
+      worker.addEventListener('message', (event) => finish(event.data))
+      worker.addEventListener('error', () => finish(RUNNER_FAILURE))
+      worker.postMessage({ code, functionName, tests })
+    } catch {
+      finish(RUNNER_FAILURE)
+    }
   })
 }

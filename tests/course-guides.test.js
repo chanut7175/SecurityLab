@@ -34,3 +34,23 @@ test('keeps every official solution passing its test cases', () => {
     }
   }
 })
+test('uses Thai labels for every learner-facing runner test', () => {
+  const activities = [...labs.flatMap((lab) => lab.exercises), finalProject]
+
+  for (const activity of activities) {
+    for (const testCase of activity.tests) {
+      assert.match(testCase.label, /[\u0E00-\u0E7F]/, `${activity.id}: ${testCase.label}`)
+    }
+  }
+})
+
+test('keeps the Final starter operationally aligned with its seven guide steps', () => {
+  const todoNumbers = [...finalProject.starterCode.matchAll(/TODO (\d+):/g)].map((match) => Number(match[1]))
+  const beforeFirstTodo = finalProject.starterCode.slice(0, finalProject.starterCode.indexOf('// TODO 1:'))
+
+  assert.deepEqual(todoNumbers, [1, 2, 3, 4, 5, 6, 7])
+  assert.equal(courseGuides['final-project'].steps.length, 7)
+  assert.equal(finalProject.tests.length, 7)
+  assert.doesNotMatch(beforeFirstTodo, /const\s*\{\s*session,\s*now,\s*user,\s*document,\s*action\s*\}\s*=\s*request/)
+  assert.match(courseGuides['final-project'].steps[0].syntax, /const\s*\{\s*session,\s*now,\s*user,\s*document,\s*action\s*\}\s*=\s*request/)
+})

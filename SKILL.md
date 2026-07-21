@@ -9,3 +9,7 @@
 - Progress and XP are UI-only and persist in browser `localStorage`; never treat them as authorization or security state.
 - All examples must use mock data and teach secure patterns. Do not add intentionally exploitable features, real credentials, external data collection, or instructions that enable abuse.
 - Run locally with `npm run dev`; validate changes with `npm test`, `npm run lint`, and `npm run build`.
+- Pixel UI components live in `src/components/game`; visual layers live in `src/styles/pixel-*.css` and load after `src/styles.css`.
+- Theme helpers live in `src/theme.js` and `src/hooks/useTheme.js`; the saved key is `secure-quest-theme`, with system preference as the unsaved fallback.
+- Learner-facing runner copy lives in `src/ui-copy.js`; all `course.js` test labels must contain Thai.
+- Preserve the original SVG/CSS asset rule, typography floors, reduced-motion behavior, and 390×844 no-overflow contract.

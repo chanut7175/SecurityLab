@@ -34,8 +34,8 @@ const guide = {
 
 test('renders before-you-code content and every step field', () => {
   const html = renderToStaticMarkup(React.createElement(LearningGuide, { challengeId: '1-2', guide }))
-  assert.match(html, /ก่อนเริ่มเขียน/)
-  assert.match(html, /ทำตามทีละขั้น/)
+  assert.match(html, /เตรียมตัวก่อนเริ่ม/)
+  assert.match(html, /เส้นทางภารกิจ/)
   assert.match(html, /const normalized =/)
   assert.match(html, /ทำไมต้องทำ/)
   assert.match(html, /เช็กตัวเอง/)

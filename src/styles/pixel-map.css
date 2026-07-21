@@ -1,0 +1,50 @@
+.world-screen { max-width: 1320px; margin: 0 auto; }
+.world-heading { margin-bottom: 22px; }
+.world-heading > span, .mission-card > header span { color: var(--pixel-accent-strong); font-family: var(--pixel-font); font-size: 14px; font-weight: 700; letter-spacing: .1em; }
+.world-heading h1 { margin: 4px 0; font-family: var(--pixel-font); font-size: clamp(32px, 5vw, 52px); }
+.world-heading p { max-width: 680px; margin: 0; color: var(--pixel-muted); }
+.world-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 24px; }
+.archipelago-frame, .pixel-frame { border: 3px solid var(--pixel-border); background: var(--pixel-surface); box-shadow: 5px 5px 0 var(--pixel-shadow); }
+.archipelago-frame { overflow: hidden; }
+.archipelago-map { display: block; width: 100%; min-height: 540px; }
+.ocean { fill: color-mix(in srgb, var(--pixel-blue) 30%, var(--pixel-page)); }
+.route { fill: none; stroke: var(--pixel-border); stroke-width: 1; stroke-dasharray: 2 2; }
+.map-node rect { fill: var(--pixel-elevated); stroke: var(--pixel-border); stroke-width: 1; }
+.map-node button { width: 100%; height: 100%; padding: 0; border: 0; color: var(--pixel-ink); background: transparent; cursor: pointer; }
+.map-node button .biome-emblem { width: 100%; height: 100%; border: 0; box-shadow: none; font-size: 3px; }
+.map-node--active rect { fill: var(--pixel-warning); }
+.map-node--completed rect { fill: var(--pixel-accent); }
+.map-node--boss rect { fill: var(--pixel-danger); }
+.map-node.is-selected rect { stroke-width: 2; }
+.map-node--boss button { font-family: var(--pixel-font); font-size: 7px; font-weight: 700; }
+.world-status-stack { display: grid; align-content: start; gap: 20px; }
+.mission-card, .trainer-status { padding: 20px; }
+.mission-card > header { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+.mission-card h2, .trainer-status h2 { margin: 0; font-family: var(--pixel-font); }
+.mission-card > p { margin: 16px 0; color: var(--pixel-muted); }
+.mission-card > strong { display: block; margin-top: 7px; font-family: var(--pixel-font); font-size: 14px; }
+.mission-skills { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0; }
+.mission-skills span { padding: 5px 7px; border: 2px solid var(--pixel-border); background: var(--pixel-page); font-size: 14px; }
+.enter-mission { width: 100%; color: var(--pixel-on-bright); background: var(--pixel-accent); }
+.trainer-status { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.trainer-status h2 { grid-column: 1 / -1; }
+.trainer-status .byte-guardian { width: 82px; height: 82px; }
+.trainer-status dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; grid-column: 1 / -1; margin: 0; }
+.trainer-status dl > div { padding: 8px; border: 2px solid var(--pixel-border); text-align: center; }
+.trainer-status dt { color: var(--pixel-muted); font-size: 12px; }
+.trainer-status dd { margin: 3px 0 0; font-family: var(--pixel-font); font-size: 16px; }
+.pixel-progress { height: 18px; padding: 3px; border: 2px solid var(--pixel-border); background: var(--pixel-page); }
+.pixel-progress span { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--pixel-accent) 0 10px, transparent 10px 12px); }
+.mobile-quest-path { display: none; }
+
+@media (max-width: 720px) {
+  .world-layout { grid-template-columns: 1fr; }
+  .archipelago-map { display: none; }
+  .mobile-quest-path { display: grid; gap: 10px; padding: 14px; }
+  .mobile-quest-path button { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 9px; min-height: 54px; padding: 7px; border: 2px solid var(--pixel-border); color: var(--pixel-ink); background: var(--pixel-elevated); text-align: left; }
+  .mobile-quest-path button.is-selected { color: var(--pixel-on-bright); background: var(--pixel-warning); box-shadow: 3px 3px 0 var(--pixel-shadow); }
+  .mobile-quest-path button.is-selected small { color: var(--pixel-on-bright); }
+  .mobile-quest-path button > span { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--pixel-border); background: var(--pixel-page); font-family: var(--pixel-font); }
+  .mobile-quest-path small { color: var(--pixel-muted); font-size: 14px; }
+  .mobile-quest-path .boss-path { background: color-mix(in srgb, var(--pixel-danger) 25%, var(--pixel-elevated)); }
+}
