@@ -2,6 +2,9 @@ import MissionCard from './MissionCard'
 import TrainerStatus from './TrainerStatus'
 import { BiomeEmblem } from './PixelArt'
 import { finalProject } from '../../data/course'
+import { getMissionState } from './map-model'
+
+export { getMissionState } from './map-model'
 
 const POSITIONS = [[17, 63], [31, 30], [49, 54], [67, 27], [80, 60]]
 
@@ -9,13 +12,6 @@ const STATE_LABELS = {
   completed: 'ผ่านแล้ว',
   active: 'กำลังทำ',
   available: 'พร้อมเล่น',
-}
-
-// eslint-disable-next-line react-refresh/only-export-components
-export function getMissionState(lab, completed, activeLabId) {
-  if (lab.exercises.every((exercise) => completed.has(exercise.id))) return 'completed'
-  if (lab.id === activeLabId) return 'active'
-  return 'available'
 }
 
 function MapNode({ lab, position, selected, state, onSelect }) {
