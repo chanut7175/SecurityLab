@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ava from '../../imgs/ava.png'
+import avaHover from '../../imgs/avahover.png'
 import {
   applyGoalCompanionCollapsed,
   readGoalCompanionCollapsed,
@@ -7,6 +8,17 @@ import {
 
 function cleanText(value) {
   return typeof value === 'string' ? value.trim() : ''
+}
+
+function AvatarArtwork({ className = '' }) {
+  const classes = ['goal-companion-avatar-artwork', className].filter(Boolean).join(' ')
+
+  return (
+    <span className={classes} aria-hidden="true">
+      <img className="goal-companion-avatar-image goal-companion-avatar-image--rest" src={ava} alt="" />
+      <img className="goal-companion-avatar-image goal-companion-avatar-image--hover" src={avaHover} alt="" />
+    </span>
+  )
 }
 
 export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen }) {
@@ -21,7 +33,7 @@ export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen }
     return (
       <aside className="goal-companion goal-companion--collapsed">
         <button className="goal-companion-avatar-button" type="button" onClick={onOpen} aria-label="เปิดผู้ช่วยเป้าหมาย">
-          <img src={ava} alt="" aria-hidden="true" />
+          <AvatarArtwork />
         </button>
       </aside>
     )
@@ -29,7 +41,7 @@ export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen }
 
   return (
     <aside className="goal-companion">
-      <img className="goal-companion-avatar" src={ava} alt="" aria-hidden="true" />
+      <AvatarArtwork className="goal-companion-avatar" />
       <div
         className="goal-companion-bubble"
         role="note"

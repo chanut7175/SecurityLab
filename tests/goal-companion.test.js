@@ -65,6 +65,29 @@ test('initializes collapsed from storage and leaves a labeled mascot button', ()
   assert.doesNotMatch(html, /คืนข้อความโดยไม่ execute HTML/)
 })
 
+test('preloads resting and hover avatar artwork in expanded and collapsed states', () => {
+  const expandedHtml = renderToStaticMarkup(React.createElement(GoalCompanionView, {
+    challenge: firstChallenge,
+    collapsed: false,
+    onClose() {},
+    onOpen() {},
+  }))
+  const collapsedHtml = renderToStaticMarkup(React.createElement(GoalCompanionView, {
+    challenge: firstChallenge,
+    collapsed: true,
+    onClose() {},
+    onOpen() {},
+  }))
+
+  for (const html of [expandedHtml, collapsedHtml]) {
+    assert.match(html, /goal-companion-avatar-artwork/)
+    assert.match(html, /goal-companion-avatar-image--rest/)
+    assert.match(html, /goal-companion-avatar-image--hover/)
+    assert.match(html, /ava\.png/)
+    assert.match(html, /avahover\.png/)
+  }
+})
+
 test('wires native buttons to close and reopen the companion', () => {
   const actions = []
   const expanded = React.createElement(GoalCompanionView, {
