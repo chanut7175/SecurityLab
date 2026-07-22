@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import { secureConfigurationIsland } from '../src/data/islands/secure-configuration.js'
+import { assertBeginnerLabContract } from './helpers/beginner-lab-contract.js'
 
 const solutionFor = (exercise) => new Function(`${exercise.solution}; return ${exercise.functionName};`)()
 
@@ -43,7 +44,22 @@ test('ships secure configuration solutions without secret or error leakage', () 
     action: 'login',
     resource: 'account',
     outcome: 'denied',
-    details: { email: 'nut@example.com', password: '[REDACTED]', nested: { token: '[REDACTED]' } },
+    details: { email: 'nut@example.com' },
+  })
+  assert.deepEqual(audit({
+    time: 2,
+    actor: 'u2',
+    action: 'view',
+    resource: 'doc',
+    outcome: 'allowed',
+    details: { authorization: 'Bearer abc', path: '/docs/1' },
+  }), {
+    time: 2,
+    actor: 'u2',
+    action: 'view',
+    resource: 'doc',
+    outcome: 'allowed',
+    details: { path: '/docs/1' },
   })
   assert.deepEqual(headers('abc123'), {
     'Content-Security-Policy': "default-src 'self'; script-src 'self' 'nonce-abc123'; object-src 'none'; base-uri 'self'",
@@ -56,4 +72,10 @@ test('ships secure configuration solutions without secret or error leakage', () 
     headers: { 'Access-Control-Allow-Origin': 'https://learn.example', Vary: 'Origin' },
   })
   assert.deepEqual(cors('https://evil.example', ['https://learn.example']), { allowed: false, headers: {} })
+})
+
+test('keeps every Secure Configuration mission focused on a beginner Security decision', () => {
+  secureConfigurationIsland.exercises.forEach((exercise, exerciseIndex) => {
+    assertBeginnerLabContract(exercise, exerciseIndex)
+  })
 })
