@@ -10,6 +10,7 @@ let server
 let IslandHub
 let TheoryPanel
 let QuizPanelView
+let QuestHeader
 
 before(async () => {
   server = await createServer({
@@ -19,6 +20,7 @@ before(async () => {
   ;({ default: IslandHub } = await server.ssrLoadModule('/src/components/game/IslandHub.jsx'))
   ;({ default: TheoryPanel } = await server.ssrLoadModule('/src/components/game/TheoryPanel.jsx'))
   ;({ QuizPanelView } = await server.ssrLoadModule('/src/components/game/QuizPanel.jsx'))
+  ;({ default: QuestHeader } = await server.ssrLoadModule('/src/components/game/QuestHeader.jsx'))
 })
 
 after(async () => server?.close())
@@ -70,4 +72,18 @@ test('Quiz has four accessible choices, explicit checking, feedback, and 4/5 pas
   assert.match(html, /ผ่าน Quiz แล้ว/)
   assert.match(html, /4\/5/)
   assert.match(html, new RegExp(question.choices[0].feedback))
+})
+
+test('marks exactly one selected Lab exercise as the current step', () => {
+  const lab = labs[0]
+  const html = renderToStaticMarkup(React.createElement(QuestHeader, {
+    lab,
+    exerciseIndex: 1,
+    completed: new Set([lab.exercises[1].id]),
+    selectExercise: () => {},
+    onBack: () => {},
+  }))
+
+  assert.equal((html.match(/aria-current="step"/g) ?? []).length, 1)
+  assert.match(html, /class="active"[^>]*aria-current="step"/)
 })
