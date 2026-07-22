@@ -13,7 +13,9 @@ test('backend defaults to port 5174 and a loopback host', () => {
 
 test('Vite proxies relative API requests to the training backend', () => {
   const vite = read('vite.config.js')
-  assert.match(vite, /['"]\/api['"]\s*:\s*\{[\s\S]*target:\s*['"]http:\/\/localhost:5174['"]/)
+  assert.match(vite, /port:\s*5173/)
+  assert.match(vite, /strictPort:\s*true/)
+  assert.match(vite, /['"]\/api['"]\s*:\s*\{[\s\S]*target:\s*['"]http:\/\/127\.0\.0\.1:5174['"]/)
 })
 
 test('root scripts start client and server together or independently', () => {
