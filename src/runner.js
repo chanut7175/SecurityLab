@@ -4,7 +4,7 @@ const RUNNER_FAILURE = {
   error: 'คอมไพล์ไม่สำเร็จ — ตรวจ syntax และชื่อฟังก์ชัน',
 }
 
-export function runCode({ code, functionName, tests, timeout = 1500 }, dependencies = {}) {
+export function runCode({ code, functionName, tests, preview, timeout = 1500 }, dependencies = {}) {
   return new Promise((resolve) => {
     const WorkerConstructor = dependencies.Worker ?? globalThis.Worker
     const setTimer = dependencies.setTimeout ?? globalThis.setTimeout
@@ -41,7 +41,7 @@ export function runCode({ code, functionName, tests, timeout = 1500 }, dependenc
 
       worker.addEventListener('message', (event) => finish(event.data))
       worker.addEventListener('error', () => finish(RUNNER_FAILURE))
-      worker.postMessage({ code, functionName, tests })
+      worker.postMessage({ code, functionName, tests, preview })
     } catch {
       finish(RUNNER_FAILURE)
     }
