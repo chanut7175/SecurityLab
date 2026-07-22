@@ -59,6 +59,7 @@
   .mobile-quest-path button { display: grid; align-items: center; gap: 9px; min-height: 54px; padding: 7px; border: 2px solid var(--pixel-border); color: var(--pixel-ink); background: var(--pixel-elevated); text-align: left; }
   .mobile-quest-path button.is-selected { color: var(--pixel-on-bright); background: var(--pixel-warning); box-shadow: 3px 3px 0 var(--pixel-shadow); }
   .mobile-quest-path button.is-selected small { color: var(--pixel-on-bright); }
+  .mobile-quest-path button.is-selected > span { color: var(--pixel-ink); }
   .mobile-quest-path button > span { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--pixel-border); background: var(--pixel-page); font-family: var(--pixel-font); }
   .mobile-quest-path small { color: var(--pixel-muted); font-size: 14px; }
   .mobile-quest-path .boss-path { background: color-mix(in srgb, var(--pixel-danger) 25%, var(--pixel-elevated)); }

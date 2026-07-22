@@ -65,6 +65,11 @@ test('moves green progress blocks seamlessly inside the completed width', () => 
 test('keeps all mobile mission button content on one explicit grid row', () => {
   assert.match(responsive, /\.mobile-quest-path button\s*\{[^}]*grid-template-columns:\s*42px 36px minmax\(0,\s*1fr\) auto/)
 })
+
+test('keeps the selected mobile mission number readable on its dark badge', () => {
+  assert.match(map, /\.mobile-quest-path button\.is-selected > span\s*\{[^}]*color:\s*var\(--pixel-ink\)/)
+})
+
 test('composes the art map and enlarges only the hovered or focused island', () => {
   const islandRule = map.match(/\.island-node\s*\{([^}]*)\}/)?.[1] ?? ''
   const hoverRule = map.match(/\.island-node:is\(:hover,\s*:focus-visible\)\s*\{([^}]*)\}/)?.[1] ?? ''
