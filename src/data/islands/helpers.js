@@ -19,6 +19,15 @@ export function guideStep(title, instruction, syntax, why, checkpoint) {
   return { title, instruction, syntax, why, checkpoint }
 }
 
+function practiceStarter(config) {
+  const openingBrace = config.starterCode.indexOf('{')
+  const declaration = config.starterCode.slice(0, openingBrace + 1)
+  const markers = config.guideSteps.map(
+    (step, index) => `  // TODO ${index + 1}: ${step.instruction}`,
+  )
+  return `${declaration}\n${markers.join('\n')}\n  return null\n}`
+}
+
 export function labExercise(config) {
   return {
     id: config.id,
@@ -30,7 +39,7 @@ export function labExercise(config) {
     story: config.story,
     objective: config.objective,
     functionName: config.functionName,
-    starterCode: config.starterCode,
+    starterCode: config.example ? config.starterCode : practiceStarter(config),
     solution: config.solution,
     explanation: config.explanation,
     syntax: config.syntax,

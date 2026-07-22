@@ -1,3 +1,5 @@
+import { islandGuides } from './islands/index.js'
+
 function s(title, instruction, syntax, why, checkpoint) {
   return { title, instruction, syntax, why, checkpoint }
 }
@@ -6,7 +8,7 @@ function g(mode, beforeYouCode, steps) {
   return { mode, beforeYouCode, steps }
 }
 
-export const courseGuides = {
+const legacyCourseGuides = {
   '1-1': g('walkthrough', {
     input: 'รับ input ได้ทุกชนิด เช่น ข้อความ ตัวเลข หรือข้อความที่หน้าตาเหมือน HTML',
     output: 'คืนค่าเดิมในรูป string เพื่อให้ส่วนแสดงผลนำไปใช้เป็นข้อมูล ไม่ใช่คำสั่ง',
@@ -290,4 +292,8 @@ export const courseGuides = {
     s('บังคับกฎแต่ละ action', 'view ใช้ team/owner/admin, edit ใช้ owner/admin, delete ใช้ admin', 'if (action === "view" && ...)', 'สิทธิ์ต้องผูกกับ action ไม่ใช่ตรวจ role ครั้งเดียวแล้วให้ทุกอย่าง', 'แต่ละ action ผ่านเฉพาะเงื่อนไขของตัวเอง'),
     s('ปิดท้ายด้วย deny by default', 'คืน FORBIDDEN 403 เมื่อไม่เข้า allow rule ใด', 'return { allowed: false, status: 403, reason: "FORBIDDEN" }', 'เส้นทางใหม่หรือเคสที่ลืมกำหนดจะไม่ถูกอนุญาต', 'ทุก request มี response shape เดียวกัน'),
   ]),
+}
+export const courseGuides = {
+  ...islandGuides,
+  'final-project': legacyCourseGuides['final-project'],
 }
