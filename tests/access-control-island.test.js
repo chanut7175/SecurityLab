@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import { accessControlIsland } from '../src/data/islands/access-control.js'
+import { assertBeginnerLabContract } from './helpers/beginner-lab-contract.js'
 
 const solutionFor = (exercise) => new Function(`${exercise.solution}; return ${exercise.functionName};`)()
 
@@ -46,5 +47,11 @@ test('ships deny-by-default solutions for Access Control Labs', () => {
     displayName: 'Nut',
     bio: 'Hi',
     role: 'editor',
+  })
+})
+
+test('keeps every Access Control mission focused on a beginner Security decision', () => {
+  accessControlIsland.exercises.forEach((exercise, exerciseIndex) => {
+    assertBeginnerLabContract(exercise, exerciseIndex)
   })
 })

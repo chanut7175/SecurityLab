@@ -50,16 +50,39 @@ export const accessControlIsland = {
     makeLab({
       id: 'access-1-ownership', title: 'ตรวจเจ้าของ Document', difficulty: 1, example: true, layer: 'server', concept: 'Ownership check', story: 'Document สาธารณะอ่านได้ทุกคน ส่วน private อ่านได้เฉพาะเจ้าของ', objective: 'คืน true สำหรับ public หรือ owner เท่านั้น', functionName: 'canReadDocument',
       starterCode: `function canReadDocument(user, document) {
-  if (!document) return false
-  if (document.visibility === 'public') return true
-  return Boolean(user?.id) && user.id === document.ownerId
+  if (!document) {
+    return false
+  }
+  if (document.visibility === 'public') {
+    return true
+  }
+  if (!user) {
+    return false
+  }
+
+  const isOwner = true // TODO: เปรียบเทียบ user.id กับ document.ownerId
+  return isOwner
 }`,
       solution: `function canReadDocument(user, document) {
-  if (!document) return false
-  if (document.visibility === 'public') return true
-  return Boolean(user?.id) && user.id === document.ownerId
+  if (!document) {
+    return false
+  }
+  if (document.visibility === 'public') {
+    return true
+  }
+  if (!user) {
+    return false
+  }
+
+  const isOwner = user.id === document.ownerId
+  return isOwner
 }`,
-      explanation: 'Policy เริ่มจากปฏิเสธเมื่อไม่มี resource แล้วเปิดเฉพาะ public หรือ owner', syntax: [['Boolean()', 'ยืนยัน identity'], ['===', 'เทียบ owner อย่างเข้มงวด']], hints: ['Resource หายต้อง false', 'Public ไม่ต้อง login'],
+      explanation: 'Policy เริ่มจากปฏิเสธเมื่อไม่มี resource แล้วเปิดเฉพาะ public หรือ owner', syntax: [['===', 'เทียบ owner อย่างเข้มงวด']], hints: ['Resource หายต้อง false', 'Public ไม่ต้อง login'],
+      learningContract: {
+        securityDecision: 'ตรวจ ownership ก่อนอ่าน private document', editablePoints: 1, starterCompleteness: 'guided', introducedSyntax: ['==='],
+        insecureBehavior: 'Starter ให้ผู้ใช้ทุกคนอ่าน private document',
+        secureBehavior: 'Private document อ่านได้เมื่อ user เป็น owner',
+      },
       tests: [{ label: 'เจ้าของอ่านเอกสารส่วนตัวได้', args: [{ id: 'u1' }, { ownerId: 'u1', visibility: 'private' }], expected: true }, { label: 'ผู้ใช้อื่นอ่านเอกสารส่วนตัวไม่ได้', args: [{ id: 'u2' }, { ownerId: 'u1', visibility: 'private' }], expected: false }, { label: 'Guest อ่านเอกสารสาธารณะได้', args: [null, { ownerId: 'u1', visibility: 'public' }], expected: true }, { label: 'ไม่มี Resource ถูกปฏิเสธ', args: [{ id: 'u1' }, null], expected: false }],
       beforeYouCode: { input: 'server user และ document', output: 'boolean', example: 'owner ตรง → true' }, steps: [['ปฏิเสธ Resource หาย', 'คืน false ก่อน', 'if (!document)'], ['เปิด Public', 'public อ่านได้', "visibility === 'public'"], ['ตรวจ Identity', 'private ต้องมี user id', 'Boolean(user?.id)'], ['เทียบ Owner', 'identity ต้องตรง ownerId', 'user.id === document.ownerId'], ['คืน Policy', 'กรณีอื่นเป็น false', 'return']],
       simulation: { kind: 'ownership', browser: { page: 'Document' }, request: { method: 'GET', url: '/api/documents/d1' }, server: { actor: 'u2' }, response: { denied: 403 }, preview: { args: [{ id: 'u2' }, { ownerId: 'u1', visibility: 'private' }], expected: false } },
@@ -68,17 +91,40 @@ export const accessControlIsland = {
       id: 'access-2-idor', title: 'หยุด IDOR ก่อนส่งข้อมูล', difficulty: 2, layer: 'server', concept: 'IDOR/BOLA', story: 'ผู้ใช้เปลี่ยน document ID ใน URL เพื่อขอข้อมูลคนอื่น', objective: 'ค้นเอกสารแล้วคืน 404 เมื่อไม่พบ 403 เมื่อไม่มีสิทธิ์ และส่ง document เฉพาะเจ้าของหรือ public', functionName: 'getAuthorizedDocument',
       starterCode: `function getAuthorizedDocument(user, requestedId, documents) {
   const document = documents.find((item) => item.id === requestedId)
-  if (!document) return { status: 404, document: null }
-  const allowed = document.visibility === 'public' || (Boolean(user?.id) && user.id === document.ownerId)
-  return allowed ? { status: 200, document } : { status: 403, document: null }
+  if (!document) {
+    return { status: 404, document: null }
+  }
+
+  const isPublic = document.visibility === 'public'
+  const isOwner = Boolean(user) && user.id === document.ownerId
+  const isAllowed = true // TODO: อนุญาตเฉพาะ public หรือ owner
+  if (!isAllowed) {
+    return { status: 403, document: null }
+  }
+
+  return { status: 200, document }
 }`,
       solution: `function getAuthorizedDocument(user, requestedId, documents) {
   const document = documents.find((item) => item.id === requestedId)
-  if (!document) return { status: 404, document: null }
-  const allowed = document.visibility === 'public' || (Boolean(user?.id) && user.id === document.ownerId)
-  return allowed ? { status: 200, document } : { status: 403, document: null }
+  if (!document) {
+    return { status: 404, document: null }
+  }
+
+  const isPublic = document.visibility === 'public'
+  const isOwner = Boolean(user) && user.id === document.ownerId
+  const isAllowed = isPublic || isOwner
+  if (!isAllowed) {
+    return { status: 403, document: null }
+  }
+
+  return { status: 200, document }
 }`,
-      explanation: 'API ไม่ส่ง object ก่อน authorize และ response ที่ถูกปฏิเสธมี document null', syntax: [['Array.find()', 'ค้น object ด้วย ID'], ['?:', 'เลือก response ตาม policy']], hints: ['หา resource ก่อน', 'ห้ามใส่ document ใน 403'],
+      explanation: 'API ไม่ส่ง object ก่อน authorize และ response ที่ถูกปฏิเสธมี document null', syntax: [['Array.find()', 'ค้น object ด้วย ID'], ['||', 'อนุญาตเมื่อผ่านอย่างน้อยหนึ่ง policy']], hints: ['หา resource ก่อน', 'ห้ามใส่ document ใน 403'],
+      learningContract: {
+        securityDecision: 'ตรวจสิทธิ์ก่อนคืน document เพื่อหยุด IDOR', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['Array.find()', '||'],
+        insecureBehavior: 'Starter คืน document หลังหา ID โดยไม่ enforce policy',
+        secureBehavior: 'API คืน document หลัง public หรือ ownership check ผ่าน',
+      },
       tests: [{ label: 'เจ้าของได้รับ Document', args: [{ id: 'u1' }, 'd1', [{ id: 'd1', ownerId: 'u1', visibility: 'private' }]], expected: { status: 200, document: { id: 'd1', ownerId: 'u1', visibility: 'private' } } }, { label: 'ผู้ใช้อื่นถูกปฏิเสธโดยไม่รั่ว Document', args: [{ id: 'u2' }, 'd1', [{ id: 'd1', ownerId: 'u1', visibility: 'private' }]], expected: { status: 403, document: null } }, { label: 'ID ที่ไม่พบได้ 404', args: [{ id: 'u1' }, 'missing', []], expected: { status: 404, document: null } }],
       beforeYouCode: { input: 'user, requestedId และ mock documents', output: '{ status, document }', example: 'คนละ owner → 403 ไม่มี document' }, steps: [['ค้น Resource', 'ใช้ requestedId เป็นตัวชี้เท่านั้น', 'documents.find(...)'], ['คืน 404', 'ไม่มี object ไม่ต้อง authorize', 'status: 404'], ['คำนวณ Policy', 'public หรือ owner', 'public || owner'], ['คืน 200', 'ส่ง object เมื่อผ่าน', '{ status: 200, document }'], ['คืน 403', 'ไม่ส่งข้อมูลเมื่อไม่ผ่าน', '{ status: 403, document: null }']],
       simulation: { kind: 'idor', browser: { urlEditor: '/documents/d1' }, request: { method: 'GET', url: '/api/documents/d1' }, server: { policy: 'ownership' }, response: { status: 403 }, preview: { args: [{ id: 'u2' }, 'd1', [{ id: 'd1', ownerId: 'u1', visibility: 'private' }]], expected: { status: 403, document: null } } },
@@ -91,13 +137,32 @@ export const accessControlIsland = {
     editor: ['view', 'edit'],
     admin: ['view', 'edit', 'delete']
   }
-  return policy[serverUser?.role]?.includes(action) === true
+  const allowedActions = policy[serverUser.role]
+  if (!allowedActions) {
+    return false
+  }
+
+  return true // TODO: ตรวจ action ใน allowedActions
 }`,
       solution: `function hasPermission(serverUser, action) {
-  const policy = { member: ['view'], editor: ['view', 'edit'], admin: ['view', 'edit', 'delete'] }
-  return policy[serverUser?.role]?.includes(action) === true
+  const policy = {
+    member: ['view'],
+    editor: ['view', 'edit'],
+    admin: ['view', 'edit', 'delete']
+  }
+  const allowedActions = policy[serverUser.role]
+  if (!allowedActions) {
+    return false
+  }
+
+  return allowedActions.includes(action)
 }`,
-      explanation: 'Unknown role/action ไม่มี entry จึง false ตาม deny-by-default', syntax: [['object[key]', 'อ่าน policy ตาม role'], ['?.includes()', 'ตรวจ action โดยไม่ throw']], hints: ['อย่าใช้ role จาก request body', 'unknown ต้อง false'],
+      explanation: 'Unknown role/action ไม่มี entry จึง false ตาม deny-by-default', syntax: [['object[key]', 'อ่าน policy ตาม role'], ['Array.includes()', 'ตรวจ action ในรายการที่อนุญาต']], hints: ['อย่าใช้ role จาก request body', 'unknown ต้อง false'],
+      learningContract: {
+        securityDecision: 'ตรวจ action จาก permission allowlist', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['object[key]', 'Array.includes()'],
+        insecureBehavior: 'Starter อนุญาตทุก action ของ role ที่รู้จัก',
+        secureBehavior: 'Action ผ่านเมื่ออยู่ใน permission allowlist',
+      },
       tests: [{ label: 'Editor แก้ไขได้', args: [{ role: 'editor' }, 'edit'], expected: true }, { label: 'Member ลบไม่ได้', args: [{ role: 'member' }, 'delete'], expected: false }, { label: 'Role ปลอมถูกปฏิเสธ', args: [{ role: 'root-from-request' }, 'delete'], expected: false }, { label: 'Action ไม่รู้จักถูกปฏิเสธ', args: [{ role: 'admin' }, 'shutdown'], expected: false }],
       beforeYouCode: { input: 'serverUser และ action', output: 'boolean', example: 'editor + edit → true' }, steps: [['กำหนด Policy', 'รวม role กับ action', 'const policy = {}'], ['อ่าน Server Role', 'ใช้ serverUser role', 'serverUser?.role'], ['หา Actions', 'อ่าน array ของ role', 'policy[role]'], ['ตรวจ Action', 'ใช้ includes', '?.includes(action)'], ['บังคับ Boolean', 'ผ่านเฉพาะ true', '=== true']],
       simulation: { kind: 'permission', browser: { button: 'Delete' }, request: { method: 'DELETE', url: '/api/documents/d1' }, server: { role: 'member' }, response: { status: 403 }, preview: { args: [{ role: 'member' }, 'delete'], expected: false } },
@@ -105,14 +170,25 @@ export const accessControlIsland = {
     makeLab({
       id: 'access-4-tenant', title: 'กรองข้อมูลตาม Tenant', difficulty: 2, layer: 'server', concept: 'Tenant isolation', story: 'Dashboard เดียวให้บริการหลายบริษัท แต่แต่ละคนต้องเห็นเฉพาะบริษัทของตน', objective: 'คืน records ที่ tenantId ตรงกับ serverUser เท่านั้น', functionName: 'filterTenantRecords',
       starterCode: `function filterTenantRecords(serverUser, records) {
-  if (!serverUser?.tenantId) return []
-  return records.filter((record) => record.tenantId === serverUser.tenantId)
+  if (!serverUser.tenantId) {
+    return []
+  }
+
+  return records.filter((record) => true) // TODO: เทียบกับ tenantId จาก serverUser
 }`,
       solution: `function filterTenantRecords(serverUser, records) {
-  if (!serverUser?.tenantId) return []
+  if (!serverUser.tenantId) {
+    return []
+  }
+
   return records.filter((record) => record.tenantId === serverUser.tenantId)
 }`,
-      explanation: 'Tenant context มาจาก server identity ไม่ใช่ query string ที่ผู้ใช้เปลี่ยนได้', syntax: [['Array.filter()', 'เลือกเฉพาะ record ที่ผ่าน'], ['===', 'เทียบ tenant อย่างเข้มงวด']], hints: ['ไม่มี tenant ให้คืน array ว่าง', 'อย่ารับ tenant แยกจาก request'],
+      explanation: 'Tenant context มาจาก server identity ไม่ใช่ query string ที่ผู้ใช้เปลี่ยนได้', syntax: [['Array.filter()', 'เลือกเฉพาะ record ที่ผ่าน'], ['=>', 'เขียน callback สำหรับตรวจแต่ละ record']], hints: ['ไม่มี tenant ให้คืน array ว่าง', 'อย่ารับ tenant แยกจาก request'],
+      learningContract: {
+        securityDecision: 'ใช้ tenant จาก Server identity', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['Array.filter()', '=>'],
+        insecureBehavior: 'Starter คืน record ของทุก tenant',
+        secureBehavior: 'ผลลัพธ์มีเฉพาะ tenant จาก Server identity',
+      },
       tests: [{ label: 'คืนเฉพาะข้อมูล Tenant เดียวกัน', args: [{ tenantId: 't1' }, [{ id: 1, tenantId: 't1' }, { id: 2, tenantId: 't2' }]], expected: [{ id: 1, tenantId: 't1' }] }, { label: 'ไม่มี Tenant Identity ไม่เห็นข้อมูล', args: [{}, [{ id: 1, tenantId: 't1' }]], expected: [] }, { label: 'รายการว่างยังคงว่าง', args: [{ tenantId: 't1' }, []], expected: [] }],
       beforeYouCode: { input: 'serverUser และ records', output: 'records ของ tenant เดียวกัน', example: 't1 เห็นเฉพาะ t1' }, steps: [['ตรวจ Tenant', 'identity ต้องมี tenantId', 'if (!tenantId)'], ['Deny by Default', 'ไม่มี tenant คืน []', 'return []'], ['กรอง Records', 'ใช้ filter', 'records.filter(...)'], ['เทียบ Tenant', 'record ต้องตรง identity', 'record.tenantId === serverUser.tenantId'], ['คืนผล', 'ไม่มีข้อมูลข้ามบริษัท', 'return']],
       simulation: { kind: 'tenant', browser: { page: 'Company dashboard' }, request: { method: 'GET', url: '/api/reports' }, server: { tenantId: 't1' }, response: { count: 1 }, preview: { args: [{ tenantId: 't1' }, [{ id: 1, tenantId: 't1' }, { id: 2, tenantId: 't2' }]], expected: [{ id: 1, tenantId: 't1' }] } },
@@ -121,20 +197,38 @@ export const accessControlIsland = {
       id: 'access-5-mass-assignment', title: 'จำกัด Field ที่แก้ได้', difficulty: 3, layer: 'server', concept: 'Mass assignment prevention', story: 'Profile PATCH อาจแอบส่ง role: admin มาพร้อมชื่อ', objective: 'Member แก้ได้เฉพาะ displayName/bio ส่วน Admin แก้ role ได้เฉพาะ allowlist', functionName: 'pickWritableUserFields',
       starterCode: `function pickWritableUserFields(serverUser, input) {
   const result = {
-    displayName: String(input?.displayName ?? ''),
-    bio: String(input?.bio ?? '')
+    displayName: String(input.displayName),
+    bio: String(input.bio)
   }
   const allowedRoles = ['member', 'editor', 'admin']
-  if (serverUser?.role === 'admin' && allowedRoles.includes(input?.role)) result.role = input.role
+  const canChangeRole = true // TODO: ใช้ role จาก serverUser ตรวจ Admin
+
+  if (canChangeRole && allowedRoles.includes(input.role)) {
+    result.role = input.role
+  }
+
   return result
 }`,
       solution: `function pickWritableUserFields(serverUser, input) {
-  const result = { displayName: String(input?.displayName ?? ''), bio: String(input?.bio ?? '') }
+  const result = {
+    displayName: String(input.displayName),
+    bio: String(input.bio)
+  }
   const allowedRoles = ['member', 'editor', 'admin']
-  if (serverUser?.role === 'admin' && allowedRoles.includes(input?.role)) result.role = input.role
+  const canChangeRole = serverUser.role === 'admin'
+
+  if (canChangeRole && allowedRoles.includes(input.role)) {
+    result.role = input.role
+  }
+
   return result
 }`,
-      explanation: 'สร้าง object ใหม่จาก field policy แทน spread input และตรวจสิทธิ์ราย field', syntax: [['result.role =', 'เพิ่ม field เมื่อ policy ผ่าน'], ['Array.includes()', 'จำกัดค่า role']], hints: ['เริ่มจากสอง field ปกติ', 'เพิ่ม role เฉพาะ serverUser admin'],
+      explanation: 'สร้าง object ใหม่จาก field policy แทน spread input และตรวจสิทธิ์ราย field', syntax: [['===', 'ตรวจ Server role โดยไม่แปลง type'], ['Array.includes()', 'จำกัดค่า role']], hints: ['เริ่มจากสอง field ปกติ', 'เพิ่ม role เฉพาะ serverUser admin'],
+      learningContract: {
+        securityDecision: 'อนุญาตแก้ role เฉพาะ Admin', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['===', 'Array.includes()'],
+        insecureBehavior: 'Starter ให้ Member ส่ง role มาแก้ตนเอง',
+        secureBehavior: 'Role field ถูกเขียนเมื่อ trusted Server user เป็น Admin',
+      },
       tests: [{ label: 'Member ไม่สามารถเพิ่ม Role ให้ตนเอง', args: [{ role: 'member' }, { displayName: 'Nut', bio: 'Hi', role: 'admin' }], expected: { displayName: 'Nut', bio: 'Hi' } }, { label: 'Admin กำหนด Role ที่รองรับได้', args: [{ role: 'admin' }, { displayName: 'Nut', bio: 'Hi', role: 'editor' }], expected: { displayName: 'Nut', bio: 'Hi', role: 'editor' } }, { label: 'Admin ก็ใช้ Role นอก Allowlist ไม่ได้', args: [{ role: 'admin' }, { displayName: 'Nut', bio: '', role: 'root' }], expected: { displayName: 'Nut', bio: '' } }],
       beforeYouCode: { input: 'serverUser และ PATCH body', output: 'object ของ field ที่เขียนได้', example: 'member ส่ง role admin → role ถูกตัดออก' }, steps: [['สร้าง Object ใหม่', 'เลือก displayName และ bio', '{ displayName, bio }'], ['แปลง Type', 'ใช้ String กับ field ปกติ', 'String(...)'], ['กำหนด Role Allowlist', 'รองรับสาม role', "['member', 'editor', 'admin']"], ['ตรวจ Admin', 'ใช้ serverUser role', "serverUser?.role === 'admin'"], ['เพิ่ม Role แบบมีเงื่อนไข', 'เพิ่มเมื่อสิทธิ์และค่าผ่าน', 'result.role = input.role']],
       simulation: { kind: 'mass-assignment', browser: { form: 'Profile' }, request: { method: 'PATCH', url: '/api/users/me', body: { role: 'admin' } }, server: { role: 'member' }, response: { writable: ['displayName', 'bio'] }, preview: { args: [{ role: 'member' }, { displayName: 'Nut', bio: 'Hi', role: 'admin' }], expected: { displayName: 'Nut', bio: 'Hi' } } },
