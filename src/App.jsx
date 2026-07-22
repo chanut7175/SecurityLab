@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import LearningGuide from './components/LearningGuide'
 import { finalProject, glossary, labs } from './data/course'
 import { courseGuides } from './data/course-guides'
 import { runCode } from './runner'
@@ -14,6 +13,7 @@ import CodeBattleConsole from './components/game/CodeBattleConsole'
 import BattleLog from './components/game/BattleLog'
 import LearningTools from './components/game/LearningTools'
 import GoalCompanion from './components/game/GoalCompanion'
+import GuideLauncher from './components/game/GuideLauncher'
 import { BiomeEmblem } from './components/game/PixelArt'
 import { createNextMissionHandler, guardProjectView, isBossUnlocked } from './components/game/map-model'
 
@@ -71,7 +71,6 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
   return (
     <div className={'challenge-workspace ' + (project ? 'project-workspace' : '')} style={{ '--accent': accent }}>
       <QuestLog challenge={challenge} project={project} isComplete={isComplete} />
-      <LearningGuide challengeId={challenge.id} guide={courseGuides[challenge.id]} />
       <section className="syntax-lens" aria-labelledby={'syntax-' + challenge.id}>
         <div className="mini-heading"><span aria-hidden="true">🔎</span><div><strong id={'syntax-' + challenge.id}>Syntax Lens</strong><small>ส่วนนี้ของโค้ดหมายถึงอะไร?</small></div></div>
         <div className="syntax-grid">{challenge.syntax.map(([syntax, description]) => <article key={syntax}><code>{syntax}</code><p>{description}</p></article>)}</div>
@@ -83,6 +82,7 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
       {result?.passed && <section className="victory-banner" role="status"><span aria-hidden="true">✦</span><div><strong>{UI_COPY.missionCleared}</strong><h2>{UI_COPY.testsPassed}</h2><p>{getVictoryFeedback(result.newlyCompleted, project)}</p></div>{onNext && <button type="button" onClick={onNext}>{UI_COPY.nextMission} →</button>}</section>}
       <LearningTools challenge={challenge} hintIndex={hintIndex} solutionOpen={solutionOpen} onNextHint={showNextHint} onToggleSolution={() => setSolutionOpen((open) => !open)} onApplySolution={() => { setCode(challenge.solution); setResult(null) }} />
       <GoalCompanion challenge={challenge} />
+      <GuideLauncher challenge={challenge} guide={courseGuides[challenge.id]} />
     </div>
   )
 }
