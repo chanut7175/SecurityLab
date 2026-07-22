@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import { authenticationIsland } from '../src/data/islands/authentication.js'
+import { assertBeginnerLabContract } from './helpers/beginner-lab-contract.js'
 
 function solutionFor(exercise) {
   return new Function(`${exercise.solution}; return ${exercise.functionName};`)()
@@ -22,6 +23,7 @@ test('defines the approved Authentication curriculum', () => {
 
 test('ships secure official solutions for Authentication Labs', () => {
   const [verify, response, limit, mfa, reset] = authenticationIsland.exercises.map(solutionFor)
+  assert.equal(verify({ algorithm: 'scrypt', digest: 'abc123' }, 'wrong'), false)
 
   assert.equal(verify({ algorithm: 'scrypt', digest: 'abc123' }, 'abc123'), true)
   assert.equal(verify({ algorithm: 'md5', digest: 'abc123' }, 'abc123'), false)
@@ -54,5 +56,11 @@ test('ships secure official solutions for Authentication Labs', () => {
   assert.deepEqual(reset({ purpose: 'password_reset', used: false, expiresAt: 5000 }, 5000), {
     ok: false,
     token: { purpose: 'password_reset', used: false, expiresAt: 5000 },
+  })
+})
+
+test('keeps every Authentication mission focused on a beginner Security decision', () => {
+  authenticationIsland.exercises.forEach((exercise, exerciseIndex) => {
+    assertBeginnerLabContract(exercise, exerciseIndex)
   })
 })

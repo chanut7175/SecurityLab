@@ -67,15 +67,36 @@ export const authenticationIsland = {
       id: 'auth-1-password', title: 'ตรวจ Password Digest จำลอง', difficulty: 1, example: true, layer: 'server', concept: 'Password verification',
       story: 'Server มี metadata ของ password hash และ digest จำลอง ห้ามรองรับ algorithm ที่ไม่เหมาะสม', objective: 'คืน true เฉพาะ scrypt digest ที่ไม่ว่างและตรงกัน', functionName: 'verifyLoginPassword',
       starterCode: `function verifyLoginPassword(stored, candidateDigest) {
-  return stored?.algorithm === 'scrypt' &&
-    typeof stored?.digest === 'string' && stored.digest.length > 0 &&
-    typeof candidateDigest === 'string' && stored.digest === candidateDigest
+  if (!stored || stored.algorithm !== 'scrypt') {
+    return false
+  }
+  if (typeof stored.digest !== 'string' || stored.digest.length === 0) {
+    return false
+  }
+  if (typeof candidateDigest !== 'string') {
+    return false
+  }
+  return true // TODO: เปรียบเทียบ digest ที่เก็บกับ candidate
 }`,
       solution: `function verifyLoginPassword(stored, candidateDigest) {
-  return stored?.algorithm === 'scrypt' && typeof stored?.digest === 'string' && stored.digest.length > 0 && typeof candidateDigest === 'string' && stored.digest === candidateDigest
+  if (!stored || stored.algorithm !== 'scrypt') {
+    return false
+  }
+  if (typeof stored.digest !== 'string' || stored.digest.length === 0) {
+    return false
+  }
+  if (typeof candidateDigest !== 'string') {
+    return false
+  }
+  return stored.digest === candidateDigest
 }`,
-      explanation: 'Lab ใช้ digest จำลองเพื่อฝึก policy เท่านั้น ระบบจริงต้องเรียก verify API ของ password hashing library ที่เชื่อถือได้', syntax: [['?.', 'อ่าน metadata อย่างปลอดภัย'], ['===', 'เทียบค่าโดยไม่แปลง type']], hints: ['ตรวจ algorithm ก่อน', 'digest ว่างต้องไม่ผ่าน'],
-      tests: [{ label: 'ยอมรับ Scrypt Digest ที่ตรง', args: [{ algorithm: 'scrypt', digest: 'abc123' }, 'abc123'], expected: true }, { label: 'ปฏิเสธ MD5 แม้ Digest ตรง', args: [{ algorithm: 'md5', digest: 'abc123' }, 'abc123'], expected: false }, { label: 'ปฏิเสธ Digest ว่าง', args: [{ algorithm: 'scrypt', digest: '' }, ''], expected: false }],
+      explanation: 'Lab ใช้ digest จำลองเพื่อฝึก policy เท่านั้น ระบบจริงต้องเรียก verify API ของ password hashing library ที่เชื่อถือได้', syntax: [['===', 'เทียบค่าโดยไม่แปลง type']], hints: ['ตรวจ algorithm ก่อน', 'digest ว่างต้องไม่ผ่าน'],
+      learningContract: {
+        securityDecision: 'เปรียบเทียบ Password digest หลังผ่าน policy', editablePoints: 1, starterCompleteness: 'guided', introducedSyntax: ['==='],
+        insecureBehavior: 'Starter ยอมรับ candidate ทุกค่าเมื่อ metadata ดูถูกต้อง',
+        secureBehavior: 'Login ผ่านเมื่อ digest ที่ตรวจแล้วตรงกันเท่านั้น',
+      },
+      tests: [{ label: 'ยอมรับ Scrypt Digest ที่ตรง', args: [{ algorithm: 'scrypt', digest: 'abc123' }, 'abc123'], expected: true }, { label: 'ปฏิเสธ Scrypt Digest ที่ไม่ตรง', args: [{ algorithm: 'scrypt', digest: 'abc123' }, 'wrong'], expected: false }, { label: 'ปฏิเสธ MD5 แม้ Digest ตรง', args: [{ algorithm: 'md5', digest: 'abc123' }, 'abc123'], expected: false }, { label: 'ปฏิเสธ Digest ว่าง', args: [{ algorithm: 'scrypt', digest: '' }, ''], expected: false }],
       beforeYouCode: { input: 'metadata ที่เก็บและ candidate digest จำลอง', output: 'boolean', example: 'scrypt + digest ตรง → true' },
       guideSteps: makeSteps(['ตรวจ Algorithm', 'ยอมรับเฉพาะ scrypt ในแบบจำลอง', "stored?.algorithm === 'scrypt'"], ['ตรวจ Stored Digest', 'ต้องเป็น string ที่ไม่ว่าง', 'stored.digest.length > 0'], ['ตรวจ Candidate', 'candidate ต้องเป็น string', "typeof candidateDigest === 'string'"], ['เปรียบเทียบ', 'digest ต้องตรงกัน', 'stored.digest === candidateDigest'], ['รวม Policy', 'ทุกเงื่อนไขต้องผ่าน', 'a && b && c']),
       simulation: { kind: 'login-hash', browser: { form: 'Login' }, request: { method: 'POST', url: '/api/login' }, server: { control: 'password verify' }, response: { success: 200, failure: 401 }, preview: { args: [{ algorithm: 'md5', digest: 'abc123' }, 'abc123'], expected: false } },
@@ -87,13 +108,28 @@ export const authenticationIsland = {
   if (userExists && passwordMatches) {
     return { ok: true, status: 200, message: 'เข้าสู่ระบบสำเร็จ' }
   }
-  return { ok: false, status: 401, message: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' }
+
+  if (!userExists) {
+    return { ok: false, status: 401, message: 'ไม่พบบัญชีผู้ใช้' } // TODO: ใช้ข้อความกลาง
+  }
+  return { ok: false, status: 401, message: 'รหัสผ่านไม่ถูกต้อง' } // TODO: ใช้ข้อความกลางเดียวกัน
 }`,
       solution: `function loginResponse(userExists, passwordMatches) {
-  if (userExists && passwordMatches) return { ok: true, status: 200, message: 'เข้าสู่ระบบสำเร็จ' }
+  if (userExists && passwordMatches) {
+    return { ok: true, status: 200, message: 'เข้าสู่ระบบสำเร็จ' }
+  }
+
+  if (!userExists) {
+    return { ok: false, status: 401, message: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' }
+  }
   return { ok: false, status: 401, message: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' }
 }`,
-      explanation: 'Public response เหมือนกันทั้งสองกรณี ส่วนเหตุผลละเอียดเก็บใน internal security log ที่ไม่ส่งให้ผู้ใช้', syntax: [['if', 'แยก success case'], ['status: 401', 'Authentication ล้มเหลว']], hints: ['มีเพียง success กับ generic failure', 'อย่าใส่ userExists ใน message'],
+      explanation: 'Public response เหมือนกันทั้งสองกรณี ส่วนเหตุผลละเอียดเก็บใน internal security log ที่ไม่ส่งให้ผู้ใช้', syntax: [['if', 'แยก success และ failure โดยอ่านจากบนลงล่าง']], hints: ['มีเพียง success กับ generic failure', 'อย่าใส่ userExists ใน message'],
+      learningContract: {
+        securityDecision: 'ใช้ข้อความ Login failure แบบเดียวกัน', editablePoints: 2, starterCompleteness: 'practice', introducedSyntax: ['if'],
+        insecureBehavior: 'ข้อความ failure แยกว่าบัญชีหายหรือรหัสผ่านผิด',
+        secureBehavior: 'ทุก authentication failure ใช้ข้อความกลางเดียวกัน',
+      },
       tests: [{ label: 'เข้าสู่ระบบเมื่อข้อมูลตรงทั้งหมด', args: [true, true], expected: { ok: true, status: 200, message: 'เข้าสู่ระบบสำเร็จ' } }, { label: 'บัญชีไม่อยู่ใช้ข้อความกลาง', args: [false, false], expected: genericFailure }, { label: 'รหัสผิดใช้ข้อความเดียวกัน', args: [true, false], expected: genericFailure }],
       beforeYouCode: { input: 'ผล lookup และ verify', output: 'public HTTP response model', example: 'User หายและ Password ผิด → response เดียวกัน' },
       guideSteps: makeSteps(['กำหนด Success', 'ผ่านเมื่อสองค่าจริง', 'userExists && passwordMatches'], ['คืน 200', 'Success มีข้อความปกติ', 'status: 200'], ['รวม Failure', 'กรณีอื่นเข้าทางเดียว', 'return'], ['ใช้ 401', 'บอกเพียงว่ายืนยันไม่สำเร็จ', 'status: 401'], ['ใช้ข้อความกลาง', 'ไม่เปิดเผย account state', 'อีเมลหรือรหัสผ่านไม่ถูกต้อง']),
@@ -104,21 +140,44 @@ export const authenticationIsland = {
       story: 'Server อนุญาตไม่เกินห้าครั้งในหน้าต่างห้านาที', objective: 'คืน allowed และเวลารอ โดยเปิดรอบใหม่เมื่อครบห้านาที', functionName: 'checkLoginLimit',
       starterCode: `function checkLoginLimit(state, now) {
   const windowMs = 300000
-  const elapsed = now - Number(state?.windowStartedAt ?? now)
-  if (elapsed >= windowMs) return { allowed: true, retryAfterMs: 0 }
-  const attempts = Number(state?.attempts ?? 0)
-  return attempts >= 5
-    ? { allowed: false, retryAfterMs: windowMs - elapsed }
-    : { allowed: true, retryAfterMs: 0 }
+  const elapsed = now - Number(state.windowStartedAt)
+
+  if (elapsed >= windowMs) {
+    return { allowed: true, retryAfterMs: 0 }
+  }
+
+  const attempts = Number(state.attempts)
+  const limitReached = false // TODO: จำกัดตั้งแต่ครั้งที่ห้า
+
+  if (limitReached) {
+    return { allowed: false, retryAfterMs: windowMs - elapsed }
+  }
+
+  return { allowed: true, retryAfterMs: 0 }
 }`,
       solution: `function checkLoginLimit(state, now) {
   const windowMs = 300000
-  const elapsed = now - Number(state?.windowStartedAt ?? now)
-  if (elapsed >= windowMs) return { allowed: true, retryAfterMs: 0 }
-  const attempts = Number(state?.attempts ?? 0)
-  return attempts >= 5 ? { allowed: false, retryAfterMs: windowMs - elapsed } : { allowed: true, retryAfterMs: 0 }
+  const elapsed = now - Number(state.windowStartedAt)
+
+  if (elapsed >= windowMs) {
+    return { allowed: true, retryAfterMs: 0 }
+  }
+
+  const attempts = Number(state.attempts)
+  const limitReached = attempts >= 5
+
+  if (limitReached) {
+    return { allowed: false, retryAfterMs: windowMs - elapsed }
+  }
+
+  return { allowed: true, retryAfterMs: 0 }
 }`,
-      explanation: 'หน้าต่างเวลาจำลองเพิ่มต้นทุน brute force โดยไม่สร้าง permanent lockout ที่ผู้โจมตีใช้ปิดบัญชีคนอื่น', syntax: [['300000', 'ห้านาทีเป็น millisecond'], ['>=', 'ตรวจขอบเขตเวลา']], hints: ['ตรวจว่าหน้าต่างหมดก่อน', 'ครั้งที่ห้าถูกจำกัด'],
+      explanation: 'หน้าต่างเวลาจำลองเพิ่มต้นทุน brute force โดยไม่สร้าง permanent lockout ที่ผู้โจมตีใช้ปิดบัญชีคนอื่น', syntax: [['>=', 'ตรวจว่าจำนวนครั้งถึงขีดจำกัดแล้วหรือยัง']], hints: ['ตรวจว่าหน้าต่างหมดก่อน', 'ครั้งที่ห้าถูกจำกัด'],
+      learningContract: {
+        securityDecision: 'จำกัด Login เมื่อ attempts ถึงห้าครั้ง', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['>='],
+        insecureBehavior: 'Starter อนุญาตให้ลองรหัสผ่านต่อโดยไม่สนจำนวนครั้ง',
+        secureBehavior: 'ครั้งที่ห้าในหน้าต่างเวลาถูกจำกัดชั่วคราว',
+      },
       tests: [{ label: 'อนุญาตเมื่อยังไม่ถึงห้าครั้ง', args: [{ attempts: 4, windowStartedAt: 1000 }, 2000], expected: { allowed: true, retryAfterMs: 0 } }, { label: 'จำกัดเมื่อครบห้าครั้ง', args: [{ attempts: 5, windowStartedAt: 1000 }, 2000], expected: { allowed: false, retryAfterMs: 299000 } }, { label: 'เปิดให้ลองเมื่อหน้าต่างหมด', args: [{ attempts: 5, windowStartedAt: 1000 }, 301000], expected: { allowed: true, retryAfterMs: 0 } }],
       beforeYouCode: { input: 'attempt state และเวลา now', output: '{ allowed, retryAfterMs }', example: '5 ครั้งในรอบ → รอเวลาที่เหลือ' },
       guideSteps: makeSteps(['กำหนด Window', 'ใช้ห้านาที', 'const windowMs = 300000'], ['คำนวณเวลา', 'ลบเวลาเริ่มจาก now', 'now - windowStartedAt'], ['เปิดรอบใหม่', 'elapsed ครบ window ให้ผ่าน', 'elapsed >= windowMs'], ['ตรวจ Attempts', 'ตั้งแต่ห้าครั้งให้รอ', 'attempts >= 5'], ['คืน Retry', 'คำนวณเวลาที่เหลือ', 'windowMs - elapsed']),
@@ -128,21 +187,37 @@ export const authenticationIsland = {
       id: 'auth-4-mfa', title: 'รอ MFA ก่อนออก Session', difficulty: 2, layer: 'server', concept: 'Authentication state machine',
       story: 'บัญชีบางประเภทต้องผ่าน MFA ก่อนเปลี่ยนเป็น authenticated', objective: 'คืน active เมื่อ Password ผ่านและ MFA ผ่านหรือไม่ถูกกำหนด', functionName: 'completeMfaLogin',
       starterCode: `function completeMfaLogin(state) {
-  const passwordOk = state?.passwordVerified === true
-  const mfaOk = state?.mfaRequired !== true || state?.mfaVerified === true
-  const authenticated = passwordOk && mfaOk
-  return {
-    authenticated,
-    sessionState: authenticated ? 'active' : (passwordOk ? 'pending_mfa' : 'anonymous')
+  if (state.passwordVerified !== true) {
+    return { authenticated: false, sessionState: 'anonymous' }
   }
+
+  const mfaStillRequired = false // TODO: ตรวจว่า MFA ถูกบังคับแต่ยังไม่ผ่าน
+
+  if (mfaStillRequired) {
+    return { authenticated: false, sessionState: 'pending_mfa' }
+  }
+
+  return { authenticated: true, sessionState: 'active' }
 }`,
       solution: `function completeMfaLogin(state) {
-  const passwordOk = state?.passwordVerified === true
-  const mfaOk = state?.mfaRequired !== true || state?.mfaVerified === true
-  const authenticated = passwordOk && mfaOk
-  return { authenticated, sessionState: authenticated ? 'active' : (passwordOk ? 'pending_mfa' : 'anonymous') }
+  if (state.passwordVerified !== true) {
+    return { authenticated: false, sessionState: 'anonymous' }
+  }
+
+  const mfaStillRequired = state.mfaRequired === true && state.mfaVerified !== true
+
+  if (mfaStillRequired) {
+    return { authenticated: false, sessionState: 'pending_mfa' }
+  }
+
+  return { authenticated: true, sessionState: 'active' }
 }`,
-      explanation: 'pending_mfa ไม่ใช่ authenticated session และห้ามเข้าถึง resource ที่ป้องกัน', syntax: [['||', 'MFA ไม่บังคับหรือผ่านแล้ว'], ['nested ternary', 'เลือก state ที่ชัดเจน']], hints: ['Password ต้องผ่านเสมอ', 'ถ้าบังคับ MFA ต้องตรวจ mfaVerified'],
+      explanation: 'pending_mfa ไม่ใช่ authenticated session และห้ามเข้าถึง resource ที่ป้องกัน', syntax: [['&&', 'ทั้งสองเงื่อนไขต้องเป็นจริง'], ['!', 'เครื่องหมายไม่เท่ากับใน !== ใช้ตรวจว่ายังไม่ผ่าน']], hints: ['Password ต้องผ่านเสมอ', 'ถ้าบังคับ MFA ต้องตรวจ mfaVerified'],
+      learningContract: {
+        securityDecision: 'ห้ามออก Session ก่อนผ่าน MFA', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['&&', '!'],
+        insecureBehavior: 'Starter ออก active session หลัง Password โดยไม่รอ MFA',
+        secureBehavior: 'บัญชีที่บังคับ MFA อยู่ pending จนยืนยันสำเร็จ',
+      },
       tests: [{ label: 'รอ MFA เมื่อยังไม่ยืนยัน', args: [{ passwordVerified: true, mfaRequired: true, mfaVerified: false }], expected: { authenticated: false, sessionState: 'pending_mfa' } }, { label: 'เปิด Session หลังผ่าน MFA', args: [{ passwordVerified: true, mfaRequired: true, mfaVerified: true }], expected: { authenticated: true, sessionState: 'active' } }, { label: 'บัญชีไม่บังคับ MFA เข้าได้หลัง Password', args: [{ passwordVerified: true, mfaRequired: false, mfaVerified: false }], expected: { authenticated: true, sessionState: 'active' } }, { label: 'Password ไม่ผ่านยังเป็น Anonymous', args: [{ passwordVerified: false, mfaRequired: true, mfaVerified: true }], expected: { authenticated: false, sessionState: 'anonymous' } }],
       beforeYouCode: { input: 'password และ MFA state', output: 'authenticated และ sessionState', example: 'Password ผ่านแต่ MFA ไม่ผ่าน → pending_mfa' },
       guideSteps: makeSteps(['อ่าน Password State', 'ต้องเท่ากับ true', 'passwordVerified === true'], ['ประเมิน MFA Policy', 'ไม่บังคับหรือผ่านแล้ว', '!required || verified'], ['รวมปัจจัย', 'Password และ MFA ต้องพร้อม', 'passwordOk && mfaOk'], ['เลือก State', 'active, pending_mfa หรือ anonymous', 'condition ? a : b'], ['คืนผล', 'อย่าออก active ก่อนเวลา', '{ authenticated, sessionState }']),
@@ -152,17 +227,45 @@ export const authenticationIsland = {
       id: 'auth-5-reset', title: 'ใช้ Reset Token ได้ครั้งเดียว', difficulty: 3, layer: 'server', concept: 'Reset token lifecycle',
       story: 'Password reset link ต้องใช้เฉพาะจุดประสงค์ ถูกเวลา และไม่เคยใช้มาก่อน', objective: 'คืน ok true พร้อม token used true เมื่อทุกกฎผ่าน', functionName: 'consumeResetToken',
       starterCode: `function consumeResetToken(token, now) {
-  const valid = token?.purpose === 'password_reset' &&
-    token?.used === false && Number.isFinite(token?.expiresAt) && now < token.expiresAt
-  return valid
-    ? { ok: true, token: { ...token, used: true } }
-    : { ok: false, token }
+  if (token.purpose !== 'password_reset') {
+    return { ok: false, token }
+  }
+  if (!Number.isFinite(token.expiresAt) || now >= token.expiresAt) {
+    return { ok: false, token }
+  }
+
+  const alreadyUsed = false // TODO: ตรวจว่า token ถูกใช้แล้วหรือยัง
+
+  if (alreadyUsed) {
+    return { ok: false, token }
+  }
+
+  token.used = true
+  return { ok: true, token }
 }`,
       solution: `function consumeResetToken(token, now) {
-  const valid = token?.purpose === 'password_reset' && token?.used === false && Number.isFinite(token?.expiresAt) && now < token.expiresAt
-  return valid ? { ok: true, token: { ...token, used: true } } : { ok: false, token }
+  if (token.purpose !== 'password_reset') {
+    return { ok: false, token }
+  }
+  if (!Number.isFinite(token.expiresAt) || now >= token.expiresAt) {
+    return { ok: false, token }
+  }
+
+  const alreadyUsed = token.used === true
+
+  if (alreadyUsed) {
+    return { ok: false, token }
+  }
+
+  token.used = true
+  return { ok: true, token }
 }`,
-      explanation: 'Server เปลี่ยน token state แบบ atomic ในระบบจริงเพื่อป้องกันการใช้ซ้ำพร้อมกัน', syntax: [['Number.isFinite()', 'ตรวจ timestamp'], ['...token', 'คัดลอก state ก่อนแก้ used']], hints: ['เวลาเท่ากับ expiresAt ถือว่าหมดอายุ', 'ตรวจ purpose ด้วย'],
+      explanation: 'Server เปลี่ยน token state แบบ atomic ในระบบจริงเพื่อป้องกันการใช้ซ้ำพร้อมกัน', syntax: [['===', 'ตรวจ state โดยไม่แปลง type']], hints: ['เวลาเท่ากับ expiresAt ถือว่าหมดอายุ', 'ตรวจ purpose ด้วย'],
+      learningContract: {
+        securityDecision: 'ปฏิเสธ Reset Token ที่เคยใช้แล้ว', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['==='],
+        insecureBehavior: 'Starter ยอมรับ Reset Token ที่ถูกใช้ไปแล้ว',
+        secureBehavior: 'Reset Token ใช้สำเร็จได้ครั้งเดียว',
+      },
       tests: [{ label: 'ใช้ Token ที่ยังไม่หมดอายุครั้งแรก', args: [{ purpose: 'password_reset', used: false, expiresAt: 5000 }, 4000], expected: { ok: true, token: { purpose: 'password_reset', used: true, expiresAt: 5000 } } }, { label: 'ปฏิเสธ Token ที่หมดอายุพอดี', args: [{ purpose: 'password_reset', used: false, expiresAt: 5000 }, 5000], expected: { ok: false, token: { purpose: 'password_reset', used: false, expiresAt: 5000 } } }, { label: 'ปฏิเสธ Token ที่ใช้แล้ว', args: [{ purpose: 'password_reset', used: true, expiresAt: 5000 }, 4000], expected: { ok: false, token: { purpose: 'password_reset', used: true, expiresAt: 5000 } } }, { label: 'ปฏิเสธ Token คนละ Purpose', args: [{ purpose: 'email_verify', used: false, expiresAt: 5000 }, 4000], expected: { ok: false, token: { purpose: 'email_verify', used: false, expiresAt: 5000 } } }],
       beforeYouCode: { input: 'token state และเวลา now', output: '{ ok, token }', example: 'Token ถูกต้อง → used เปลี่ยนเป็น true' },
       guideSteps: makeSteps(['ตรวจ Purpose', 'รับเฉพาะ password_reset', "purpose === 'password_reset'"], ['ตรวจ Single Use', 'used ต้อง false', 'used === false'], ['ตรวจ Timestamp', 'expiresAt ต้องเป็นตัวเลข', 'Number.isFinite(expiresAt)'], ['ตรวจ Expiry', 'now ต้องน้อยกว่า expiry', 'now < expiresAt'], ['Consume', 'คืนสำเนาที่ used true', '{ ...token, used: true }']),
