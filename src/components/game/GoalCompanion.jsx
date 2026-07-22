@@ -1,0 +1,65 @@
+import { useState } from 'react'
+import ava from '../../imgs/ava.png'
+import {
+  readGoalCompanionCollapsed,
+  writeGoalCompanionCollapsed,
+} from '../../goal-companion'
+
+function cleanText(value) {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen }) {
+  const title = cleanText(challenge.title)
+  const objective = cleanText(challenge.objective)
+  const concept = cleanText(challenge.concept)
+  const headingId = title ? `goal-companion-title-${challenge.id ?? 'current'}` : undefined
+
+  if (collapsed) {
+    return (
+      <aside className="goal-companion goal-companion--collapsed">
+        <button className="goal-companion-avatar-button" type="button" onClick={onOpen} aria-label="เปิดผู้ช่วยเป้าหมาย">
+          <img src={ava} alt="" aria-hidden="true" />
+        </button>
+      </aside>
+    )
+  }
+
+  return (
+    <aside className="goal-companion">
+      <img className="goal-companion-avatar" src={ava} alt="" aria-hidden="true" />
+      <div
+        className="goal-companion-bubble"
+        role="note"
+        aria-labelledby={headingId}
+        aria-label={headingId ? undefined : 'ผู้ช่วยเป้าหมายปัจจุบัน'}
+      >
+        <header className="goal-companion-bubble-header">
+          <span>ภารกิจปัจจุบัน</span>
+          <button type="button" onClick={onClose} aria-label="ปิดผู้ช่วยเป้าหมาย">×</button>
+        </header>
+        {title && <h2 id={headingId}>{title}</h2>}
+        {objective && <section><strong>เป้าหมาย</strong><p>{objective}</p></section>}
+        {concept && <section><strong>แนวคิด Security</strong><p>{concept}</p></section>}
+      </div>
+    </aside>
+  )
+}
+
+export default function GoalCompanion({ challenge, storage }) {
+  const [collapsed, setCollapsed] = useState(() => readGoalCompanionCollapsed(storage))
+
+  function updateCollapsed(nextCollapsed) {
+    setCollapsed(nextCollapsed)
+    writeGoalCompanionCollapsed(nextCollapsed, storage)
+  }
+
+  return (
+    <GoalCompanionView
+      challenge={challenge}
+      collapsed={collapsed}
+      onClose={() => updateCollapsed(true)}
+      onOpen={() => updateCollapsed(false)}
+    />
+  )
+}
