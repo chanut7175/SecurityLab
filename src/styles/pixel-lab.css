@@ -469,3 +469,16 @@ body .game-shell .search-box input { font-size: var(--font-control); }
   outline: 3px solid var(--pixel-warning);
   outline-offset: 4px;
 }
+
+/* Keep learning tools stacked and prevent long code from changing card widths. */
+.learning-tools { grid-template-columns: minmax(0, 1fr); }
+.learning-tools > * { min-width: 0; width: 100%; }
+.solution-code {
+  min-width: 0;
+  max-width: 100%;
+}
+.solution-code pre {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
