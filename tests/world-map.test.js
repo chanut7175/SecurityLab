@@ -38,11 +38,11 @@ test('derives accessible mission states without hard locks', () => {
   assert.equal(getMissionState(lab, new Set(), lab.id), 'active')
   assert.equal(getMissionState(lab, new Set(), 'other'), 'available')
   assert.deepEqual(labs.map((item) => [item.biome, item.worldName]), [
-    ['input', 'Input Forest'],
-    ['identity', 'Identity City'],
-    ['access', 'Access Arena'],
-    ['session', 'Session Harbor'],
-    ['ops', 'Ops Observatory'],
+    ['input', 'Untrusted Input'],
+    ['identity', 'Authentication'],
+    ['access', 'Authorization & Access Control'],
+    ['session', 'Session, Cookie & CSRF'],
+    ['operations', 'Secure Configuration'],
   ])
   assert.equal(finalProject.biome, 'boss')
   assert.equal(finalProject.worldName, 'Boss Fortress')
@@ -52,7 +52,7 @@ test('derives accessible mission states without hard locks', () => {
 test('renders mission nodes and selected mission details', () => {
   const html = renderToStaticMarkup(React.createElement(WorldMap, {
     labs: [lab],
-    progress: createProgressModel([]),
+    progress: createProgressModel({}),
     selectedId: lab.id,
     onSelect() {},
     onEnterLab() {},
@@ -62,11 +62,11 @@ test('renders mission nodes and selected mission details', () => {
   assert.match(html, /class="island-map"/)
   assert.match(html, /เลือก Input Forest/)
   assert.match(html, /สถานะ กำลังทำ/)
-  assert.match(html, /เข้าสู่ Lab/)
+  assert.match(html, /เข้าสู่ Learning Hub/)
   assert.match(html, /Boss Fortress/)
   const completedBossHtml = renderToStaticMarkup(React.createElement(WorldMap, {
     labs,
-    progress: createProgressModel([...labProgressIds, 'final-project']),
+    progress: createProgressModel({ completedLabs: [...labProgressIds, 'final-project'] }),
     selectedId: 'final-project',
     onSelect() {},
     onEnterLab() {},
@@ -78,7 +78,7 @@ test('renders mission nodes and selected mission details', () => {
 test('renders the ocean, five Lab islands, and a locked Boss island', () => {
   const html = renderToStaticMarkup(React.createElement(WorldMap, {
     labs,
-    progress: createProgressModel([]),
+    progress: createProgressModel({}),
     selectedId: finalProject.id,
     onSelect() {},
     onEnterLab() {},
@@ -100,7 +100,7 @@ test('renders the ocean, five Lab islands, and a locked Boss island', () => {
 test('unlocks the Boss entry after exactly 25 Lab exercises', () => {
   const html = renderToStaticMarkup(React.createElement(WorldMap, {
     labs,
-    progress: createProgressModel(labProgressIds),
+    progress: createProgressModel({ completedLabs: labProgressIds }),
     selectedId: finalProject.id,
     onSelect() {},
     onEnterLab() {},
@@ -114,7 +114,7 @@ test('unlocks the Boss entry after exactly 25 Lab exercises', () => {
 function worldMapElement({ completedIds, selectedId = finalProject.id, onSelect, onEnterProject, labRecords = labs }) {
   return React.createElement(WorldMap, {
     labs: labRecords,
-    progress: createProgressModel(completedIds),
+    progress: createProgressModel({ completedLabs: completedIds }),
     selectedId,
     onSelect,
     onEnterLab() {},

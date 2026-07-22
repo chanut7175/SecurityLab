@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { shouldAwardQuizAnswer } from '../../quiz.js'
 
 export function QuizPanelView({
   island,
@@ -7,6 +8,7 @@ export function QuizPanelView({
   checked,
   bestScore,
   message,
+  alreadyCorrect = false,
   onSelect,
   onCheck,
   onRetry,
@@ -65,6 +67,7 @@ export function QuizPanelView({
         </div>
 
         {message && <p className="quiz-message" role="status">{message}</p>}
+        {alreadyCorrect && <p className="quiz-earned" role="status">✓ ได้รับ 10 XP แล้ว</p>}
         {checked && selectedChoice && (
           <section className={`quiz-feedback quiz-feedback--${isCorrect ? 'correct' : 'incorrect'}`} role="status">
             <strong>{isCorrect ? '✓ ถูกต้อง' : '✕ ยังไม่ถูก'}</strong>
@@ -83,7 +86,7 @@ export function QuizPanelView({
   )
 }
 
-export default function QuizPanel({ island, bestScore = 0, onCorrect }) {
+export default function QuizPanel({ island, correctQuestionIds = [], bestScore = 0, onCorrect }) {
   const [questionIndex, setQuestionIndex] = useState(0)
   const [selectedChoiceId, setSelectedChoiceId] = useState('')
   const [checked, setChecked] = useState(false)
@@ -97,7 +100,9 @@ export default function QuizPanel({ island, bestScore = 0, onCorrect }) {
     const question = island.quiz[questionIndex]
     setChecked(true)
     setMessage('')
-    if (selectedChoiceId === question.correctChoiceId) onCorrect?.(question.id, island.id)
+    if (shouldAwardQuizAnswer(question, selectedChoiceId, correctQuestionIds)) {
+      onCorrect?.(question.id, island.id)
+    }
   }
 
   function selectChoice(choiceId) {
@@ -126,6 +131,7 @@ export default function QuizPanel({ island, bestScore = 0, onCorrect }) {
       checked={checked}
       bestScore={bestScore}
       message={message}
+      alreadyCorrect={correctQuestionIds instanceof Set ? correctQuestionIds.has(island.quiz[questionIndex].id) : correctQuestionIds.includes(island.quiz[questionIndex].id)}
       onSelect={selectChoice}
       onCheck={checkAnswer}
       onRetry={resetAnswer}

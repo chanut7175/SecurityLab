@@ -5,7 +5,7 @@ export default function GameShell({ view, setView, progress, bossUnlocked = fals
   const { xp, cleared, total } = progress
   const nav = [
     ['map', '▦', 'แผนที่โลก'],
-    ['lab', '<>', 'Lab ปัจจุบัน'],
+    ['island', '<>', 'เกาะปัจจุบัน'],
     ['project', '♛', 'Final Boss'],
     ['glossary', '?', 'คลังคำศัพท์'],
   ]
@@ -48,7 +48,7 @@ export default function GameShell({ view, setView, progress, bossUnlocked = fals
         <div className="sidebar-progress"><span>ภารกิจสำเร็จ</span><strong>{cleared}/{total}</strong></div>
       </aside>
       <main className="game-stage">{children}</main>
-      <footer className="game-footer"><span>SECURE QUEST SYSTEM</span><span>ข้อมูลจำลอง · Frontend-only</span></footer>
+      <footer className="game-footer"><span>SECURE QUEST SYSTEM</span><span>ข้อมูลจำลอง · React + Express</span></footer>
     </div>
   )
 }

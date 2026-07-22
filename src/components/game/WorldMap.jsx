@@ -32,8 +32,9 @@ const STATE_LABELS = {
   locked: 'ล็อกอยู่',
 }
 
-export default function WorldMap({ labs, progress, selectedId, onSelect, onEnterLab, onEnterProject }) {
-  const { completed, cleared, total, xp } = progress
+export default function WorldMap({ labs, progress, selectedId, onSelect, onEnterIsland, onEnterLab, onEnterProject }) {
+  const { completed, correctQuizQuestionSet, cleared, total, xp } = progress
+  const enterIsland = onEnterIsland ?? onEnterLab
   const bossSelected = selectedId === finalProject.id
   const selected = bossSelected ? finalProject : labs.find((lab) => lab.id === selectedId) ?? labs[0]
   const active = labs.find((lab) => lab.exercises.some((exercise) => !completed.has(exercise.id))) ?? labs.at(-1)
@@ -141,10 +142,11 @@ export default function WorldMap({ labs, progress, selectedId, onSelect, onEnter
           <MissionCard
             mission={selected}
             completed={completed}
+            correctQuizQuestions={correctQuizQuestionSet}
             finalMission={selectedIsFinal}
             locked={selectedIsFinal && !bossUnlocked}
             readiness={selectedIsFinal ? bossReadiness : null}
-            onEnter={selectedIsFinal ? (bossUnlocked ? onEnterProject : undefined) : () => onEnterLab(selected.number - 1, 0)}
+            onEnter={selectedIsFinal ? (bossUnlocked ? onEnterProject : undefined) : () => enterIsland(selected.number - 1, 0)}
           />
           <TrainerStatus completedCount={cleared} total={total} xp={xp} />
         </aside>

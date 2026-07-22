@@ -5,7 +5,7 @@ export default function QuestHeader({ lab, exerciseIndex, completed, selectExerc
 
   return (
     <section className="quest-header">
-      <button className="back-button pixel-button" type="button" onClick={onBack}>← กลับแผนที่</button>
+      <button className="back-button pixel-button" type="button" onClick={onBack}>← กลับ Overview</button>
       <div className="quest-header-title"><BiomeEmblem biome={lab.biome} label={lab.worldName} /><div><span>LAB {String(lab.number).padStart(2, '0')} · {done}/5</span><h1>{lab.worldName}</h1><p>{lab.subtitle}</p></div></div>
       <div className="exercise-stepper" aria-label="ข้อใน Lab">{lab.exercises.map((exercise, index) => {
         const passed = completed.has(exercise.id)

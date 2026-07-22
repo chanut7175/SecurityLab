@@ -21,7 +21,7 @@ const completedLabIds = labs.flatMap((lab) =>
   lab.exercises.map((exercise) => exercise.id),
 )
 
-function renderShell({ bossUnlocked = false, progress = createProgressModel([]) } = {}) {
+function renderShell({ bossUnlocked = false, progress = createProgressModel({}) } = {}) {
   return renderToStaticMarkup(React.createElement(GameShell, {
     view: 'map',
     setView() {},
@@ -36,7 +36,7 @@ function createShellElement({ bossUnlocked = false, setView = () => {} } = {}) {
   return React.createElement(GameShell, {
     view: 'map',
     setView,
-    progress: createProgressModel(bossUnlocked ? completedLabIds : []),
+    progress: createProgressModel({ completedLabs: bossUnlocked ? completedLabIds : [] }),
     bossUnlocked,
     theme: 'light',
     onToggleTheme() {},
@@ -48,7 +48,7 @@ test('renders the pixel game navigation, status, theme control, and content', ()
   assert.match(html, /SECURE QUEST/)
   assert.match(html, /เมนูภารกิจ/)
   assert.match(html, /แผนที่โลก/)
-  assert.match(html, /Lab ปัจจุบัน/)
+  assert.match(html, /เกาะปัจจุบัน/)
   assert.match(html, /Final Boss/)
   assert.match(html, /เปลี่ยนเป็นโหมดกลางคืน/)
   assert.match(html, /Byte Guardian/)
@@ -66,7 +66,7 @@ test('visibly and accessibly disables the Final Boss sidebar entry while locked'
 test('enables the Final Boss sidebar entry after all 25 Lab exercises', () => {
   const html = renderShell({
     bossUnlocked: true,
-    progress: createProgressModel(completedLabIds),
+    progress: createProgressModel({ completedLabs: completedLabIds }),
   })
   assert.match(html, /aria-label="Final Boss"/)
   assert.doesNotMatch(html, /Final Boss ล็อกอยู่/)

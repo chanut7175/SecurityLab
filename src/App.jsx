@@ -2,8 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import { finalProject, glossary, labs } from './data/course'
 import { courseGuides } from './data/course-guides'
 import { runCode } from './runner'
-import { canonicalizeProgress, createProgressModel, readProgress, writeProgress } from './progress'
+import {
+  completeFinal,
+  completeLab,
+  createProgressModel,
+  readProgress,
+  recordCorrectQuizAnswer,
+  writeProgress,
+} from './progress'
 import { clearDraft, readDraft, writeDraft } from './drafts'
+import { checkTrainingApi } from './training-api'
 import { getVictoryFeedback, UI_COPY } from './ui-copy'
 import GameShell from './components/game/GameShell'
 import { useTheme } from './hooks/useTheme'
@@ -16,6 +24,8 @@ import LearningTools from './components/game/LearningTools'
 import GoalCompanion from './components/game/GoalCompanion'
 import GuideLauncher from './components/game/GuideLauncher'
 import { BiomeEmblem } from './components/game/PixelArt'
+import SecurityFlow from './components/game/SecurityFlow'
+import IslandLearningPage from './components/game/IslandLearningPage'
 import { createNextMissionHandler, guardProjectView, isBossUnlocked } from './components/game/map-model'
 
 
@@ -23,11 +33,11 @@ function formatOutput(value) {
   if (value === '') return '""'
   return value
 }
-function Dashboard({ progress, openLab, openProject }) {
+function Dashboard({ progress, openIsland, openProject }) {
   const activeLab = labs.find((lab) => lab.exercises.some((exercise) => !progress.completed.has(exercise.id))) ?? labs.at(-1)
   const [selectedMissionId, setSelectedMissionId] = useState(activeLab.id)
 
-  return <WorldMap labs={labs} progress={progress} selectedId={selectedMissionId} onSelect={setSelectedMissionId} onEnterLab={openLab} onEnterProject={openProject} />
+  return <WorldMap labs={labs} progress={progress} selectedId={selectedMissionId} onSelect={setSelectedMissionId} onEnterIsland={openIsland} onEnterProject={openProject} />
 }
 function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, onNext, project = false }) {
   const [code, setCode] = useState(() => readDraft(challenge.id) ?? challenge.starterCode)
@@ -52,7 +62,13 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
     setRunning(true)
     setResult(null)
     try {
-      const nextResult = await runCode({ code, functionName: challenge.functionName, tests: challenge.tests, timeout: project ? 2000 : 1500 })
+      const nextResult = await runCode({
+        code,
+        functionName: challenge.functionName,
+        tests: challenge.tests,
+        ...(challenge.simulation ? { preview: challenge.simulation.preview } : {}),
+        timeout: project ? 2000 : 1500,
+      })
       setResult(nextResult.passed ? { ...nextResult, newlyCompleted: !isComplete } : nextResult)
       if (nextResult.passed) completeChallenge(challenge.id)
     } catch {
@@ -83,6 +99,8 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
   return (
     <div className={'challenge-workspace ' + (project ? 'project-workspace' : '')} style={{ '--accent': accent }}>
       <QuestLog challenge={challenge} project={project} isComplete={isComplete} />
+      {!project && <div className={`code-layer-badge code-layer-badge--${challenge.layer}`}>แก้โค้ดฝั่ง {challenge.layer === 'browser' ? 'Browser' : 'Server'}</div>}
+      {!project && <SecurityFlow challenge={challenge} result={result} />}
       <section className="syntax-lens" aria-labelledby={'syntax-' + challenge.id}>
         <div className="mini-heading"><span aria-hidden="true">🔎</span><div><strong id={'syntax-' + challenge.id}>Syntax Lens</strong><small>ส่วนนี้ของโค้ดหมายถึงอะไร?</small></div></div>
         <div className="syntax-grid">{challenge.syntax.map(([syntax, description]) => <article key={syntax}><code>{syntax}</code><p>{description}</p></article>)}</div>
@@ -153,39 +171,70 @@ export default function App() {
   const [view, setView] = useState('map')
   const [labIndex, setLabIndex] = useState(0)
   const [exerciseIndex, setExerciseIndex] = useState(0)
-  const [completedItems, setCompletedItems] = useState(readProgress)
-  const progress = useMemo(() => createProgressModel(completedItems), [completedItems])
+  const [activeIslandTab, setActiveIslandTab] = useState('overview')
+  const [progressState, setProgressState] = useState(readProgress)
+  const [apiStatus, setApiStatus] = useState({ available: null, message: 'กำลังตรวจ Training API…' })
+  const progress = useMemo(() => createProgressModel(progressState), [progressState])
   const { completed } = progress
   const bossUnlocked = isBossUnlocked(labs, completed)
   const guardedView = guardProjectView(view, bossUnlocked)
   const { theme, toggleTheme } = useTheme()
 
   useEffect(() => {
-    writeProgress(progress.items)
-  }, [progress])
+    writeProgress(progressState)
+  }, [progressState])
+
+  useEffect(() => {
+    let active = true
+    checkTrainingApi().then((status) => {
+      if (active) setApiStatus(status)
+    })
+    return () => { active = false }
+  }, [])
 
   function navigate(nextView) {
     setView(guardProjectView(nextView, bossUnlocked))
   }
 
-  function openLab(nextLabIndex, nextExerciseIndex = 0) {
+  function openIsland(nextLabIndex, nextExerciseIndex = 0) {
     setLabIndex(nextLabIndex)
     setExerciseIndex(nextExerciseIndex)
-    navigate('lab')
+    setActiveIslandTab('overview')
+    navigate('island')
     window.scrollTo({ top: 0 })
   }
 
-  function completeChallenge(id) {
-    setCompletedItems((items) => canonicalizeProgress([...items, id]))
+  function completeLabChallenge(id) {
+    setProgressState((current) => completeLab(current, id))
+  }
+
+  function completeFinalChallenge() {
+    setProgressState((current) => completeFinal(current))
+  }
+
+  function recordQuizAnswer(questionId, islandId) {
+    setProgressState((current) => recordCorrectQuizAnswer(current, questionId, islandId))
   }
 
   const goNextLab = createNextMissionHandler({
     labIndex,
     labCount: labs.length,
     bossUnlocked,
-    openLab,
+    openLab: openIsland,
     navigate,
   })
+
+  const labContent = (
+    <LabPage
+      labIndex={labIndex}
+      exerciseIndex={exerciseIndex}
+      completed={completed}
+      selectExercise={setExerciseIndex}
+      completeChallenge={completeLabChallenge}
+      goBack={() => setActiveIslandTab('overview')}
+      goNextLab={goNextLab}
+    />
+  )
 
   return (
     <GameShell
@@ -196,11 +245,21 @@ export default function App() {
       theme={theme}
       onToggleTheme={toggleTheme}
     >
-      {guardedView === 'map' && <Dashboard progress={progress} openLab={openLab} openProject={() => navigate('project')} />}
-      {guardedView === 'lab' && <LabPage labIndex={labIndex} exerciseIndex={exerciseIndex} completed={completed} selectExercise={setExerciseIndex} completeChallenge={completeChallenge} goBack={() => navigate('map')} goNextLab={goNextLab} />}
-      {guardedView === 'project' && <ProjectPage completed={completed} completeChallenge={completeChallenge} goBack={() => navigate('map')} />}
+      {guardedView === 'map' && <Dashboard progress={progress} openIsland={openIsland} openProject={() => navigate('project')} />}
+      {guardedView === 'island' && (
+        <IslandLearningPage
+          island={labs[labIndex]}
+          activeTab={activeIslandTab}
+          onTabChange={setActiveIslandTab}
+          progress={progress}
+          apiStatus={apiStatus}
+          onQuizCorrect={recordQuizAnswer}
+          onBack={() => navigate('map')}
+          labContent={labContent}
+        />
+      )}
+      {guardedView === 'project' && <ProjectPage completed={completed} completeChallenge={completeFinalChallenge} goBack={() => navigate('map')} />}
       {guardedView === 'glossary' && <GlossaryPage goBack={() => navigate('map')} />}
     </GameShell>
   )
 }
-
