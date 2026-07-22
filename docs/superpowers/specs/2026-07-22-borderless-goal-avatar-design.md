@@ -25,7 +25,7 @@ Using two pre-rendered images avoids a first-hover loading flash and avoids addi
 
 - Remove the collapsed button's border, background, padding, and rectangular box shadow.
 - Keep the button's hit area equal to the visible mascot size.
-- Use a 96×96px avatar on desktop and a 76×76px avatar at the existing mobile breakpoint.
+- Use a 200×200px avatar on desktop and a 76×76px avatar at the existing mobile breakpoint; give the desktop companion a 540px rail so the 328px Goal bubble remains readable beside it.
 - Preserve pixel-art rendering and the existing cover crop so the mascot fills its visible area.
 - A subtle alpha-aware `drop-shadow` may remain on the artwork; no rectangular frame or panel may be visible.
 - On hover or keyboard focus, swap to `avahover.png` and apply `translateY(-4px) scale(1.08)` over 180ms.
@@ -39,7 +39,7 @@ Using two pre-rendered images avoids a first-hover loading flash and avoids addi
 
 ## Responsive Behavior
 
-- Desktop avatar size: 96×96px for expanded and collapsed states.
+- Desktop avatar size: 200×200px for expanded and collapsed states, with a 540px companion rail and 328px maximum Goal bubble.
 - Mobile avatar size at `max-width: 720px`: 76×76px for expanded and collapsed states.
 - Existing fixed companion positions and the 390×844 no-horizontal-overflow contract remain unchanged.
 

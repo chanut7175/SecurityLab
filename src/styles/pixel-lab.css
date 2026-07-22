@@ -69,35 +69,60 @@ body .game-shell .search-box input { font-size: var(--font-control); }
   display: flex;
   align-items: flex-end;
   gap: 10px;
-  width: min(420px, calc(100vw - 28px));
+  width: min(540px, calc(100vw - 28px));
   pointer-events: none;
 }
 .goal-companion > * { pointer-events: auto; }
 .goal-companion--collapsed { width: auto; }
-.goal-companion-avatar {
+.goal-companion-avatar,
+.goal-companion-avatar-button {
   flex: 0 0 auto;
-  width: 82px;
-  height: 82px;
-  object-fit: cover;
-  image-rendering: pixelated;
+  width: 200px;
+  height: 200px;
+  transition: transform 180ms ease;
+}
+.goal-companion-avatar { display: block; }
+.goal-companion-avatar-button {
+  display: block;
+  padding: 0;
+  border: 0;
+  color: var(--pixel-ink);
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  appearance: none;
+}
+.goal-companion-avatar-artwork {
+  position: relative;
+  display: block;
   filter: drop-shadow(4px 4px 0 var(--pixel-shadow));
 }
-.goal-companion-avatar-button {
-  display: grid;
-  place-items: center;
-  width: 66px;
-  height: 66px;
-  padding: 4px;
-  border: 2px solid var(--pixel-border);
-  color: var(--pixel-ink);
-  background: var(--pixel-elevated);
-  box-shadow: 4px 4px 0 var(--pixel-shadow);
+.goal-companion-avatar-button .goal-companion-avatar-artwork {
+  width: 100%;
+  height: 100%;
 }
-.goal-companion-avatar-button img {
+.goal-companion-avatar-image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   image-rendering: pixelated;
+  transition: opacity 180ms ease;
+}
+.goal-companion-avatar-image--rest { opacity: 1; }
+.goal-companion-avatar-image--hover { opacity: 0; }
+.goal-companion-avatar:hover,
+.goal-companion-avatar-button:is(:hover, :focus-visible) {
+  transform: translateY(-4px) scale(1.08);
+}
+.goal-companion-avatar:hover .goal-companion-avatar-image--rest,
+.goal-companion-avatar-button:is(:hover, :focus-visible) .goal-companion-avatar-image--rest { opacity: 0; }
+.goal-companion-avatar:hover .goal-companion-avatar-image--hover,
+.goal-companion-avatar-button:is(:hover, :focus-visible) .goal-companion-avatar-image--hover { opacity: 1; }
+.goal-companion-avatar-button:focus-visible {
+  outline: 3px dashed var(--pixel-warning);
+  outline-offset: 3px;
 }
 .goal-companion-bubble {
   position: relative;
@@ -176,7 +201,6 @@ body .game-shell .search-box input { font-size: var(--font-control); }
   font-size: var(--font-body);
   line-height: 1.45;
 }
-.goal-companion-avatar-button:active,
 .goal-companion-bubble-header button:active {
   transform: translate(2px, 2px);
   box-shadow: none;

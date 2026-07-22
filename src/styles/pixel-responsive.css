@@ -37,7 +37,7 @@
     bottom: 112px;
     left: auto;
     flex-direction: row-reverse;
-    width: min(420px, calc(100vw - 32px));
+    width: min(540px, calc(100vw - 32px));
   }
   .goal-companion--collapsed { width: auto; }
   .goal-companion-bubble::before {
@@ -52,8 +52,8 @@
 @media (max-width: 720px) {
   .goal-companion { width: min(390px, calc(100vw - 48px)); }
   .goal-companion--collapsed { width: auto; }
-  .goal-companion-avatar { width: 60px; height: 60px; }
-  .goal-companion-avatar-button { width: 58px; height: 58px; }
+  .goal-companion-avatar,
+  .goal-companion-avatar-button { width: 76px; height: 76px; }
   .goal-companion-bubble-body {
     max-height: min(45vh, 320px);
     padding: 12px;

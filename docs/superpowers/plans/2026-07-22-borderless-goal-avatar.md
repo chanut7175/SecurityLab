@@ -12,7 +12,7 @@
 
 - Work inline on the existing `main` branch; do not create a branch or worktree.
 - Use existing `src/imgs/ava.png` at rest and existing `src/imgs/avahover.png` on hover/focus; do not edit either PNG.
-- Desktop expanded and collapsed avatar size is exactly 96×96px.
+- Desktop expanded and collapsed avatar size is exactly 200×200px; the companion rail is 540px so the Goal bubble can retain its 328px maximum width.
 - Mobile avatar size at `max-width: 720px` is exactly 76×76px.
 - Remove the collapsed button's border, background, padding, and rectangular box shadow.
 - Hover/focus motion is `translateY(-4px) scale(1.08)` over 180ms.
@@ -141,7 +141,7 @@ git commit -m "feat: preload goal avatar hover artwork"
 
 **Interfaces:**
 - Consumes: the Task 1 CSS hooks `.goal-companion-avatar-artwork`, `.goal-companion-avatar-image--rest`, and `.goal-companion-avatar-image--hover`.
-- Produces: a 96px desktop / 76px mobile borderless avatar with CSS-only image swapping, `translateY(-4px) scale(1.08)` feedback, focus visibility, and reduced-motion behavior.
+- Produces: a 200px desktop / 76px mobile borderless avatar with a 540px desktop companion rail, CSS-only image swapping, `translateY(-4px) scale(1.08)` feedback, focus visibility, and reduced-motion behavior.
 
 - [ ] **Step 1: Replace the old crop-only test with failing visual contracts**
 
@@ -156,12 +156,12 @@ const lab = readFileSync(new URL('../src/styles/pixel-lab.css', import.meta.url)
 const responsive = readFileSync(new URL('../src/styles/pixel-responsive.css', import.meta.url), 'utf8')
 const motion = readFileSync(new URL('../src/styles/pixel-motion.css', import.meta.url), 'utf8')
 
-test('makes the collapsed mascot a borderless 96px control with a visible keyboard focus state', () => {
+test('makes the collapsed mascot a borderless 200px control with a visible keyboard focus state', () => {
   const sizeRule = lab.match(/\.goal-companion-avatar,\s*\.goal-companion-avatar-button\s*\{([^}]*)\}/)?.[1] ?? ''
   const buttonRule = lab.match(/\.goal-companion-avatar-button\s*\{([^}]*)\}/)?.[1] ?? ''
 
-  assert.match(sizeRule, /width:\s*96px/)
-  assert.match(sizeRule, /height:\s*96px/)
+  assert.match(sizeRule, /width:\s*200px/)
+  assert.match(sizeRule, /height:\s*200px/)
   assert.match(buttonRule, /padding:\s*0/)
   assert.match(buttonRule, /border:\s*0/)
   assert.match(buttonRule, /background:\s*transparent/)
@@ -212,8 +212,8 @@ Replace the existing avatar blocks in `src/styles/pixel-lab.css` with:
 .goal-companion-avatar,
 .goal-companion-avatar-button {
   flex: 0 0 auto;
-  width: 96px;
-  height: 96px;
+  width: 200px;
+  height: 200px;
   transition: transform 180ms ease;
 }
 .goal-companion-avatar { display: block; }
