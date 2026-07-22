@@ -1,45 +1,54 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { finalProject, labs } from '../src/data/course.js'
 
+import { labs } from '../src/data/course.js'
+import { labIds, quizQuestionIds } from '../src/data/islands/index.js'
 import {
   canonicalizeProgress,
+  completeLab,
+  createEmptyProgress,
   createProgressModel,
   readProgress,
+  recordCorrectQuizAnswer,
   writeProgress,
 } from '../src/progress.js'
 
-const validIds = [...labs.flatMap((lab) => lab.exercises.map((exercise) => exercise.id)), finalProject.id]
-
-test('canonicalizes progress to the 25 exercise IDs plus Final exactly once', () => {
-  const noisy = [...validIds, validIds[0], 'unknown-mission', null, finalProject.id]
-  const model = createProgressModel(noisy)
-
-  assert.deepEqual(model.items, validIds)
-  assert.deepEqual([...model.completed], validIds)
-  assert.equal(model.cleared, 26)
-  assert.equal(model.total, 26)
-  assert.equal(model.xp, 3000)
-  assert.deepEqual(canonicalizeProgress('not-an-array'), [])
+test('canonicalizes structured progress and ignores unknown identifiers', () => {
+  const model = createProgressModel({
+    version: 2,
+    completedLabs: [labIds[0], labIds[0], 'unknown-lab'],
+    correctQuizQuestions: [quizQuestionIds[0], quizQuestionIds[0], 'unknown-quiz'],
+    quizBestScores: { [labs[0].id]: 99, unknown: 5 },
+  })
+  assert.deepEqual(model.completedLabs, [labIds[0]])
+  assert.deepEqual(model.correctQuizQuestions, [quizQuestionIds[0]])
+  assert.deepEqual(model.quizBestScores, { [labs[0].id]: 5 })
+  assert.equal(model.xp, 110)
+  assert.deepEqual(canonicalizeProgress('not-an-object'), createEmptyProgress())
 })
 
 test('reads missing or malformed progress as empty and catches read failures', () => {
-  assert.deepEqual(readProgress({ getItem: () => null }), [])
-  assert.deepEqual(readProgress({ getItem: () => '{broken json' }), [])
-  assert.deepEqual(readProgress({ getItem: () => JSON.stringify({ id: validIds[0] }) }), [])
-  assert.deepEqual(readProgress({ getItem: () => { throw new Error('blocked') } }), [])
-  assert.deepEqual(readProgress(null), [])
+  assert.deepEqual(readProgress({ getItem: () => null }), createEmptyProgress())
+  assert.deepEqual(readProgress({ getItem: () => '{broken json' }), createEmptyProgress())
+  assert.deepEqual(readProgress({ getItem: () => JSON.stringify([]) }), createEmptyProgress())
+  assert.deepEqual(readProgress({ getItem: () => { throw new Error('blocked') } }), createEmptyProgress())
+  assert.deepEqual(readProgress(null), createEmptyProgress())
 })
 
-test('persists only canonical progress and catches quota failures', () => {
+test('persists only canonical v2 progress and catches quota failures', () => {
   let stored
   const writable = { setItem: (key, value) => { stored = [key, value] } }
-  assert.equal(writeProgress([validIds[0], validIds[0], 'unknown-mission'], writable), true)
-  assert.equal(stored[0], 'secure-quest-progress-session-v1')
-  assert.deepEqual(JSON.parse(stored[1]), [validIds[0]])
-  assert.equal(writeProgress(validIds, { setItem: () => { throw new Error('quota') } }), false)
-  assert.equal(writeProgress(validIds, null), false)
+  const progress = recordCorrectQuizAnswer(
+    completeLab(createEmptyProgress(), labIds[0]),
+    quizQuestionIds[0],
+    labs[0].id,
+  )
+  assert.equal(writeProgress(progress, writable), true)
+  assert.equal(stored[0], 'secure-quest-progress-session-v2')
+  assert.deepEqual(JSON.parse(stored[1]), progress)
+  assert.equal(writeProgress(progress, { setItem: () => { throw new Error('quota') } }), false)
+  assert.equal(writeProgress(progress, null), false)
 })
 
 test('default progress persistence uses sessionStorage and never localStorage', () => {
@@ -60,8 +69,9 @@ test('default progress persistence uses sessionStorage and never localStorage', 
   })
 
   try {
-    assert.equal(writeProgress([validIds[0]]), true)
-    assert.deepEqual(readProgress(), [validIds[0]])
+    const progress = completeLab(createEmptyProgress(), labIds[0])
+    assert.equal(writeProgress(progress), true)
+    assert.deepEqual(readProgress(), progress)
     assert.equal(localWrites, 0)
   } finally {
     if (originalSession) Object.defineProperty(globalThis, 'sessionStorage', originalSession)
@@ -75,8 +85,7 @@ test('App, shell, and map consume the same canonical progress model', () => {
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8')
   const shell = readFileSync(new URL('../src/components/game/GameShell.jsx', import.meta.url), 'utf8')
   const map = readFileSync(new URL('../src/components/game/WorldMap.jsx', import.meta.url), 'utf8')
-
-  assert.match(app, /const progress = useMemo\(\(\) => createProgressModel\(completedItems\)/)
+  assert.match(app, /const progress = useMemo\(\(\) => createProgressModel\(/)
   assert.match(app, /<GameShell[\s\S]*progress=\{progress\}/)
   assert.match(shell, /function GameShell\(\{ view, setView, progress,/)
   assert.match(map, /function WorldMap\(\{ labs, progress,/)
@@ -84,7 +93,6 @@ test('App, shell, and map consume the same canonical progress model', () => {
 
 test('App wires the shared guarded navigation boundary and guarded Project render', () => {
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8')
-
   assert.match(app, /const bossUnlocked = isBossUnlocked\(labs, completed\)/)
   assert.match(app, /const guardedView = guardProjectView\(view, bossUnlocked\)/)
   assert.match(app, /function navigate\(nextView\)[\s\S]*setView\(guardProjectView\(nextView, bossUnlocked\)\)/)
