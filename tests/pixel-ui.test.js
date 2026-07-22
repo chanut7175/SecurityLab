@@ -41,6 +41,11 @@ test('turns off decorative motion for reduced-motion users', () => {
   assert.match(motion, /animation-duration:\s*0\.01ms/)
 })
 
+test('keeps direct island hover feedback smooth when reduced motion is enabled', () => {
+  assert.match(motion, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.island-node\s*\{[^}]*transition-duration:\s*220ms\s*!important/)
+  assert.doesNotMatch(motion, /\.island-node:is\(:hover,\s*:focus-visible\)\s*\{[^}]*transform:\s*none/)
+})
+
 test('keeps all mobile mission button content on one explicit grid row', () => {
   assert.match(responsive, /\.mobile-quest-path button\s*\{[^}]*grid-template-columns:\s*42px 36px minmax\(0,\s*1fr\) auto/)
 })
