@@ -13,6 +13,7 @@ import QuestLog from './components/game/QuestLog'
 import CodeBattleConsole from './components/game/CodeBattleConsole'
 import BattleLog from './components/game/BattleLog'
 import LearningTools from './components/game/LearningTools'
+import GoalCompanion from './components/game/GoalCompanion'
 import { BiomeEmblem } from './components/game/PixelArt'
 import { createNextMissionHandler, guardProjectView, isBossUnlocked } from './components/game/map-model'
 
@@ -81,6 +82,7 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
       </div>
       {result?.passed && <section className="victory-banner" role="status"><span aria-hidden="true">✦</span><div><strong>{UI_COPY.missionCleared}</strong><h2>{UI_COPY.testsPassed}</h2><p>{getVictoryFeedback(result.newlyCompleted, project)}</p></div>{onNext && <button type="button" onClick={onNext}>{UI_COPY.nextMission} →</button>}</section>}
       <LearningTools challenge={challenge} hintIndex={hintIndex} solutionOpen={solutionOpen} onNextHint={showNextHint} onToggleSolution={() => setSolutionOpen((open) => !open)} onApplySolution={() => { setCode(challenge.solution); setResult(null) }} />
+      <GoalCompanion challenge={challenge} />
     </div>
   )
 }

@@ -61,3 +61,122 @@ body .game-shell .search-box input { font-size: var(--font-control); }
 .run-button { color: var(--pixel-on-bright); background: var(--pixel-accent); }
 .learning-tools .hint-card > button,
 .learning-tools .solution-card > button { color: var(--pixel-ink); background: var(--pixel-elevated); border-color: var(--pixel-border); }
+.goal-companion {
+  position: fixed;
+  z-index: 35;
+  bottom: 42px;
+  left: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  width: min(420px, calc(100vw - 28px));
+  pointer-events: none;
+}
+.goal-companion > * { pointer-events: auto; }
+.goal-companion--collapsed { width: auto; }
+.goal-companion-avatar {
+  flex: 0 0 auto;
+  width: 82px;
+  height: 82px;
+  object-fit: cover;
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 4px 0 var(--pixel-shadow));
+}
+.goal-companion-avatar-button {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  padding: 4px;
+  border: 2px solid var(--pixel-border);
+  color: var(--pixel-ink);
+  background: var(--pixel-elevated);
+  box-shadow: 4px 4px 0 var(--pixel-shadow);
+}
+.goal-companion-avatar-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.goal-companion-bubble {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 328px;
+  padding: 0;
+  overflow: visible;
+  border: 3px solid var(--pixel-border);
+  color: var(--pixel-ink);
+  background: var(--pixel-elevated);
+  box-shadow: 5px 5px 0 var(--pixel-shadow);
+}
+.goal-companion-bubble-body {
+  max-height: min(48vh, 360px);
+  padding: 14px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.goal-companion-bubble::before {
+  position: absolute;
+  bottom: 18px;
+  left: -12px;
+  width: 18px;
+  height: 18px;
+  border-bottom: 3px solid var(--pixel-border);
+  border-left: 3px solid var(--pixel-border);
+  background: var(--pixel-elevated);
+  content: "";
+  transform: rotate(45deg);
+}
+.goal-companion-bubble-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--pixel-accent-strong);
+  font-family: var(--pixel-font);
+  font-size: 13px;
+  letter-spacing: .04em;
+}
+.goal-companion-bubble-header button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--pixel-border);
+  color: var(--pixel-ink);
+  background: var(--pixel-surface);
+  box-shadow: 2px 2px 0 var(--pixel-shadow);
+  font-size: 22px;
+  line-height: 1;
+}
+.goal-companion-bubble h2 {
+  margin: 8px 0 10px;
+  font-family: var(--pixel-font);
+  font-size: 20px;
+  line-height: 1.15;
+}
+.goal-companion-bubble section {
+  padding-top: 9px;
+  border-top: 2px solid var(--pixel-border);
+}
+.goal-companion-bubble section + section { margin-top: 9px; }
+.goal-companion-bubble section strong {
+  color: var(--pixel-accent-strong);
+  font-family: var(--pixel-font);
+  font-size: 14px;
+}
+.goal-companion-bubble p {
+  margin: 4px 0 0;
+  color: var(--pixel-ink);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.goal-companion-avatar-button:active,
+.goal-companion-bubble-header button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}

@@ -34,13 +34,15 @@ export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen }
         aria-labelledby={headingId}
         aria-label={headingId ? undefined : 'ผู้ช่วยเป้าหมายปัจจุบัน'}
       >
-        <header className="goal-companion-bubble-header">
-          <span>ภารกิจปัจจุบัน</span>
-          <button type="button" onClick={onClose} aria-label="ปิดผู้ช่วยเป้าหมาย">×</button>
-        </header>
-        {title && <h2 id={headingId}>{title}</h2>}
-        {objective && <section><strong>เป้าหมาย</strong><p>{objective}</p></section>}
-        {concept && <section><strong>แนวคิด Security</strong><p>{concept}</p></section>}
+        <div className="goal-companion-bubble-body">
+          <header className="goal-companion-bubble-header">
+            <span>ภารกิจปัจจุบัน</span>
+            <button type="button" onClick={onClose} aria-label="ปิดผู้ช่วยเป้าหมาย">×</button>
+          </header>
+          {title && <h2 id={headingId}>{title}</h2>}
+          {objective && <section><strong>เป้าหมาย</strong><p>{objective}</p></section>}
+          {concept && <section><strong>แนวคิด Security</strong><p>{concept}</p></section>}
+        </div>
       </div>
     </aside>
   )
