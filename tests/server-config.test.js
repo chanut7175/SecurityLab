@@ -25,3 +25,9 @@ test('root scripts start client and server together or independently', () => {
   assert.ok(packageJson.dependencies.express)
   assert.ok(packageJson.devDependencies.concurrently)
 })
+
+test('ESLint applies Node globals to backend source files', () => {
+  const eslint = read('eslint.config.js')
+  assert.match(eslint, /files:\s*\[['"]server\/\*\*\/\*\.js['"]\]/)
+  assert.match(eslint, /files:\s*\[['"]server\/\*\*\/\*\.js['"]\][\s\S]*globals:\s*globals\.node/)
+})

@@ -1,6 +1,6 @@
 # Secure Quest
 
-เกมฝึก Web Security ภาษาไทยแบบ frontend-only สร้างด้วย React + Vite ผู้เรียนอ่านแนวคิด แก้ JavaScript ใน editor กด Compile & Test ดูผลแต่ละ test case ใช้คำใบ้ เปิดเฉลย และสะสม XP ได้ในหน้าเดียว
+เกมฝึก Web Security ภาษาไทยแบบ React + Express ภายใน repo เดียว ผู้เรียนอ่านแนวคิด แก้ JavaScript ใน Web Worker และเรียก Training API ที่ใช้ข้อมูลจำลองใน memory โดยไม่มีฐานข้อมูล
 
 ## เนื้อหา
 
@@ -25,7 +25,12 @@ npm install
 npm run dev
 ```
 
-เปิด URL ที่ Vite แสดง โดยปกติคือ `http://localhost:5173`
+- Frontend: `http://localhost:5173`
+- Training API: `http://127.0.0.1:5174`
+- `npm run dev:client` เปิดเฉพาะ frontend
+- `npm run dev:server` เปิดเฉพาะ backend
+
+Training API ใช้ข้อมูลจำลองเท่านั้น กด Reset Lab หรือ restart backend เพื่อคืนค่าเริ่มต้น ส่วน XP, progress และ editor drafts อยู่ใน `sessionStorage`: refresh แล้วยังอยู่ แต่ไม่ใช่ข้อมูลบัญชีถาวร
 
 ## ตรวจสอบก่อนส่งงาน
 
@@ -44,9 +49,13 @@ npm run build
 - `src/App.jsx` — หน้าจอ เส้นทางการเรียน editor ผลทดสอบ และ progress
 - `src/runner.js` / `src/runner.worker.js` — ตัวรัน JavaScript แบบจำกัดขอบเขตและมี timeout
 - `src/styles.css` — ธีมและ responsive layout
+- `server/app.js` — Express Training API และ JSON error boundary
+- `server/data.js` — mock users, documents, comments และ reset helper
+- `server/server.js` — เปิด backend ที่ port 5174
+- `src/drafts.js` — เก็บ editor draft ต่อโจทย์ใน sessionStorage
 
 ## ขอบเขตด้านความปลอดภัย
 
-โปรเจกต์นี้ไม่มี backend, database, user account หรือ authentication จริง ตัว compiler ใช้ Web Worker แยกจาก UI, จำกัดเวลา 1.5 วินาที และปิดกั้น network/storage/global APIs รวมถึง dynamic code และ loop syntax ที่เสี่ยงค้าง อย่างไรก็ตามนี่คือ teaching sandbox ไม่ใช่ security boundary สำหรับรันโค้ดที่ไม่น่าเชื่อถือใน production
+โปรเจกต์นี้มี Express Training API ที่ใช้เฉพาะ mock data ใน memory แต่ไม่มี database, user account หรือ authentication จริง ตัว compiler ใช้ Web Worker แยกจาก UI, จำกัดเวลา 1.5 วินาที และปิดกั้น network/storage/global APIs รวมถึง dynamic code และ loop syntax ที่เสี่ยงค้าง อย่างไรก็ตามนี่คือ teaching sandbox ไม่ใช่ security boundary สำหรับรันโค้ดที่ไม่น่าเชื่อถือใน production
 
-Progress เก็บใน `localStorage` เท่านั้น ข้อมูลสำคัญ การตรวจ authorization, session, rate limit, headers และ secret management ต้องทำซ้ำที่ server/platform ในระบบจริงเสมอ
+Progress และ editor drafts เก็บใน `sessionStorage` เท่านั้น ข้อมูลสำคัญ การตรวจ authorization, session, rate limit, headers และ secret management ต้องทำซ้ำที่ server/platform ในระบบจริงเสมอ
