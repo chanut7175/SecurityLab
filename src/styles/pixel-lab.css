@@ -447,3 +447,25 @@ body .game-shell .search-box input { font-size: var(--font-control); }
 .security-flow-panel--safe { border-bottom: 6px solid var(--pixel-accent-strong); }
 .security-flow-panel--unsafe { border-bottom: 6px dashed var(--pixel-danger); }
 .security-flow-panel--pending { border-bottom: 6px solid var(--pixel-muted); }
+
+/* Lab exercise navigation must remain visible in both semantic themes. */
+.exercise-stepper button { color: var(--pixel-muted); }
+.exercise-stepper button > span {
+  border: 2px solid var(--pixel-border);
+  color: var(--pixel-ink);
+  background: var(--pixel-elevated);
+}
+.exercise-stepper button.active > span {
+  border-color: var(--pixel-border);
+  color: var(--pixel-on-bright);
+  background: var(--pixel-accent);
+  box-shadow: 0 0 0 4px var(--pixel-surface), 0 0 0 7px var(--pixel-accent-strong);
+}
+.exercise-stepper button.done > span {
+  color: var(--pixel-on-bright);
+  background: var(--pixel-success);
+}
+.exercise-stepper button:focus-visible {
+  outline: 3px solid var(--pixel-warning);
+  outline-offset: 4px;
+}
