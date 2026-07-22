@@ -1,6 +1,6 @@
 import { finalProject, labs } from './data/course.js'
 
-export const PROGRESS_KEY = 'secure-quest-progress-v1'
+export const PROGRESS_KEY = 'secure-quest-progress-session-v1'
 
 const validProgressIds = new Set([
   ...labs.flatMap((lab) => lab.exercises.map((exercise) => exercise.id)),
@@ -31,7 +31,7 @@ export function createProgressModel(candidate) {
 
 export function readProgress(storage) {
   try {
-    const target = storage === undefined ? globalThis.localStorage : storage
+    const target = storage === undefined ? globalThis.sessionStorage : storage
     if (!target || typeof target.getItem !== 'function') return []
     const saved = JSON.parse(target.getItem(PROGRESS_KEY) ?? '[]')
     return canonicalizeProgress(saved)
@@ -42,7 +42,7 @@ export function readProgress(storage) {
 
 export function writeProgress(items, storage) {
   try {
-    const target = storage === undefined ? globalThis.localStorage : storage
+    const target = storage === undefined ? globalThis.sessionStorage : storage
     if (!target || typeof target.setItem !== 'function') return false
     target.setItem(PROGRESS_KEY, JSON.stringify(canonicalizeProgress(items)))
     return true

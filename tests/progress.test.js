@@ -36,10 +36,39 @@ test('persists only canonical progress and catches quota failures', () => {
   let stored
   const writable = { setItem: (key, value) => { stored = [key, value] } }
   assert.equal(writeProgress([validIds[0], validIds[0], 'unknown-mission'], writable), true)
-  assert.equal(stored[0], 'secure-quest-progress-v1')
+  assert.equal(stored[0], 'secure-quest-progress-session-v1')
   assert.deepEqual(JSON.parse(stored[1]), [validIds[0]])
   assert.equal(writeProgress(validIds, { setItem: () => { throw new Error('quota') } }), false)
   assert.equal(writeProgress(validIds, null), false)
+})
+
+test('default progress persistence uses sessionStorage and never localStorage', () => {
+  const originalSession = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage')
+  const originalLocal = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  const sessionValues = new Map()
+  let localWrites = 0
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: {
+      getItem: (key) => sessionValues.get(key) ?? null,
+      setItem: (key, value) => sessionValues.set(key, value),
+    },
+  })
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { setItem: () => { localWrites += 1 } },
+  })
+
+  try {
+    assert.equal(writeProgress([validIds[0]]), true)
+    assert.deepEqual(readProgress(), [validIds[0]])
+    assert.equal(localWrites, 0)
+  } finally {
+    if (originalSession) Object.defineProperty(globalThis, 'sessionStorage', originalSession)
+    else delete globalThis.sessionStorage
+    if (originalLocal) Object.defineProperty(globalThis, 'localStorage', originalLocal)
+    else delete globalThis.localStorage
+  }
 })
 
 test('App, shell, and map consume the same canonical progress model', () => {
