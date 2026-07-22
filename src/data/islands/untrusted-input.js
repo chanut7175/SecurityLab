@@ -82,21 +82,29 @@ export const untrustedInputIsland = {
       objective: 'คืน { ok, value } โดย trim ชื่อ แปลงอายุเป็นตัวเลข และยอมรับชื่อ 2–40 ตัวกับอายุจำนวนเต็ม 13–120 เท่านั้น',
       functionName: 'validateProfileRequest',
       starterCode: `function validateProfileRequest(input) {
-  const name = String(input?.name ?? '').trim()
-  const age = Number(input?.age)
-  const ok = name.length >= 2 && name.length <= 40 &&
-    Number.isInteger(age) && age >= 13 && age <= 120
+  const name = String(input.name).trim()
+  const age = Number(input.age)
+  const nameIsValid = name.length >= 2 && name.length <= 40
+  const ageIsValid = Number.isInteger(age) && age >= 13 && age <= 120
+  const ok = true // TODO: รวมผลตรวจชื่อและอายุด้วย &&
   return { ok, value: { name, age } }
 }`,
       solution: `function validateProfileRequest(input) {
-  const name = String(input?.name ?? '').trim()
-  const age = Number(input?.age)
-  const ok = name.length >= 2 && name.length <= 40 && Number.isInteger(age) && age >= 13 && age <= 120
+  const name = String(input.name).trim()
+  const age = Number(input.age)
+  const nameIsValid = name.length >= 2 && name.length <= 40
+  const ageIsValid = Number.isInteger(age) && age >= 13 && age <= 120
+  const ok = nameIsValid && ageIsValid
   return { ok, value: { name, age } }
 }`,
       explanation: 'Server ใช้ค่าที่ normalize แล้วทั้งในการตรวจและผลลัพธ์ จึงไม่มีช่องว่างระหว่างค่าที่ผ่านกฎกับค่าที่นำไปใช้',
-      syntax: [['String(value).trim()', 'แปลงและตัดช่องว่าง'], ['Number.isInteger()', 'ยืนยันว่าเป็นจำนวนเต็ม'], ['&&', 'ทุกกฎต้องผ่าน']],
+      syntax: [['&&', 'ทุกกฎต้องผ่านพร้อมกัน']],
       hints: ['จัดรูปชื่อและอายุก่อน', 'ตรวจทั้ง type และ range'],
+      learningContract: {
+        securityDecision: 'รวมผลตรวจชื่อและอายุด้วย &&', editablePoints: 1, starterCompleteness: 'guided', introducedSyntax: ['&&'],
+        insecureBehavior: 'Starter ยอมรับ profile แม้ชื่อหรืออายุไม่ผ่านกฎ',
+        secureBehavior: 'Profile ผ่านเมื่อชื่อและอายุผ่านพร้อมกัน',
+      },
       tests: [
         { label: 'ยอมรับข้อมูลที่จัดรูปแล้วถูกต้อง', args: [{ name: '  Nut  ', age: '18' }], expected: { ok: true, value: { name: 'Nut', age: 18 } } },
         { label: 'ปฏิเสธชื่อสั้นและอายุต่ำ', args: [{ name: ' A ', age: 12 }], expected: { ok: false, value: { name: 'A', age: 12 } } },
@@ -117,15 +125,32 @@ export const untrustedInputIsland = {
       story: 'หน้ารายการส่ง sort ผ่าน query string และ Server รองรับเพียงสามค่า', objective: 'คืน newest, oldest หรือ popular เท่านั้น และใช้ newest เมื่อไม่รู้จัก', functionName: 'allowlistedSort',
       starterCode: `function allowlistedSort(value) {
   const allowed = ['newest', 'oldest', 'popular']
-  const normalized = String(value ?? '').toLowerCase()
-  return allowed.includes(normalized) ? normalized : 'newest'
+  const normalized = String(value).toLowerCase()
+  const isAllowed = true // TODO: ตรวจ normalized ด้วย allowed.includes()
+
+  if (isAllowed) {
+    return normalized
+  }
+
+  return 'newest'
 }`,
       solution: `function allowlistedSort(value) {
   const allowed = ['newest', 'oldest', 'popular']
-  const normalized = String(value ?? '').toLowerCase()
-  return allowed.includes(normalized) ? normalized : 'newest'
+  const normalized = String(value).toLowerCase()
+  const isAllowed = allowed.includes(normalized)
+
+  if (isAllowed) {
+    return normalized
+  }
+
+  return 'newest'
 }`,
-      explanation: 'Allowlist ทำให้ค่าที่ไม่อยู่ใน contract ไม่ไหลต่อไปยัง query หรือ business logic', syntax: [['Array.includes()', 'ตรวจสมาชิก allowlist'], ['?:', 'เลือกค่าที่ผ่านหรือ fallback']], hints: ['สร้างรายการค่าที่รองรับ', 'ใช้ fallback ที่ปลอดภัย'],
+      explanation: 'Allowlist ทำให้ค่าที่ไม่อยู่ใน contract ไม่ไหลต่อไปยัง query หรือ business logic', syntax: [['Array.includes()', 'ตรวจว่าค่าอยู่ในรายการที่อนุญาตหรือไม่']], hints: ['สร้างรายการค่าที่รองรับ', 'ใช้ fallback ที่ปลอดภัย'],
+      learningContract: {
+        securityDecision: 'รับเฉพาะค่า sort ที่อยู่ใน allowlist', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['Array.includes()'],
+        insecureBehavior: 'Starter ส่งค่า sort ที่ผู้ใช้กำหนดต่อไปทุกค่า',
+        secureBehavior: 'Server คืนเฉพาะ sort ใน allowlist หรือ newest',
+      },
       tests: [
         { label: 'ยอมรับการเรียงยอดนิยม', args: ['popular'], expected: 'popular' },
         { label: 'จัดรูปตัวพิมพ์ใหญ่ก่อนตรวจ', args: ['OLDEST'], expected: 'oldest' },
@@ -145,15 +170,19 @@ export const untrustedInputIsland = {
       id: 'input-3-xss', title: 'แสดง Comment เป็นข้อความ', difficulty: 2, layer: 'browser', concept: 'Safe text sink',
       story: 'Comment API ส่งข้อความกลับมา Browser ต้องแสดงโดยไม่ตีความเป็น HTML', objective: 'คืน descriptor ที่ใช้ textContent และรักษาข้อความเดิม', functionName: 'renderCommentText',
       starterCode: `function renderCommentText(value) {
-  return {
-    sink: 'textContent',
-    text: String(value)
-  }
+  const sink = 'innerHTML' // TODO: เปลี่ยนเป็น safe text sink
+  return { sink, text: String(value) }
 }`,
       solution: `function renderCommentText(value) {
-  return { sink: 'textContent', text: String(value) }
+  const sink = 'textContent'
+  return { sink, text: String(value) }
 }`,
-      explanation: 'Plain text ต้องเข้า text sink เช่น React text node หรือ textContent ไม่ใช่ innerHTML', syntax: [['textContent', 'Browser ตีความค่าเป็นข้อความ'], ['String()', 'รักษา output type']], hints: ['ไม่ต้องลบเครื่องหมาย < และ >', 'เปลี่ยน sink ไม่ใช่เปลี่ยนเนื้อหา'],
+      explanation: 'Plain text ต้องเข้า text sink เช่น React text node หรือ textContent ไม่ใช่ innerHTML', syntax: [['textContent', 'Browser ตีความค่าเป็นข้อความ ไม่ใช่ HTML']], hints: ['ไม่ต้องลบเครื่องหมาย < และ >', 'เปลี่ยน sink ไม่ใช่เปลี่ยนเนื้อหา'],
+      learningContract: {
+        securityDecision: 'แสดง comment ด้วย safe text sink', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['textContent'],
+        insecureBehavior: 'Browser ตีความ comment เป็น HTML ผ่าน innerHTML',
+        secureBehavior: 'Browser แสดง comment เป็นข้อความผ่าน textContent',
+      },
       tests: [
         { label: 'ข้อความคล้าย Script ยังคงเป็นข้อความ', args: ['<script>alert(1)</script>'], expected: { sink: 'textContent', text: '<script>alert(1)</script>' } },
         { label: 'HTML tag ไม่ถูกสั่งให้ render', args: ['<b>Hello</b>'], expected: { sink: 'textContent', text: '<b>Hello</b>' } },
@@ -173,21 +202,26 @@ export const untrustedInputIsland = {
       id: 'input-4-sql', title: 'แยก SQL ออกจากข้อมูล', difficulty: 2, layer: 'server', concept: 'Parameterized query',
       story: 'Login lookup ต้องค้น email โดยไม่ต่อ input เข้า query', objective: 'คืน query template ที่มี ? และ params แยกกัน', functionName: 'buildUserLookup',
       starterCode: `function buildUserLookup(email) {
-  const normalizedEmail = String(email ?? '').trim().toLowerCase()
-  return {
-    text: 'SELECT id, email FROM users WHERE email = ?',
-    params: [normalizedEmail]
-  }
+  const normalizedEmail = String(email).trim().toLowerCase()
+  const text = 'SELECT id, email FROM users WHERE email = ' + normalizedEmail // TODO: ใช้ ? placeholder
+  const params = [] // TODO: แยก email ไปไว้ใน params
+  return { text, params }
 }`,
       solution: `function buildUserLookup(email) {
-  const normalizedEmail = String(email ?? '').trim().toLowerCase()
-  return { text: 'SELECT id, email FROM users WHERE email = ?', params: [normalizedEmail] }
+  const normalizedEmail = String(email).trim().toLowerCase()
+  const text = 'SELECT id, email FROM users WHERE email = ?'
+  const params = [normalizedEmail]
+  return { text, params }
 }`,
-      explanation: 'Database driver ผูก parameter เป็น data จึงไม่เปลี่ยนโครงสร้าง SQL template', syntax: [['?', 'ตำแหน่ง parameter'], ['params: []', 'ข้อมูลแยกจาก query']], hints: ['SQL string ต้องคงที่', 'เก็บ email ใน params array'],
+      explanation: 'Database driver ผูก parameter เป็น data จึงไม่เปลี่ยนโครงสร้าง SQL template', syntax: [['? placeholder', 'ตำแหน่งที่ database driver จะผูกค่า'], ['params: []', 'เก็บข้อมูลแยกจาก SQL template']], hints: ['SQL string ต้องคงที่', 'เก็บ email ใน params array'],
+      learningContract: {
+        securityDecision: 'แยก SQL template ออกจากข้อมูล', editablePoints: 2, starterCompleteness: 'practice', introducedSyntax: ['? placeholder', 'params: []'],
+        insecureBehavior: 'Starter ต่อ email เข้า SQL text โดยตรง',
+        secureBehavior: 'SQL template คงที่และ email อยู่ใน params',
+      },
       tests: [
         { label: 'แยก Email ปกติเป็น Parameter', args: [' NUT@EXAMPLE.COM '], expected: { text: 'SELECT id, email FROM users WHERE email = ?', params: ['nut@example.com'] } },
         { label: 'ข้อมูลคล้าย SQL ไม่เปลี่ยน Template', args: ["x' OR 1=1 --"], expected: { text: 'SELECT id, email FROM users WHERE email = ?', params: ["x' or 1=1 --"] } },
-        { label: 'ค่าที่หายกลายเป็น Parameter ว่าง', args: [null], expected: { text: 'SELECT id, email FROM users WHERE email = ?', params: [''] } },
       ],
       beforeYouCode: { input: 'email จาก request', output: '{ text, params }', example: 'nut@example.com → SQL template + parameter' },
       guideSteps: steps(
@@ -203,21 +237,37 @@ export const untrustedInputIsland = {
       id: 'input-5-path', title: 'จำกัดไฟล์ให้อยู่ในพื้นที่ดาวน์โหลด', difficulty: 2, layer: 'server', concept: 'Path traversal prevention',
       story: 'Download API รับชื่อไฟล์ แต่ต้องห้ามออกจาก directory ที่กำหนด', objective: 'ยอมรับเฉพาะชื่อไฟล์ธรรมดาที่ไม่มี separator, .. หรือ absolute path', functionName: 'resolveDownloadPath',
       starterCode: `function resolveDownloadPath(base, requested) {
-  const rawBase = String(base ?? '')
-  const root = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase
-  const filename = String(requested ?? '')
-  const safe = filename.length > 0 && !filename.includes('..') &&
-    !filename.includes('/') && !filename.includes('\\\\')
-  return safe ? { ok: true, path: root + '/' + filename } : { ok: false, path: null }
+  const root = String(base)
+  const filename = String(requested)
+  const containsTraversal = filename.includes('..')
+  const containsSeparator = filename.includes('/') || filename.includes('\\\\')
+  const isSafe = true // TODO: ปฏิเสธ traversal, separator และชื่อว่าง
+
+  if (isSafe) {
+    return { ok: true, path: root + '/' + filename }
+  }
+
+  return { ok: false, path: null }
 }`,
       solution: `function resolveDownloadPath(base, requested) {
-  const rawBase = String(base ?? '')
-  const root = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase
-  const filename = String(requested ?? '')
-  const safe = filename.length > 0 && !filename.includes('..') && !filename.includes('/') && !filename.includes('\\\\')
-  return safe ? { ok: true, path: root + '/' + filename } : { ok: false, path: null }
+  const root = String(base)
+  const filename = String(requested)
+  const containsTraversal = filename.includes('..')
+  const containsSeparator = filename.includes('/') || filename.includes('\\\\')
+  const isSafe = filename.length > 0 && !containsTraversal && !containsSeparator
+
+  if (isSafe) {
+    return { ok: true, path: root + '/' + filename }
+  }
+
+  return { ok: false, path: null }
 }`,
-      explanation: 'ตัวอย่างจำลองนี้รับเฉพาะ basename แบบง่าย ระบบจริงควรใช้ path library, resolve แล้วตรวจ containment และใช้ allowlist ของไฟล์ที่เข้าถึงได้', syntax: [['String.includes()', 'ตรวจ pattern ที่ห้าม'], ['?:', 'คืน path หรือปฏิเสธ']], hints: ['ปฏิเสธทั้ง / และ backslash', 'ห้าม .. ทุกตำแหน่ง'],
+      explanation: 'ตัวอย่างจำลองนี้รับเฉพาะ basename แบบง่าย ระบบจริงควรใช้ path library, resolve แล้วตรวจ containment และใช้ allowlist ของไฟล์ที่เข้าถึงได้', syntax: [['String.includes()', 'ตรวจว่าชื่อไฟล์มี pattern ที่ห้ามหรือไม่'], ['!', 'กลับค่า true/false เพื่อปฏิเสธ pattern อันตราย']], hints: ['ปฏิเสธทั้ง / และ backslash', 'ห้าม .. ทุกตำแหน่ง'],
+      learningContract: {
+        securityDecision: 'ปฏิเสธชื่อไฟล์ที่ออกนอก download root', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['String.includes()', '!'],
+        insecureBehavior: 'Starter ยอมรับชื่อไฟล์ที่ออกนอก download root',
+        secureBehavior: 'ชื่อไฟล์ที่มี traversal หรือ separator ถูกปฏิเสธ',
+      },
       tests: [
         { label: 'ยอมรับชื่อไฟล์ในพื้นที่ดาวน์โหลด', args: ['/srv/downloads', 'guide.pdf'], expected: { ok: true, path: '/srv/downloads/guide.pdf' } },
         { label: 'ปฏิเสธการย้อน Directory', args: ['/srv/downloads', '../secret.txt'], expected: { ok: false, path: null } },

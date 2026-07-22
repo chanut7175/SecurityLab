@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import { untrustedInputIsland } from '../src/data/islands/untrusted-input.js'
+import { assertBeginnerLabContract } from './helpers/beginner-lab-contract.js'
 
 function solutionFor(exercise) {
   return new Function(`${exercise.solution}; return ${exercise.functionName};`)()
@@ -58,4 +59,10 @@ test('gives every Island 1 Quiz choice explanatory feedback', () => {
     assert.equal(question.choices.length, 4)
     assert.ok(question.choices.every((choice) => choice.feedback.length > 0))
   }
+})
+
+test('keeps every Untrusted Input mission focused on a beginner Security decision', () => {
+  untrustedInputIsland.exercises.forEach((exercise, exerciseIndex) => {
+    assertBeginnerLabContract(exercise, exerciseIndex)
+  })
 })
