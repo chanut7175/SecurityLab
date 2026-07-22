@@ -3,6 +3,7 @@ import { finalProject, glossary, labs } from './data/course'
 import { courseGuides } from './data/course-guides'
 import { runCode } from './runner'
 import { canonicalizeProgress, createProgressModel, readProgress, writeProgress } from './progress'
+import { clearDraft, readDraft, writeDraft } from './drafts'
 import { getVictoryFeedback, UI_COPY } from './ui-copy'
 import GameShell from './components/game/GameShell'
 import { useTheme } from './hooks/useTheme'
@@ -29,12 +30,23 @@ function Dashboard({ progress, openLab, openProject }) {
   return <WorldMap labs={labs} progress={progress} selectedId={selectedMissionId} onSelect={setSelectedMissionId} onEnterLab={openLab} onEnterProject={openProject} />
 }
 function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, onNext, project = false }) {
-  const [code, setCode] = useState(challenge.starterCode)
+  const [code, setCode] = useState(() => readDraft(challenge.id) ?? challenge.starterCode)
   const [result, setResult] = useState(null)
   const [running, setRunning] = useState(false)
   const [solutionOpen, setSolutionOpen] = useState(Boolean(challenge.example))
   const [hintIndex, setHintIndex] = useState(-1)
   const lineCount = code.split('\n').length
+
+  function updateCode(nextCode) {
+    setCode(nextCode)
+    writeDraft(challenge.id, nextCode)
+  }
+
+  function resetCode() {
+    clearDraft(challenge.id)
+    setCode(challenge.starterCode)
+    setResult(null)
+  }
 
   async function compileAndTest() {
     setRunning(true)
@@ -57,7 +69,7 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
     const end = event.currentTarget.selectionEnd
     const nextCode = code.slice(0, start) + '  ' + code.slice(end)
     const editor = event.currentTarget
-    setCode(nextCode)
+    updateCode(nextCode)
     window.requestAnimationFrame(() => {
       editor.selectionStart = start + 2
       editor.selectionEnd = start + 2
@@ -76,11 +88,11 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
         <div className="syntax-grid">{challenge.syntax.map(([syntax, description]) => <article key={syntax}><code>{syntax}</code><p>{description}</p></article>)}</div>
       </section>
       <div className="battle-workbench">
-        <CodeBattleConsole code={code} lineCount={lineCount} running={running} project={project} onCodeChange={(event) => setCode(event.target.value)} onKeyDown={handleEditorKeyDown} onRun={compileAndTest} onReset={() => { setCode(challenge.starterCode); setResult(null) }} />
+        <CodeBattleConsole code={code} lineCount={lineCount} running={running} project={project} onCodeChange={(event) => updateCode(event.target.value)} onKeyDown={handleEditorKeyDown} onRun={compileAndTest} onReset={resetCode} />
         <BattleLog result={result} running={running} formatOutput={formatOutput} />
       </div>
       {result?.passed && <section className="victory-banner" role="status"><span aria-hidden="true">✦</span><div><strong>{UI_COPY.missionCleared}</strong><h2>{UI_COPY.testsPassed}</h2><p>{getVictoryFeedback(result.newlyCompleted, project)}</p></div>{onNext && <button type="button" onClick={onNext}>{UI_COPY.nextMission} →</button>}</section>}
-      <LearningTools challenge={challenge} hintIndex={hintIndex} solutionOpen={solutionOpen} onNextHint={showNextHint} onToggleSolution={() => setSolutionOpen((open) => !open)} onApplySolution={() => { setCode(challenge.solution); setResult(null) }} />
+      <LearningTools challenge={challenge} hintIndex={hintIndex} solutionOpen={solutionOpen} onNextHint={showNextHint} onToggleSolution={() => setSolutionOpen((open) => !open)} onApplySolution={() => { updateCode(challenge.solution); setResult(null) }} />
       <GoalCompanion challenge={challenge} />
       <GuideLauncher challenge={challenge} guide={courseGuides[challenge.id]} />
     </div>
