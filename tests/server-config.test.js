@@ -1,0 +1,27 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const rootUrl = new URL('../', import.meta.url)
+const read = (path) => readFileSync(new URL(path, rootUrl), 'utf8')
+
+test('backend defaults to port 5174 and a loopback host', () => {
+  const server = read('server/server.js')
+  assert.match(server, /SECURE_QUEST_API_PORT\s*\?\?\s*['"]5174['"]/)
+  assert.match(server, /SECURE_QUEST_API_HOST\s*\?\?\s*['"]127\.0\.0\.1['"]/)
+})
+
+test('Vite proxies relative API requests to the training backend', () => {
+  const vite = read('vite.config.js')
+  assert.match(vite, /['"]\/api['"]\s*:\s*\{[\s\S]*target:\s*['"]http:\/\/localhost:5174['"]/)
+})
+
+test('root scripts start client and server together or independently', () => {
+  const packageJson = JSON.parse(read('package.json'))
+  assert.equal(packageJson.scripts['dev:client'], 'vite')
+  assert.equal(packageJson.scripts['dev:server'], 'node --watch server/server.js')
+  assert.equal(packageJson.scripts.start, 'node server/server.js')
+  assert.match(packageJson.scripts.dev, /concurrently/)
+  assert.ok(packageJson.dependencies.express)
+  assert.ok(packageJson.devDependencies.concurrently)
+})
