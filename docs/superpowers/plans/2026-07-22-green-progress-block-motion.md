@@ -6,19 +6,19 @@
 
 **Goal:** Replace the moving dark overlay with small green blocks that continuously travel right inside the completed portion of each Mission Card progress bar.
 
-**Architecture:** Keep React''s percentage calculation and inline width unchanged. Use `.pixel-progress span` as a dark clipping container, put the entire green-block pattern on `span::after`, and translate it by exactly one 12px repeat period for a seamless loop.
+**Architecture:** Keep React's percentage calculation and inline width unchanged. Use `.pixel-progress span` as a dark clipping container, put the entire green-block pattern on `span::after`, and translate it by exactly one 12px repeat period for a seamless loop.
 
 **Tech Stack:** React 18, JavaScript, CSS pseudo-elements/keyframes, Vite, Node test runner, ESLint
 
 ## Global Constraints
 
 - Do not change `MissionCard.jsx`, progress data, labels, dimensions, or layout.
-- Keep the span''s inline percentage width as the completed-progress boundary.
+- Keep the span's inline percentage width as the completed-progress boundary.
 - The span background is dark; all visible green blocks come from `span::after`.
-- Pattern period: green 0?10px, transparent 10?12px.
+- Pattern period: green 0-10px, transparent 10-12px.
 - Animation: `progress-scan 1.1s steps(12, end) infinite`, translating from `0` to `12px`.
 - Keep only this animation running under `prefers-reduced-motion: reduce`.
-- Preserve accessibility text and the 390?844 no-overflow contract.
+- Preserve accessibility text and the 390x844 no-overflow contract.
 - Never stage or commit `SKILL.md` or `src/imgs/SClogo1.png`.
 
 ## Files
@@ -39,9 +39,9 @@
 In `tests/pixel-ui.test.js`, replace the current progress animation test with:
 
 ```js
-test(''moves green progress blocks seamlessly inside the completed width'', () => {
-  const fillRule = map.match(/\.pixel-progress span\s*\{([^}]*)\}/)?.[1] ?? ''''
-  const scanRule = map.match(/\.pixel-progress span::after\s*\{([^}]*)\}/)?.[1] ?? ''''
+test('moves green progress blocks seamlessly inside the completed width', () => {
+  const fillRule = map.match(/\.pixel-progress span\s*\{([^}]*)\}/)?.[1] ?? ''
+  const scanRule = map.match(/\.pixel-progress span::after\s*\{([^}]*)\}/)?.[1] ?? ''
 
   assert.match(fillRule, /position:\s*relative/)
   assert.match(fillRule, /overflow:\s*hidden/)
@@ -109,7 +109,7 @@ Expected: 77 tests pass, ESLint exits 0, and Vite builds successfully.
 npm run dev -- --host 127.0.0.1
 ```
 
-Confirm that completion values and widths are unchanged; every visible green block moves right on a dark base; the 12px loop has no jump; animation remains `1.1s` and `infinite` with reduced motion; there are no console errors or horizontal overflow at 390?844. Stop only this Vite process afterward.
+Confirm that completion values and widths are unchanged; every visible green block moves right on a dark base; the 12px loop has no jump; animation remains `1.1s` and `infinite` with reduced motion; there are no console errors or horizontal overflow at 390x844. Stop only this Vite process afterward.
 
 - [ ] **Step 8: Commit only the correction**
 
