@@ -212,9 +212,9 @@ export const authenticationIsland = {
 
   return { authenticated: true, sessionState: 'active' }
 }`,
-      explanation: 'pending_mfa ไม่ใช่ authenticated session และห้ามเข้าถึง resource ที่ป้องกัน', syntax: [['&&', 'ทั้งสองเงื่อนไขต้องเป็นจริง'], ['!', 'เครื่องหมายไม่เท่ากับใน !== ใช้ตรวจว่ายังไม่ผ่าน']], hints: ['Password ต้องผ่านเสมอ', 'ถ้าบังคับ MFA ต้องตรวจ mfaVerified'],
+      explanation: 'pending_mfa ไม่ใช่ authenticated session และห้ามเข้าถึง resource ที่ป้องกัน', syntax: [['===', 'ตรวจว่าระบบบังคับ MFA อยู่'], ['&&', 'ทั้งสองเงื่อนไขต้องเป็นจริง'], ['!==', 'ตรวจว่า MFA ยังไม่ผ่าน']], hints: ['Password ต้องผ่านเสมอ', 'ถ้าบังคับ MFA ต้องตรวจ mfaVerified'],
       learningContract: {
-        securityDecision: 'ห้ามออก Session ก่อนผ่าน MFA', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['&&', '!'],
+        securityDecision: 'ห้ามออก Session ก่อนผ่าน MFA', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['===', '&&', '!=='],
         insecureBehavior: 'Starter ออก active session หลัง Password โดยไม่รอ MFA',
         secureBehavior: 'บัญชีที่บังคับ MFA อยู่ pending จนยืนยันสำเร็จ',
       },

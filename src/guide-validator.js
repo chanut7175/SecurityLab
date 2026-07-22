@@ -32,16 +32,17 @@ export function validateGuide(guide, { minSteps = 4, maxSteps = 8 } = {}) {
   return errors
 }
 
-export function validateCourseGuides(labs, finalProject, guides) {  const labChallenges = labs.flatMap((lab) => lab.exercises.map((challenge) => ({ challenge, lab })))
-  const activities = [...labChallenges, { challenge: finalProject, lab: null }]
-  const expectedIds = new Set(activities.map(({ challenge }) => challenge.id))
+export function validateCourseGuides(labs, finalProject, guides) {
+  const labChallenges = labs.flatMap((lab) => lab.exercises)
+  const activities = [...labChallenges, finalProject]
+  const expectedIds = new Set(activities.map((challenge) => challenge.id))
   const errors = []
 
   for (const id of Object.keys(guides)) {
     if (!expectedIds.has(id)) errors.push(`${id}: guide has no matching activity`)
   }
 
-  for (const { challenge, lab } of activities) {
+  for (const challenge of activities) {
     const guide = guides[challenge.id]
     if (!guide) {
       errors.push(`${challenge.id}: guide is missing`)

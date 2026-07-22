@@ -29,3 +29,22 @@ test('labels syntax help as the beginner Explain Box', () => {
   assert.doesNotMatch(appSource, />Syntax Lens</)
   assert.match(consoleSource, /VULNERABLE STARTER/)
 })
+
+test('documents every typed operator flagged by the beginner audit', () => {
+  const requiredSyntax = {
+    'input-5-path': ['&&', 'filename.length > 0'],
+    'auth-4-mfa': ['===', '&&', '!=='],
+    'access-4-tenant': ['Array.filter()', '=>', '==='],
+  }
+  const exercises = labs.flatMap((lab) => lab.exercises)
+
+  for (const [exerciseId, labels] of Object.entries(requiredSyntax)) {
+    const exercise = exercises.find((item) => item.id === exerciseId)
+    const explainLabels = exercise.syntax.map(([label]) => label)
+
+    for (const label of labels) {
+      assert.ok(explainLabels.includes(label), `${exerciseId}: Explain Box lacks ${label}`)
+      assert.ok(exercise.learningContract.introducedSyntax.includes(label))
+    }
+  }
+})

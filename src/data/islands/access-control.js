@@ -183,9 +183,9 @@ export const accessControlIsland = {
 
   return records.filter((record) => record.tenantId === serverUser.tenantId)
 }`,
-      explanation: 'Tenant context มาจาก server identity ไม่ใช่ query string ที่ผู้ใช้เปลี่ยนได้', syntax: [['Array.filter()', 'เลือกเฉพาะ record ที่ผ่าน'], ['=>', 'เขียน callback สำหรับตรวจแต่ละ record']], hints: ['ไม่มี tenant ให้คืน array ว่าง', 'อย่ารับ tenant แยกจาก request'],
+      explanation: 'Tenant context มาจาก server identity ไม่ใช่ query string ที่ผู้ใช้เปลี่ยนได้', syntax: [['Array.filter()', 'เลือกเฉพาะ record ที่ผ่าน'], ['=>', 'เขียน callback สำหรับตรวจแต่ละ record'], ['===', 'เทียบ tenant โดยไม่แปลง type']], hints: ['ไม่มี tenant ให้คืน array ว่าง', 'อย่ารับ tenant แยกจาก request'],
       learningContract: {
-        securityDecision: 'ใช้ tenant จาก Server identity', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['Array.filter()', '=>'],
+        securityDecision: 'ใช้ tenant จาก Server identity', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['Array.filter()', '=>', '==='],
         insecureBehavior: 'Starter คืน record ของทุก tenant',
         secureBehavior: 'ผลลัพธ์มีเฉพาะ tenant จาก Server identity',
       },

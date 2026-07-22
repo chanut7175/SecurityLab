@@ -262,9 +262,9 @@ export const untrustedInputIsland = {
 
   return { ok: false, path: null }
 }`,
-      explanation: 'ตัวอย่างจำลองนี้รับเฉพาะ basename แบบง่าย ระบบจริงควรใช้ path library, resolve แล้วตรวจ containment และใช้ allowlist ของไฟล์ที่เข้าถึงได้', syntax: [['String.includes()', 'ตรวจว่าชื่อไฟล์มี pattern ที่ห้ามหรือไม่'], ['!', 'กลับค่า true/false เพื่อปฏิเสธ pattern อันตราย']], hints: ['ปฏิเสธทั้ง / และ backslash', 'ห้าม .. ทุกตำแหน่ง'],
+      explanation: 'ตัวอย่างจำลองนี้รับเฉพาะ basename แบบง่าย ระบบจริงควรใช้ path library, resolve แล้วตรวจ containment และใช้ allowlist ของไฟล์ที่เข้าถึงได้', syntax: [['filename.length > 0', 'ตรวจว่าชื่อไฟล์ไม่ว่าง'], ['&&', 'ทุกกฎความปลอดภัยต้องผ่านพร้อมกัน'], ['!', 'กลับค่าเพื่อปฏิเสธ pattern อันตราย']], hints: ['ปฏิเสธทั้ง / และ backslash', 'ห้าม .. ทุกตำแหน่ง'],
       learningContract: {
-        securityDecision: 'ปฏิเสธชื่อไฟล์ที่ออกนอก download root', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['String.includes()', '!'],
+        securityDecision: 'ปฏิเสธชื่อไฟล์ที่ออกนอก download root', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['filename.length > 0', '&&', '!'],
         insecureBehavior: 'Starter ยอมรับชื่อไฟล์ที่ออกนอก download root',
         secureBehavior: 'ชื่อไฟล์ที่มี traversal หรือ separator ถูกปฏิเสธ',
       },
