@@ -64,7 +64,11 @@ export default function WorldMap({ labs, progress, selectedId, onSelect, onEnter
             aria-label="แผนที่ภารกิจ Cyber Archipelago"
           >
             <svg className="island-routes" viewBox="0 0 100 56" aria-hidden="true">
-              <path d="M12 39 C20 35 22 26 27 25 S39 38 44 39 S55 26 59 25 S70 38 74 39 S84 28 89 27" />
+              <path className="island-route" d="M12 39 C20 35 22 26 27 25" />
+              <path className="island-route" d="M27 25 C32 24 39 38 44 39" />
+              <path className="island-route" d="M44 39 C49 40 55 26 59 25" />
+              <path className="island-route" d="M59 25 C63 24 70 38 74 39" />
+              <path className="island-route" d="M74 39 C78 40 84 28 89 27" />
             </svg>
             {labs.map((lab, index) => (
               <IslandNode

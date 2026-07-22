@@ -45,9 +45,13 @@ test('keeps all mobile mission button content on one explicit grid row', () => {
   assert.match(responsive, /\.mobile-quest-path button\s*\{[^}]*grid-template-columns:\s*42px 36px minmax\(0,\s*1fr\) auto/)
 })
 test('composes the art map and enlarges only the hovered or focused island', () => {
+  const islandRule = map.match(/\.island-node\s*\{([^}]*)\}/)?.[1] ?? ''
+  const hoverRule = map.match(/\.island-node:is\(:hover,\s*:focus-visible\)\s*\{([^}]*)\}/)?.[1] ?? ''
+
   assert.match(map, /\.island-map\s*\{[^}]*background-image:\s*var\(--ocean-background\)/)
-  assert.match(map, /\.island-node\s*\{[^}]*position:\s*absolute/)
-  assert.match(map, /\.island-node:is\(:hover,\s*:focus-visible\)\s*\{[^}]*scale\(1\.12\)/)
+  assert.match(islandRule, /position:\s*absolute/)
+  assert.match(islandRule, /transition:\s*transform 220ms cubic-bezier\(\.2,\s*\.8,\s*\.2,\s*1\)/)
+  assert.match(hoverRule, /translateY\(-10px\)\s*scale\(1\.16\)/)
   assert.match(map, /\.island-node--locked/)
   assert.match(map, /\.island-routes/)
 })
@@ -70,4 +74,23 @@ test('keeps the ocean frame fitted to the aspect-ratio map', () => {
   assert.match(map, /\.world-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*310px/)
   assert.match(map, /\.archipelago-frame\s*\{[^}]*align-self:\s*start/)
   assert.match(map, /\.island-map\s*\{[^}]*aspect-ratio:\s*1672\s*\/\s*941/)
+})
+
+test('keeps the system header sticky to the document viewport', () => {
+  const gameShellRule = shell.match(/\.game-shell\s*\{([^}]*)\}/)?.[1] ?? ''
+  const systemBarRule = shell.match(/\.system-bar\s*\{([^}]*)\}/)?.[1] ?? ''
+
+  assert.match(gameShellRule, /overflow-x:\s*clip/)
+  assert.match(gameShellRule, /overflow-y:\s*visible/)
+  assert.match(systemBarRule, /position:\s*sticky/)
+  assert.match(systemBarRule, /top:\s*0/)
+  assert.match(systemBarRule, /z-index:\s*50/)
+})
+
+test('animates staggered dashed routes and stops them for reduced motion', () => {
+  assert.match(map, /\.island-route\s*\{[^}]*animation:\s*route-flow 1\.35s linear infinite/)
+  assert.match(map, /\.island-route:nth-child\(2\)\s*\{[^}]*animation-delay:\s*-\.18s/)
+  assert.match(map, /\.island-route:nth-child\(5\)\s*\{[^}]*animation-delay:\s*-\.72s/)
+  assert.match(motion, /@keyframes route-flow\s*\{[^}]*stroke-dashoffset:\s*-3\.3/)
+  assert.match(motion, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.island-route\s*\{[^}]*animation:\s*none/)
 })

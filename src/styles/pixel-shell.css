@@ -1,4 +1,4 @@
-.game-shell { min-height: 100vh; color: var(--pixel-ink); background: var(--pixel-page); }
+.game-shell { min-height: 100vh; overflow-x: clip; overflow-y: visible; color: var(--pixel-ink); background: var(--pixel-page); }
 .system-bar { position: sticky; z-index: 50; top: 0; display: grid; grid-template-columns: auto 1fr auto; align-items: center; min-height: 58px; padding: 6px 14px; border-bottom: 3px solid var(--pixel-border); background: var(--pixel-surface); }
 .pixel-logo, .system-status, .xp-counter, .game-sidebar h2, .game-footer { font-family: var(--pixel-font); }
 .pixel-logo { padding: 4px; border: 0; color: var(--pixel-ink); background: transparent; font-size: 22px; font-weight: 700; letter-spacing: .04em; }

@@ -198,3 +198,13 @@ test('uses responsive WebP variants with lazy asynchronous image work', () => {
     assert.equal(image.props.decoding, 'async')
   }
 })
+
+test('renders five independently animated route segments', () => {
+  const html = renderToStaticMarkup(worldMapElement({
+    completedIds: [],
+    onSelect() {},
+    onEnterProject() {},
+  }))
+
+  assert.equal((html.match(/class="island-route"/g) ?? []).length, 5)
+})
