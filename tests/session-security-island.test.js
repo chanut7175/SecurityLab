@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import { sessionSecurityIsland } from '../src/data/islands/session-security.js'
+import { assertBeginnerLabContract } from './helpers/beginner-lab-contract.js'
 
 const solutionFor = (exercise) => new Function(`${exercise.solution}; return ${exercise.functionName};`)()
 
@@ -36,5 +37,11 @@ test('ships secure Session, Cookie & CSRF solutions', () => {
     user: null,
     idleExpiresAt: 0,
     absoluteExpiresAt: 0,
+  })
+})
+
+test('keeps every Session mission focused on a beginner Security decision', () => {
+  sessionSecurityIsland.exercises.forEach((exercise, exerciseIndex) => {
+    assertBeginnerLabContract(exercise, exerciseIndex)
   })
 })

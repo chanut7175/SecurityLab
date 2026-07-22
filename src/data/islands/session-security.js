@@ -45,12 +45,27 @@ export const sessionSecurityIsland = {
     lab({
       id: 'session-1-cookie', title: 'ตั้ง Cookie Flags', difficulty: 1, example: true, layer: 'server', concept: 'Secure cookie attributes', story: 'Server ต้องออก Session Cookie ที่ Browser จัดการอย่างปลอดภัย', objective: 'คืน HttpOnly, SameSite Lax, Path / และเปิด Secure ใน Production', functionName: 'createSessionCookie',
       starterCode: `function createSessionCookie(isProduction) {
-  return { httpOnly: true, secure: isProduction === true, sameSite: 'Lax', path: '/' }
+  return {
+    httpOnly: false, // TODO: ป้องกัน JavaScript อ่าน Session Cookie
+    secure: isProduction === true,
+    sameSite: 'Lax',
+    path: '/'
+  }
 }`,
       solution: `function createSessionCookie(isProduction) {
-  return { httpOnly: true, secure: isProduction === true, sameSite: 'Lax', path: '/' }
+  return {
+    httpOnly: true,
+    secure: isProduction === true,
+    sameSite: 'Lax',
+    path: '/'
+  }
 }`,
-      explanation: 'Server ส่ง attributes ผ่าน Set-Cookie แล้ว Browser เป็นผู้บังคับใช้ การใช้ Lax เป็น baseline ที่สมดุลสำหรับตัวอย่างนี้', syntax: [['httpOnly: true', 'ปิด JavaScript read'], ['secure', 'ส่งผ่าน HTTPS']], hints: ['HttpOnly ต้อง true เสมอ', 'Local HTTP simulation ใช้ secure false'],
+      explanation: 'Server ส่ง attributes ผ่าน Set-Cookie แล้ว Browser เป็นผู้บังคับใช้ การใช้ Lax เป็น baseline ที่สมดุลสำหรับตัวอย่างนี้', syntax: [['httpOnly: true', 'ปิด JavaScript read']], hints: ['HttpOnly ต้อง true เสมอ', 'Local HTTP simulation ใช้ secure false'],
+      learningContract: {
+        securityDecision: 'เปิด HttpOnly ให้ Session Cookie', editablePoints: 1, starterCompleteness: 'guided', introducedSyntax: ['httpOnly: true'],
+        insecureBehavior: 'Starter ออก Session Cookie ที่ JavaScript อ่านได้',
+        secureBehavior: 'Browser ไม่เปิด Session Cookie ให้ JavaScript อ่าน',
+      },
       tests: [{ label: 'Production เปิด Secure Cookie', args: [true], expected: { httpOnly: true, secure: true, sameSite: 'Lax', path: '/' } }, { label: 'เครื่องเรียนรู้ยังคง HttpOnly', args: [false], expected: { httpOnly: true, secure: false, sameSite: 'Lax', path: '/' } }],
       beforeYouCode: { input: 'isProduction boolean', output: 'cookie options', example: 'Production → Secure true' }, steps: [['เปิด HttpOnly', 'ไม่ให้ JavaScript อ่าน', 'httpOnly: true'], ['ผูก HTTPS', 'Secure ตาม environment', 'secure: isProduction === true'], ['กำหนด SameSite', 'ใช้ Lax baseline', "sameSite: 'Lax'"], ['จำกัด Path', 'Cookie ใช้ใต้ root', "path: '/'"], ['คืน Options', 'ส่งให้ Set-Cookie layer', 'return {}']],
       simulation: { kind: 'cookie', browser: { jar: 'session cookie' }, request: { method: 'POST', url: '/api/login' }, server: { header: 'Set-Cookie' }, response: { status: 200 }, preview: { args: [true], expected: { httpOnly: true, secure: true, sameSite: 'Lax', path: '/' } } },
@@ -58,12 +73,19 @@ export const sessionSecurityIsland = {
     lab({
       id: 'session-2-rotation', title: 'หมุน Session ID เมื่อ Trust เปลี่ยน', difficulty: 1, layer: 'server', concept: 'Session rotation', story: 'Server ต้องตัดสินว่า event ใดต้องออก Session ID ใหม่', objective: 'คืน true สำหรับ login, privilege_change และ password_change', functionName: 'shouldRotateSession',
       starterCode: `function shouldRotateSession(event) {
-  return ['login', 'privilege_change', 'password_change'].includes(event)
+  const securityEvents = ['login', 'privilege_change', 'password_change']
+  return true // TODO: ตรวจ event ด้วย securityEvents.includes()
 }`,
       solution: `function shouldRotateSession(event) {
-  return ['login', 'privilege_change', 'password_change'].includes(event)
+  const securityEvents = ['login', 'privilege_change', 'password_change']
+  return securityEvents.includes(event)
 }`,
       explanation: 'การหมุน ID ตัดความเชื่อมโยงกับ identifier ที่อาจรู้ก่อนระดับสิทธิ์เปลี่ยน', syntax: [['Array.includes()', 'ตรวจ event allowlist']], hints: ['ใช้ allowlist ของ security transitions'],
+      learningContract: {
+        securityDecision: 'หมุน Session ID เฉพาะ security event', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['Array.includes()'],
+        insecureBehavior: 'Starter หมุน Session ID ทุก event โดยไม่มี policy',
+        secureBehavior: 'Session ID หมุนเมื่อ trust หรือ privilege เปลี่ยน',
+      },
       tests: [{ label: 'หมุนหลัง Login', args: ['login'], expected: true }, { label: 'หมุนเมื่อ Privilege เปลี่ยน', args: ['privilege_change'], expected: true }, { label: 'หมุนเมื่อ Password เปลี่ยน', args: ['password_change'], expected: true }, { label: 'ไม่หมุนจาก Page View', args: ['page_view'], expected: false }],
       beforeYouCode: { input: 'ชื่อ event', output: 'boolean', example: 'login → true' }, steps: [['ระบุ Events', 'เลือก security transitions', "['login', ...]"], ['ใช้ Allowlist', 'ไม่เดาจากข้อความบางส่วน', 'includes(event)'], ['รวม Login', 'ยืนยัน identity ใหม่', "'login'"], ['รวม Privilege', 'สิทธิ์เปลี่ยนต้องหมุน', "'privilege_change'"], ['ปฏิเสธ Event อื่น', 'includes คืน false', 'return']],
       simulation: { kind: 'rotation', browser: { cookie: 'anonymous-id' }, request: { method: 'POST', url: '/api/login' }, server: { event: 'login' }, response: { cookie: 'new-session-id' }, preview: { args: ['login'], expected: true } },
@@ -71,14 +93,29 @@ export const sessionSecurityIsland = {
     lab({
       id: 'session-3-expiry', title: 'ตรวจสองเส้นตายของ Session', difficulty: 2, layer: 'server', concept: 'Idle and absolute expiration', story: 'Session ต้องยัง authenticated ไม่ถูก revoke และไม่ผ่าน timeout ทั้งสองแบบ', objective: 'คืน true เฉพาะ Session ที่ผ่านทุกกฎ', functionName: 'isSessionActive',
       starterCode: `function isSessionActive(session, now) {
-  return session?.authenticated === true && session?.revoked === false &&
-    Number.isFinite(session?.idleExpiresAt) && now < session.idleExpiresAt &&
-    Number.isFinite(session?.absoluteExpiresAt) && now < session.absoluteExpiresAt
+  if (session.authenticated !== true || session.revoked === true) {
+    return false
+  }
+  const idleIsValid = Number.isFinite(session.idleExpiresAt) && now < session.idleExpiresAt
+  const absoluteIsValid = Number.isFinite(session.absoluteExpiresAt) && now < session.absoluteExpiresAt
+  const timeIsValid = true // TODO: บังคับทั้ง idle และ absolute timeout
+  return timeIsValid
 }`,
       solution: `function isSessionActive(session, now) {
-  return session?.authenticated === true && session?.revoked === false && Number.isFinite(session?.idleExpiresAt) && now < session.idleExpiresAt && Number.isFinite(session?.absoluteExpiresAt) && now < session.absoluteExpiresAt
+  if (session.authenticated !== true || session.revoked === true) {
+    return false
+  }
+  const idleIsValid = Number.isFinite(session.idleExpiresAt) && now < session.idleExpiresAt
+  const absoluteIsValid = Number.isFinite(session.absoluteExpiresAt) && now < session.absoluteExpiresAt
+  const timeIsValid = idleIsValid && absoluteIsValid
+  return timeIsValid
 }`,
-      explanation: 'ขอบเขตเท่ากับ expiresAt ถือว่าหมดอายุ และ revoked ต้องชนะเงื่อนไขเวลาเสมอ', syntax: [['Number.isFinite()', 'ตรวจ timestamp'], ['now < expiresAt', 'ยังไม่ถึงเส้นตาย']], hints: ['ตรวจ revoked ด้วย', 'ต้องผ่านทั้ง idle และ absolute'],
+      explanation: 'ขอบเขตเท่ากับ expiresAt ถือว่าหมดอายุ และ revoked ต้องชนะเงื่อนไขเวลาเสมอ', syntax: [['&&', 'บังคับให้ timeout ทั้งสองยังไม่หมด']], hints: ['ตรวจ revoked ด้วย', 'ต้องผ่านทั้ง idle และ absolute'],
+      learningContract: {
+        securityDecision: 'ตรวจทั้ง idle และ absolute expiration', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['&&'],
+        insecureBehavior: 'Starter ถือว่า Session ยัง active แม้ timeout ใด timeout หนึ่งหมด',
+        secureBehavior: 'Session active เมื่อผ่านทั้ง idle และ absolute deadline',
+      },
       tests: [{ label: 'Session ใช้ได้ก่อนสอง Timeout', args: [{ authenticated: true, revoked: false, idleExpiresAt: 5000, absoluteExpiresAt: 9000 }, 4000], expected: true }, { label: 'หมดอายุที่ Idle Boundary', args: [{ authenticated: true, revoked: false, idleExpiresAt: 5000, absoluteExpiresAt: 9000 }, 5000], expected: false }, { label: 'Session ถูก Revoke ใช้ไม่ได้', args: [{ authenticated: true, revoked: true, idleExpiresAt: 5000, absoluteExpiresAt: 9000 }, 4000], expected: false }, { label: 'หมดอายุที่ Absolute Timeout', args: [{ authenticated: true, revoked: false, idleExpiresAt: 10000, absoluteExpiresAt: 9000 }, 9000], expected: false }],
       beforeYouCode: { input: 'session และ now', output: 'boolean', example: 'ก่อน timeout ทั้งสอง → true' }, steps: [['ตรวจ Authenticated', 'ต้องเป็น true', 'authenticated === true'], ['ตรวจ Revoked', 'ต้องเป็น false', 'revoked === false'], ['ตรวจ Idle Timestamp', 'เป็นตัวเลขและยังไม่ถึง', 'now < idleExpiresAt'], ['ตรวจ Absolute Timestamp', 'เป็นตัวเลขและยังไม่ถึง', 'now < absoluteExpiresAt'], ['รวมทุกกฎ', 'ใช้ && ทั้งหมด', 'return a && b']],
       simulation: { kind: 'session-expiry', browser: { cookie: 'session-id' }, request: { method: 'GET', url: '/api/documents/d1' }, server: { now: 5000 }, response: { status: 401 }, preview: { args: [{ authenticated: true, revoked: false, idleExpiresAt: 5000, absoluteExpiresAt: 9000 }, 5000], expected: false } },
@@ -86,19 +123,43 @@ export const sessionSecurityIsland = {
     lab({
       id: 'session-4-csrf', title: 'ตรวจ CSRF Token ก่อนเปลี่ยนข้อมูล', difficulty: 2, layer: 'server', concept: 'CSRF validation', story: 'Browser แนบ Session Cookie อัตโนมัติ แต่ state-changing request ต้องพิสูจน์ว่ามาจากหน้าเว็บที่ถูกต้อง', objective: 'Safe method ผ่าน และ cookie-authenticated unsafe method ต้องมี token สองฝั่งตรงกัน', functionName: 'validateCsrfRequest',
       starterCode: `function validateCsrfRequest(request) {
-  const method = String(request?.method ?? '').toUpperCase()
-  if (['GET', 'HEAD', 'OPTIONS'].includes(method)) return true
-  if (request?.cookieAuthenticated !== true) return true
-  return typeof request?.headerToken === 'string' && request.headerToken.length > 0 &&
-    request.headerToken === request.sessionToken
+  const method = String(request.method).toUpperCase()
+  const safeMethods = ['GET', 'HEAD', 'OPTIONS']
+  if (safeMethods.includes(method)) {
+    return true
+  }
+  if (request.cookieAuthenticated !== true) {
+    return true
+  }
+  if (typeof request.headerToken !== 'string' || request.headerToken.length === 0) {
+    return false
+  }
+
+  const tokenMatches = true // TODO: เปรียบเทียบ header token กับ session token
+  return tokenMatches
 }`,
       solution: `function validateCsrfRequest(request) {
-  const method = String(request?.method ?? '').toUpperCase()
-  if (['GET', 'HEAD', 'OPTIONS'].includes(method)) return true
-  if (request?.cookieAuthenticated !== true) return true
-  return typeof request?.headerToken === 'string' && request.headerToken.length > 0 && request.headerToken === request.sessionToken
+  const method = String(request.method).toUpperCase()
+  const safeMethods = ['GET', 'HEAD', 'OPTIONS']
+  if (safeMethods.includes(method)) {
+    return true
+  }
+  if (request.cookieAuthenticated !== true) {
+    return true
+  }
+  if (typeof request.headerToken !== 'string' || request.headerToken.length === 0) {
+    return false
+  }
+
+  const tokenMatches = request.headerToken === request.sessionToken
+  return tokenMatches
 }`,
-      explanation: 'Token header ที่ attacker site อ่านไม่ได้ต้องตรงกับ server-side session token ในแบบจำลอง', syntax: [['toUpperCase()', 'จัดรูป HTTP method'], ['===', 'เทียบ token']], hints: ['GET/HEAD/OPTIONS ไม่เปลี่ยนข้อมูล', 'token ว่างห้ามผ่าน'],
+      explanation: 'Token header ที่ attacker site อ่านไม่ได้ต้องตรงกับ server-side session token ในแบบจำลอง', syntax: [['===', 'เทียบ token โดยไม่แปลง type']], hints: ['GET/HEAD/OPTIONS ไม่เปลี่ยนข้อมูล', 'token ว่างห้ามผ่าน'],
+      learningContract: {
+        securityDecision: 'เปรียบเทียบ CSRF Token', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['==='],
+        insecureBehavior: 'Starter ยอมรับ unsafe cookie request แม้ CSRF Token ไม่ตรง',
+        secureBehavior: 'Unsafe cookie request ผ่านเมื่อ token ไม่ว่างและตรงกัน',
+      },
       tests: [{ label: 'GET ผ่านโดยไม่ต้องใช้ Token', args: [{ method: 'GET', cookieAuthenticated: true }], expected: true }, { label: 'POST ผ่านเมื่อ Token ตรง', args: [{ method: 'POST', cookieAuthenticated: true, headerToken: 'abc', sessionToken: 'abc' }], expected: true }, { label: 'POST ถูกปฏิเสธเมื่อ Token ผิด', args: [{ method: 'POST', cookieAuthenticated: true, headerToken: 'wrong', sessionToken: 'abc' }], expected: false }, { label: 'Token ว่างถูกปฏิเสธ', args: [{ method: 'DELETE', cookieAuthenticated: true, headerToken: '', sessionToken: '' }], expected: false }],
       beforeYouCode: { input: 'request model', output: 'boolean', example: 'POST + cookie + token ผิด → false' }, steps: [['จัดรูป Method', 'แปลงเป็นตัวใหญ่', 'toUpperCase()'], ['ผ่าน Safe Methods', 'GET HEAD OPTIONS ผ่าน', 'includes(method)'], ['ตรวจ Auth Mode', 'ไม่มี cookie auth ไม่อยู่ใน flow นี้', 'cookieAuthenticated'], ['ตรวจ Token ไม่ว่าง', 'header ต้องเป็น string', 'length > 0'], ['เทียบ Token', 'header ต้องตรง session', 'headerToken === sessionToken']],
       simulation: { kind: 'csrf', browser: { cookie: 'auto-sent', pageOrigin: 'evil.example' }, request: { method: 'POST', url: '/api/profile' }, server: { control: 'CSRF token' }, response: { status: 403 }, preview: { args: [{ method: 'POST', cookieAuthenticated: true, headerToken: 'wrong', sessionToken: 'abc' }], expected: false } },
@@ -108,7 +169,7 @@ export const sessionSecurityIsland = {
       starterCode: `function revokeSession() {
   return {
     authenticated: false,
-    revoked: true,
+    revoked: false, // TODO: ทำ Session ฝั่ง Server ให้ใช้ต่อไม่ได้
     sessionId: null,
     user: null,
     idleExpiresAt: 0,
@@ -116,9 +177,21 @@ export const sessionSecurityIsland = {
   }
 }`,
       solution: `function revokeSession() {
-  return { authenticated: false, revoked: true, sessionId: null, user: null, idleExpiresAt: 0, absoluteExpiresAt: 0 }
+  return {
+    authenticated: false,
+    revoked: true,
+    sessionId: null,
+    user: null,
+    idleExpiresAt: 0,
+    absoluteExpiresAt: 0
+  }
 }`,
-      explanation: 'แบบจำลองคืน canonical revoked state ระบบจริงต้องลบหรือ mark session record ฝั่ง Server และ expire cookie', syntax: [['null', 'ล้าง identifier'], ['expiresAt: 0', 'ทำให้หมดอายุ']], hints: ['อย่าเก็บ sessionId เดิม', 'revoked ต้อง true'],
+      explanation: 'แบบจำลองคืน canonical revoked state ระบบจริงต้องลบหรือ mark session record ฝั่ง Server และ expire cookie', syntax: [['revoked: true', 'ทำเครื่องหมายว่า Session ID เดิมใช้ต่อไม่ได้']], hints: ['อย่าเก็บ sessionId เดิม', 'revoked ต้อง true'],
+      learningContract: {
+        securityDecision: 'revoke Session ฝั่ง Server ตอน Logout', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['revoked: true'],
+        insecureBehavior: 'Starter ล้าง UI state แต่ Server Session ยังไม่ถูก revoke',
+        secureBehavior: 'Session ID เดิมใช้เรียก API ต่อไม่ได้หลัง Logout',
+      },
       tests: [{ label: 'Logout ล้าง Session ที่กำลังใช้งาน', args: [{ authenticated: true, sessionId: 's1', user: { id: 'u1' }, idleExpiresAt: 5000, absoluteExpiresAt: 9000 }], expected: { authenticated: false, revoked: true, sessionId: null, user: null, idleExpiresAt: 0, absoluteExpiresAt: 0 } }, { label: 'คืนรูปแบบ Revoke เดียวกันเสมอ', args: [{}], expected: { authenticated: false, revoked: true, sessionId: null, user: null, idleExpiresAt: 0, absoluteExpiresAt: 0 } }],
       beforeYouCode: { input: 'current session', output: 'canonical revoked state', example: 'active → revoked' }, steps: [['ปิด Authenticated', 'ตั้ง false', 'authenticated: false'], ['ตั้ง Revoked', 'mark ใช้ต่อไม่ได้', 'revoked: true'], ['ล้าง ID', 'sessionId เป็น null', 'sessionId: null'], ['ล้าง User', 'ไม่เก็บ identity ใน state', 'user: null'], ['ล้าง Expiry', 'ตั้ง timeout เป็นศูนย์', 'idleExpiresAt: 0']],
       simulation: { kind: 'logout', browser: { action: 'Logout' }, request: { method: 'POST', url: '/api/logout' }, server: { control: 'revoke session' }, response: { clearCookie: true }, preview: { args: [{ authenticated: true, sessionId: 's1', user: { id: 'u1' }, idleExpiresAt: 5000, absoluteExpiresAt: 9000 }], expected: { authenticated: false, revoked: true, sessionId: null, user: null, idleExpiresAt: 0, absoluteExpiresAt: 0 } } },
