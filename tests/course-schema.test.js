@@ -30,9 +30,16 @@ const validLab = {
     beforeYouCode: { input: 'request', output: 'ผลตรวจ', example: 'input → output' },
     steps: [],
   },
+  learningContract: {
+    securityDecision: 'ตรวจ input ด้วย allowlist',
+    editablePoints: 1,
+    starterCompleteness: 'guided',
+    introducedSyntax: ['Array.includes()'],
+    insecureBehavior: 'Starter ยอมรับค่าที่อยู่นอก allowlist',
+    secureBehavior: 'ค่าที่ไม่อยู่ใน allowlist ถูกปฏิเสธ',
+  },
   simulation: {
-    kind: 'request',
-    preview: { args: ['  Nut  '], expected: 'Nut' },
+    kind: 'request',    preview: { args: ['  Nut  '], expected: 'Nut' },
   },
 }
 
@@ -110,4 +117,25 @@ test('treats malformed course input as validation errors instead of throwing', (
   assert.ok(validateCourse(null).length > 0)
   assert.deepEqual(getQuizQuestionIds(null), [])
   assert.deepEqual(getLabIds(null), [])
+})
+
+test('rejects incomplete beginner learning contracts', () => {
+  const missingDecision = createValidCourse()
+  delete missingDecision[0].exercises[0].learningContract.securityDecision
+
+  const tooManyEdits = createValidCourse()
+  tooManyEdits[0].exercises[0].learningContract.editablePoints = 3
+
+  const unsupportedCompleteness = createValidCourse()
+  unsupportedCompleteness[0].exercises[0].learningContract.starterCompleteness = 'advanced'
+
+  assert.ok(validateCourse(missingDecision).some(
+    (error) => error.includes('learningContract.securityDecision'),
+  ))
+  assert.ok(validateCourse(tooManyEdits).some(
+    (error) => error.includes('learningContract.editablePoints'),
+  ))
+  assert.ok(validateCourse(unsupportedCompleteness).some(
+    (error) => error.includes('learningContract.starterCompleteness'),
+  ))
 })

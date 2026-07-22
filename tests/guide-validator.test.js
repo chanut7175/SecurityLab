@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { validateGuide } from '../src/guide-validator.js'
-
+import { validateCourseGuides, validateGuide } from '../src/guide-validator.js'
 const validStep = {
   title: 'ประกาศตัวแปร',
   instruction: 'สร้างตัวแปรสำหรับเก็บค่าที่จัดรูปแล้ว',
@@ -42,4 +41,31 @@ test('reports missing before-you-code and step fields', () => {
 test('rejects an unsupported mode', () => {
   const errors = validateGuide({ ...validGuide, mode: 'locked-wizard' })
   assert.ok(errors.some((error) => error.includes('mode')))
+})
+
+test('does not require one TODO marker per guide step', () => {
+  const challenge = {
+    id: 'practice-one-edit',
+    example: false,
+    starterCode: 'function check(value) {\n  const allowed = true // TODO: ตรวจ allowlist\n  return allowed\n}',
+  }
+  const finalProject = {
+    id: 'final-project',
+    example: false,
+    starterCode: 'function finalProject() {}',
+  }
+  const finalGuide = {
+    ...validGuide,
+    steps: Array.from({ length: 6 }, (_, index) => ({
+      ...validStep,
+      title: `${index + 1}. Final step`,
+    })),
+  }
+  const errors = validateCourseGuides(
+    [{ number: 1, exercises: [challenge] }],
+    finalProject,
+    { 'practice-one-edit': validGuide, 'final-project': finalGuide },
+  )
+
+  assert.deepEqual(errors, [])
 })

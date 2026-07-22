@@ -32,12 +32,7 @@ export function validateGuide(guide, { minSteps = 4, maxSteps = 8 } = {}) {
   return errors
 }
 
-function numberedTodoMarkers(code) {
-  return [...String(code).matchAll(/TODO\s+(\d+)/g)].map((match) => Number(match[1]))
-}
-
-export function validateCourseGuides(labs, finalProject, guides) {
-  const labChallenges = labs.flatMap((lab) => lab.exercises.map((challenge) => ({ challenge, lab })))
+export function validateCourseGuides(labs, finalProject, guides) {  const labChallenges = labs.flatMap((lab) => lab.exercises.map((challenge) => ({ challenge, lab })))
   const activities = [...labChallenges, { challenge: finalProject, lab: null }]
   const expectedIds = new Set(activities.map(({ challenge }) => challenge.id))
   const errors = []
@@ -61,19 +56,6 @@ export function validateCourseGuides(labs, finalProject, guides) {
 
     const expectedMode = challenge.example ? 'walkthrough' : 'practice'
     if (guide.mode !== expectedMode) errors.push(`${challenge.id}: mode must be ${expectedMode}`)
-
-    if (!challenge.example) {
-      const markers = numberedTodoMarkers(challenge.starterCode)
-      const expectedMarkers = Array.from({ length: guide.steps.length }, (_, index) => index + 1)
-      if (JSON.stringify(markers) !== JSON.stringify(expectedMarkers)) {
-        errors.push(`${challenge.id}: numbered TODO markers must be 1-${guide.steps.length}`)
-      }
-    }
-
-    if (lab?.number <= 2 && guide.steps.length < 5) {
-      errors.push(`${challenge.id}: Labs 1-2 require at least 5 steps`)
-    }
   }
-
   return errors
 }

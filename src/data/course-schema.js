@@ -69,6 +69,30 @@ function validateQuiz(island, path, errors) {
   })
 }
 
+function validateLearningContract(exercise, path, errors) {
+  const contract = exercise?.learningContract
+  if (!contract || typeof contract !== 'object') {
+    errors.push(`${path}.learningContract is required`)
+    return
+  }
+
+  for (const field of ['securityDecision', 'insecureBehavior', 'secureBehavior']) {
+    if (!isText(contract[field])) {
+      errors.push(`${path}.learningContract.${field} must contain text`)
+    }
+  }
+
+  if (![1, 2].includes(contract.editablePoints)) {
+    errors.push(`${path}.learningContract.editablePoints must be 1 or 2`)
+  }
+  if (!['guided', 'practice'].includes(contract.starterCompleteness)) {
+    errors.push(`${path}.learningContract.starterCompleteness must be guided or practice`)
+  }
+  if (asArray(contract.introducedSyntax).length === 0 || !contract.introducedSyntax.every(isText)) {
+    errors.push(`${path}.learningContract.introducedSyntax must contain syntax labels`)
+  }
+}
+
 function validateLabs(island, path, errors) {
   const exercises = asArray(island?.exercises)
   if (exercises.length !== 5) {
@@ -90,6 +114,7 @@ function validateLabs(island, path, errors) {
     if (!exercise?.simulation || !Array.isArray(preview?.args) || !Object.hasOwn(preview, 'expected')) {
       errors.push(`${exercisePath}.simulation.preview requires args and expected`)
     }
+    validateLearningContract(exercise, exercisePath, errors)
   })
 }
 
