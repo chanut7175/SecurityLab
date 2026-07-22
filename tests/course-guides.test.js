@@ -15,9 +15,10 @@ test('uses detailed progression by lab', () => {
     for (const exercise of lab.exercises) {
       const guide = courseGuides[exercise.id]
       assert.equal(guide.mode, exercise.example ? 'walkthrough' : 'practice')
-      assert.ok(guide.steps.length >= 4 && guide.steps.length <= 7)
+      assert.equal(guide.steps.length, 4)
     }
-  }  assert.ok(courseGuides['final-project'].steps.length >= 6)
+  }
+  assert.equal(courseGuides['final-project'].steps.length, 7)
 })
 
 test('keeps every official solution passing its test cases', () => {

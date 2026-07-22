@@ -77,13 +77,13 @@ export function labExercise(config) {  return {
     solution: config.solution,
     explanation: config.explanation,
     syntax: config.syntax,
-    hints: config.learningContract ? beginnerHints(config) : config.hints,
+    hints: beginnerHints(config),
     tests: config.tests,
     learningContract: config.learningContract,
     guide: {
       mode: config.example ? 'walkthrough' : 'practice',
       beforeYouCode: config.beforeYouCode,
-      steps: config.learningContract ? beginnerGuideSteps(config) : config.guideSteps,
+      steps: beginnerGuideSteps(config),
     },
     simulation: config.simulation,  }
 }

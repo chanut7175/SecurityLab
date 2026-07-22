@@ -102,7 +102,13 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
       {!project && <div className={`code-layer-badge code-layer-badge--${challenge.layer}`}>แก้โค้ดฝั่ง {challenge.layer === 'browser' ? 'Browser' : 'Server'}</div>}
       {!project && <SecurityFlow challenge={challenge} result={result} />}
       <section className="syntax-lens" aria-labelledby={'syntax-' + challenge.id}>
-        <div className="mini-heading"><span aria-hidden="true">🔎</span><div><strong id={'syntax-' + challenge.id}>Syntax Lens</strong><small>ส่วนนี้ของโค้ดหมายถึงอะไร?</small></div></div>
+        <div className="mini-heading">
+          <span aria-hidden="true">💡</span>
+          <div>
+            <strong id={'syntax-' + challenge.id}>Explain Box</strong>
+            <small>JavaScript ที่ใช้วันนี้</small>
+          </div>
+        </div>
         <div className="syntax-grid">{challenge.syntax.map(([syntax, description]) => <article key={syntax}><code>{syntax}</code><p>{description}</p></article>)}</div>
       </section>
       <div className="battle-workbench">
