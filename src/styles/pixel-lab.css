@@ -136,7 +136,7 @@ body .game-shell .search-box input { font-size: var(--font-control); }
   gap: 10px;
   color: var(--pixel-accent-strong);
   font-family: var(--pixel-font);
-  font-size: 13px;
+  font-size: var(--font-meta);
   letter-spacing: .04em;
 }
 .goal-companion-bubble-header button {
@@ -164,15 +164,16 @@ body .game-shell .search-box input { font-size: var(--font-control); }
   border-top: 2px solid var(--pixel-border);
 }
 .goal-companion-bubble section + section { margin-top: 9px; }
-.goal-companion-bubble section strong {
+.goal-companion-bubble section h3 {
+  margin: 0;
   color: var(--pixel-accent-strong);
   font-family: var(--pixel-font);
-  font-size: 14px;
+  font-size: var(--font-meta);
 }
 .goal-companion-bubble p {
   margin: 4px 0 0;
   color: var(--pixel-ink);
-  font-size: 15px;
+  font-size: var(--font-body);
   line-height: 1.45;
 }
 .goal-companion-avatar-button:active,

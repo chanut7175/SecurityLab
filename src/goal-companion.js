@@ -26,3 +26,10 @@ export function writeGoalCompanionCollapsed(collapsed, storage) {
     return false
   }
 }
+
+export function applyGoalCompanionCollapsed(collapsed, setCollapsed, storage) {
+  if (typeof collapsed !== 'boolean' || typeof setCollapsed !== 'function') return false
+
+  setCollapsed(collapsed)
+  return writeGoalCompanionCollapsed(collapsed, storage)
+}

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import ava from '../../imgs/ava.png'
 import {
+  applyGoalCompanionCollapsed,
   readGoalCompanionCollapsed,
-  writeGoalCompanionCollapsed,
 } from '../../goal-companion'
 
 function cleanText(value) {
@@ -14,6 +14,8 @@ export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen }
   const objective = cleanText(challenge.objective)
   const concept = cleanText(challenge.concept)
   const headingId = title ? `goal-companion-title-${challenge.id ?? 'current'}` : undefined
+  const objectiveHeadingId = objective ? `goal-companion-objective-${challenge.id ?? 'current'}` : undefined
+  const conceptHeadingId = concept ? `goal-companion-concept-${challenge.id ?? 'current'}` : undefined
 
   if (collapsed) {
     return (
@@ -40,8 +42,16 @@ export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen }
             <button type="button" onClick={onClose} aria-label="ปิดผู้ช่วยเป้าหมาย">×</button>
           </header>
           {title && <h2 id={headingId}>{title}</h2>}
-          {objective && <section><strong>เป้าหมาย</strong><p>{objective}</p></section>}
-          {concept && <section><strong>แนวคิด Security</strong><p>{concept}</p></section>}
+          {objective && (
+            <section aria-labelledby={objectiveHeadingId}>
+              <h3 id={objectiveHeadingId}>เป้าหมาย</h3><p>{objective}</p>
+            </section>
+          )}
+          {concept && (
+            <section aria-labelledby={conceptHeadingId}>
+              <h3 id={conceptHeadingId}>แนวคิด Security</h3><p>{concept}</p>
+            </section>
+          )}
         </div>
       </div>
     </aside>
@@ -52,8 +62,7 @@ export default function GoalCompanion({ challenge, storage }) {
   const [collapsed, setCollapsed] = useState(() => readGoalCompanionCollapsed(storage))
 
   function updateCollapsed(nextCollapsed) {
-    setCollapsed(nextCollapsed)
-    writeGoalCompanionCollapsed(nextCollapsed, storage)
+    applyGoalCompanionCollapsed(nextCollapsed, setCollapsed, storage)
   }
 
   return (
