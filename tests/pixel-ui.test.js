@@ -46,16 +46,19 @@ test('keeps direct island hover feedback smooth when reduced motion is enabled',
   assert.doesNotMatch(motion, /\.island-node:is\(:hover,\s*:focus-visible\)\s*\{[^}]*transform:\s*none/)
 })
 
-test('runs the progress scan inside the completed width even with reduced motion', () => {
+test('moves green progress blocks seamlessly inside the completed width', () => {
   const fillRule = map.match(/\.pixel-progress span\s*\{([^}]*)\}/)?.[1] ?? ''
   const scanRule = map.match(/\.pixel-progress span::after\s*\{([^}]*)\}/)?.[1] ?? ''
 
   assert.match(fillRule, /position:\s*relative/)
   assert.match(fillRule, /overflow:\s*hidden/)
-  assert.match(scanRule, /position:\s*absolute/)
-  assert.match(scanRule, /pointer-events:\s*none/)
+  assert.match(fillRule, /background:\s*var\(--pixel-page\)/)
+  assert.match(scanRule, /inset:\s*0 auto 0 -12px/)
+  assert.match(scanRule, /width:\s*calc\(100%\s*\+\s*12px\)/)
+  assert.match(scanRule, /repeating-linear-gradient\(90deg,\s*var\(--pixel-accent\)\s*0 10px,\s*transparent 10px 12px\)/)
+  assert.doesNotMatch(scanRule, /color-mix\(/)
   assert.match(motion, /\.pixel-progress span::after\s*\{[^}]*animation:\s*progress-scan 1\.1s steps\(12,\s*end\) infinite/)
-  assert.match(motion, /@keyframes progress-scan\s*\{\s*from\s*\{\s*transform:\s*translateX\(-120%\);\s*\}\s*to\s*\{\s*transform:\s*translateX\(320%\);\s*\}\s*\}/)
+  assert.match(motion, /@keyframes progress-scan\s*\{\s*from\s*\{\s*transform:\s*translateX\(0\);\s*\}\s*to\s*\{\s*transform:\s*translateX\(12px\);\s*\}\s*\}/)
   assert.match(motion, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.pixel-progress span::after\s*\{[^}]*animation-duration:\s*1\.1s\s*!important;[^}]*animation-iteration-count:\s*infinite\s*!important;/)
 })
 
