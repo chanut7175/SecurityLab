@@ -23,4 +23,5 @@
   .goal-companion-avatar-button:is(:hover, :focus-visible) { transform: none; }
   .guide-modal,
   .guide-accordion-panel { animation: none; }
+  .island-hub-tab { transition: none !important; }
 }

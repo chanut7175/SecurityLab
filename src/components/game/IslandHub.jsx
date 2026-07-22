@@ -34,10 +34,11 @@ export default function IslandHub({
         </dl>
       </header>
 
-      <nav className="island-hub__tabs" role="tablist" aria-label={`เนื้อหา ${island.title}`}>
+      <nav className="island-hub-tabs island-hub__tabs" role="tablist" aria-label={`เนื้อหา ${island.title}`}>
         {TABS.map((tab) => (
           <button
             key={tab.id}
+            className="island-hub-tab"
             id={`hub-tab-${tab.id}`}
             type="button"
             role="tab"

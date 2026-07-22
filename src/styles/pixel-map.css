@@ -64,3 +64,7 @@
   .mobile-quest-path small { color: var(--pixel-muted); font-size: 14px; }
   .mobile-quest-path .boss-path { background: color-mix(in srgb, var(--pixel-danger) 25%, var(--pixel-elevated)); }
 }
+
+.mission-course-progress { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.mission-course-progress > span { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border: 2px solid var(--pixel-border); background: var(--pixel-elevated); font-family: var(--pixel-font); font-size: var(--font-meta); }
+.mission-course-progress strong { color: var(--pixel-accent-strong); }
