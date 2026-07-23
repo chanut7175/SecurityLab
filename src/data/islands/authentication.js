@@ -64,8 +64,8 @@ export const authenticationIsland = {
   ],
   exercises: [
     labExercise({
-      id: 'auth-1-password', title: 'ตรวจ Password Digest จำลอง', difficulty: 1, example: true, layer: 'server', concept: 'Password verification',
-      story: 'Server มี metadata ของ password hash และ digest จำลอง ห้ามรองรับ algorithm ที่ไม่เหมาะสม', objective: 'คืน true เฉพาะ scrypt digest ที่ไม่ว่างและตรงกัน', functionName: 'verifyLoginPassword',
+      id: 'auth-1-password', title: 'ตรวจสอบรหัสผ่านอย่างปลอดภัย', difficulty: 1, example: true, layer: 'server', concept: 'Password verification',
+      story: 'Server ตรวจค่ารหัสผ่านที่คำนวณแล้วกับค่าที่เก็บไว้ และต้องปฏิเสธ algorithm ที่ไม่อนุญาต', objective: 'ยืนยันรหัสผ่านเฉพาะเมื่อ Account ใช้ algorithm ที่อนุญาต และค่ารหัสผ่านที่คำนวณตรงกับค่าที่เก็บไว้', functionName: 'verifyLoginPassword',
       starterCode: `function verifyLoginPassword(stored, candidateDigest) {
   if (!stored || stored.algorithm !== 'scrypt') {
     return false
@@ -137,7 +137,7 @@ export const authenticationIsland = {
     }),
     labExercise({
       id: 'auth-3-rate-limit', title: 'หยุดการเดารหัสชั่วคราว', difficulty: 2, layer: 'server', concept: 'Login rate limiting',
-      story: 'Server อนุญาตไม่เกินห้าครั้งในหน้าต่างห้านาที', objective: 'คืน allowed และเวลารอ โดยเปิดรอบใหม่เมื่อครบห้านาที', functionName: 'checkLoginLimit',
+      story: 'Server กำหนดขีดจำกัดการ Login ที่ล้มเหลวภายใน time window โดย Mission นี้ใช้ห้าครั้งภายในห้านาที', objective: 'บล็อก Login เมื่อถึงขีดจำกัดขณะที่ Login window ยังทำงาน และคืนเวลารอที่เหลือ', functionName: 'checkLoginLimit',
       starterCode: `function checkLoginLimit(state, now) {
   const windowMs = 300000
   const elapsed = now - Number(state.windowStartedAt)
@@ -184,8 +184,8 @@ export const authenticationIsland = {
       simulation: { kind: 'rate-limit', browser: { attempts: 5 }, request: { method: 'POST', url: '/api/login' }, server: { windowMs: 300000 }, response: { status: 429 }, preview: { args: [{ attempts: 5, windowStartedAt: 1000 }, 2000], expected: { allowed: false, retryAfterMs: 299000 } } },
     }),
     labExercise({
-      id: 'auth-4-mfa', title: 'รอ MFA ก่อนออก Session', difficulty: 2, layer: 'server', concept: 'Authentication state machine',
-      story: 'บัญชีบางประเภทต้องผ่าน MFA ก่อนเปลี่ยนเป็น authenticated', objective: 'คืน active เมื่อ Password ผ่านและ MFA ผ่านหรือไม่ถูกกำหนด', functionName: 'completeMfaLogin',
+      id: 'auth-4-mfa', title: 'รอ MFA ก่อนเปิดใช้งาน Session', difficulty: 2, layer: 'server', concept: 'Authentication state machine',
+      story: 'Flow นี้ทำงานหลัง Password ผ่านแล้ว บัญชีที่บังคับ MFA ต้องยืนยัน MFA ก่อน Session เป็น active', objective: 'ตั้ง Session เป็น active เฉพาะเมื่อ Password ผ่านแล้วและ MFA ผ่านหรือบัญชีไม่บังคับ MFA', functionName: 'completeMfaLogin',
       starterCode: `function completeMfaLogin(state) {
   if (state.passwordVerified !== true) {
     return { authenticated: false, sessionState: 'anonymous' }
@@ -225,7 +225,7 @@ export const authenticationIsland = {
     }),
     labExercise({
       id: 'auth-5-reset', title: 'ใช้ Reset Token ได้ครั้งเดียว', difficulty: 3, layer: 'server', concept: 'Reset token lifecycle',
-      story: 'Password reset link ต้องใช้เฉพาะจุดประสงค์ ถูกเวลา และไม่เคยใช้มาก่อน', objective: 'คืน ok true พร้อม token used true เมื่อทุกกฎผ่าน', functionName: 'consumeResetToken',
+      story: 'Password reset link ต้องใช้เฉพาะจุดประสงค์ ถูกเวลา และไม่เคยใช้มาก่อน', objective: 'อนุญาต Password Reset เฉพาะเมื่อ token มี purpose ถูกต้อง ยังไม่ถูกใช้ และยังไม่หมดอายุ จากนั้นทำเครื่องหมายว่าใช้แล้ว', functionName: 'consumeResetToken',
       starterCode: `function consumeResetToken(token, now) {
   if (token.purpose !== 'password_reset') {
     return { ok: false, token }

@@ -1,5 +1,7 @@
 import { analyzeJavaScript, collectMemberAccesses } from './javascript-analysis.js'
 
+const SUPPORTED_ARRAY_METHODS = new Set(['filter', 'find'])
+
 function availablePathsForRoot(dataContract, root) {
   return (dataContract?.parameters ?? [])
     .filter((parameter) => parameter?.name === root)
@@ -27,6 +29,15 @@ function firstMissingIntermediate(path, declaredPaths) {
   return null
 }
 
+function isSupportedArrayMethodCall(access, parameter) {
+  if (parameter?.type !== 'array' || !access.calledAsMethod || access.dynamic) {
+    return false
+  }
+
+  const methodName = access.path.slice(access.root.length + 1)
+  return !methodName.includes('.') && SUPPORTED_ARRAY_METHODS.has(methodName)
+}
+
 export function diagnoseContractPaths({ code, dataContract }) {
   const analysis = analyzeJavaScript(code)
   if (!analysis.ok) {
@@ -42,9 +53,12 @@ export function diagnoseContractPaths({ code, dataContract }) {
     }]
   }
 
-  const parameterNames = new Set((dataContract?.parameters ?? []).map((parameter) => parameter?.name))
+  const parameters = dataContract?.parameters ?? []
+  const parameterByName = new Map(parameters.map((parameter) => [parameter?.name, parameter]))
   return collectMemberAccesses(analysis.ast).flatMap((access, index) => {
-    if (!parameterNames.has(access.root)) return []
+    const parameter = parameterByName.get(access.root)
+    if (!parameter) return []
+    if (isSupportedArrayMethodCall(access, parameter)) return []
 
     const availablePaths = availablePathsForRoot(dataContract, access.root)
     const expression = code.slice(access.start, access.end)

@@ -30,11 +30,11 @@ test('labels syntax help as the beginner Explain Box', () => {
   assert.match(consoleSource, /VULNERABLE STARTER/)
 })
 
-test('documents every typed operator flagged by the beginner audit', () => {
+test('documents every required guidance item flagged by the beginner audit', () => {
   const requiredSyntax = {
     'input-5-path': ['&&', 'filename.length > 0'],
-    'auth-4-mfa': ['account.mfaVerified', '&&', '||'],
-    'access-4-tenant': ['Array.filter()', 'function callback', '==='],
+    'auth-4-mfa': ['MFA Gate', '&&', '||'],
+    'access-4-tenant': ['Tenant Isolation', 'Array.filter()'],
   }
   const exercises = labs.flatMap((lab) => lab.exercises)
 

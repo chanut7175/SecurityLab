@@ -129,6 +129,48 @@ function validateLearningContract(exercise, exerciseIndex, path, errors) {
   }
 }
 
+function validateCoach(exercise, path, errors) {
+  if (exercise?.coach === undefined) return
+  if (!exercise.coach || typeof exercise.coach !== 'object' || Array.isArray(exercise.coach)) {
+    errors.push(`${path}.coach must be an object`)
+    return
+  }
+
+  for (const key of Object.keys(exercise.coach)) {
+    if (key !== 'edits') {
+      errors.push(`${path}.coach.${key} is not supported`)
+    }
+  }
+
+  const edits = exercise.coach.edits
+  if (!edits || typeof edits !== 'object' || Array.isArray(edits)) {
+    errors.push(`${path}.coach.edits must be an object`)
+    return
+  }
+
+  const editableIds = new Set(asArray(exercise?.editableRegions).map((region) => region?.id))
+  for (const [editId, metadata] of Object.entries(edits)) {
+    const editPath = `${path}.coach.edits.${editId}`
+    if (!editableIds.has(editId)) {
+      errors.push(`${editPath} must reference a declared editable region`)
+    }
+    if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+      errors.push(`${editPath} must be an object`)
+      continue
+    }
+    for (const key of Object.keys(metadata)) {
+      if (!['unsafeCode', 'prompt'].includes(key)) {
+        errors.push(`${editPath}.${key} is not supported`)
+      }
+    }
+    for (const field of ['unsafeCode', 'prompt']) {
+      if (Object.hasOwn(metadata, field) && !isText(metadata[field])) {
+        errors.push(`${editPath}.${field} must contain text`)
+      }
+    }
+  }
+}
+
 function validateLabs(island, path, errors) {
   const exercises = asArray(island?.exercises)
   if (exercises.length !== 5) {
@@ -151,6 +193,7 @@ function validateLabs(island, path, errors) {
       errors.push(`${exercisePath}.simulation.preview requires args and expected`)
     }
     validateLearningContract(exercise, exerciseIndex, exercisePath, errors)
+    validateCoach(exercise, exercisePath, errors)
     errors.push(...validateDataContract(exercise, exercisePath))
   })
 }

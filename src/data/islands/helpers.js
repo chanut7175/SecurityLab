@@ -59,9 +59,11 @@ function beginnerGuideSteps(config) {
 
 function beginnerHints(config) {
   const contract = config.learningContract
+  const supplementaryHints = Array.isArray(config.supplementaryHints) ? config.supplementaryHints : []
   return [
     `Security rule: ${contract.securityDecision}`,
     `Syntax ที่ใช้: ${contract.introducedSyntax.join(' + ')}`,
+    ...supplementaryHints,
   ]
 }
 
@@ -89,6 +91,7 @@ export function labExercise(config) {
     progressionRationale: mission.progressionRationale,
     editableRegions: mission.editableRegions,
     dataContract: mission.dataContract,
+    coach: mission.coach,
     guide: {
       mode: mission.example ? 'walkthrough' : 'practice',
       beforeYouCode: mission.beforeYouCode,

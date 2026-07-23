@@ -59,6 +59,12 @@
     padding: 12px;
   }
   .goal-companion-bubble h2 { font-size: 18px; }
+  .goal-companion-task-list { gap: 8px; }
+  .goal-companion-task { padding: 8px; }
+  .goal-companion-unsafe-example pre {
+    padding: 6px;
+    font-size: 12px;
+  }
 }
 
 @media (max-width: 1000px) {

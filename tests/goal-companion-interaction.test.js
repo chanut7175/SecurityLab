@@ -46,3 +46,8 @@ test('objective and security concept sections have programmatic headings', () =>
   assert.match(component, /<section aria-labelledby=\{conceptHeadingId\}>/)
   assert.match(component, /<h3 id=\{conceptHeadingId\}>แนวคิด Security<\/h3>/)
 })
+
+test('the Coach task list has a programmatic heading between existing sections', () => {
+  assert.match(component, /<GoalCompanionTasks challengeId=\{challenge\.id\} tasks=\{tasks\} \/>/)
+  assert.match(component, /objective[\s\S]*GoalCompanionTasks[\s\S]*concept/)
+})

@@ -201,6 +201,74 @@ body .game-shell .search-box input { font-size: var(--font-control); }
   font-size: var(--font-body);
   line-height: 1.45;
 }
+.goal-companion-task-list {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.goal-companion-task {
+  min-width: 0;
+  padding: 10px;
+  border: 2px solid var(--pixel-border);
+  background: var(--pixel-surface);
+}
+.goal-companion-task-number {
+  display: inline-block;
+  padding: 2px 6px;
+  color: var(--pixel-on-bright);
+  background: var(--pixel-accent-strong);
+  font-family: var(--pixel-font);
+  font-size: var(--font-meta);
+}
+.goal-companion-task-role { font-weight: 700; }
+.goal-companion-task-paths {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.goal-companion-task-paths > span {
+  flex-basis: 100%;
+  color: var(--pixel-muted);
+  font-size: var(--font-meta);
+}
+.goal-companion-task-paths code {
+  max-width: 100%;
+  padding: 2px 5px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--pixel-border);
+  color: var(--pixel-accent-strong);
+  background: var(--pixel-page);
+}
+.goal-companion-unsafe-example {
+  min-width: 0;
+  margin-top: 8px;
+}
+.goal-companion-unsafe-example > span {
+  display: block;
+  color: var(--pixel-danger);
+  font-weight: 700;
+  font-size: var(--font-meta);
+}
+.goal-companion-unsafe-example pre {
+  max-width: 100%;
+  margin: 5px 0 0;
+  padding: 7px;
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+  border: 2px dashed var(--pixel-danger);
+  color: #e8f8de;
+  background: var(--pixel-editor);
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
+.goal-companion-task-prompt {
+  padding-left: 8px;
+  border-left: 4px solid var(--pixel-warning);
+}
 .goal-companion-bubble-header button:active {
   transform: translate(2px, 2px);
   box-shadow: none;

@@ -74,6 +74,14 @@ const MISSIONS = {
   const ok = nameIsValid && ageIsValid
   return { ok, value: { name, age } }
 }`,
+    coach: {
+      edits: {
+        'profile-validity': {
+          unsafeCode: 'const ok = true',
+          prompt: 'ถ้า ok เป็น true ตลอด Request ที่ชื่อหรืออายุผิดกฎจะถูกปฏิเสธหรือไม่?',
+        },
+      },
+    },
     edits: [edit('profile-validity', 'ยอมรับเมื่อชื่อและอายุผ่านพร้อมกัน', ['input.name', 'input.age'])],
     parameters: [parameter('input', 'object', 'JSON request body', [
       field('input.name', 'string', '  Nut  ', 'ชื่อจาก Profile form'),
@@ -180,8 +188,8 @@ const MISSIONS = {
       { id: 'html-comment', label: 'HTML tag ไม่ถูกสั่งให้ render', args: [{ comment: '<b>Hello</b>' }], expectedBranchId: 'safe-text', expected: { sink: 'textContent', text: '<b>Hello</b>' } },
     ],
     vulnerabilities: [{ id: 'uses-html-sink', when: 'Starter เลือก innerHTML ให้ untrusted text', caseIds: ['script-comment'], observedOutput: { sink: 'innerHTML' }, expectedBranchId: 'safe-text' }],
-    introducedSyntax: ['response.comment', 'textContent'],
-    syntax: [['response.comment', 'ข้อมูลนี้เป็น untrusted text จาก API'], ['textContent', 'แสดงค่าเป็นข้อความโดยไม่ตีความเป็น HTML']],
+    introducedSyntax: ['response.comment', 'Sink', 'textContent'],
+    syntax: [['response.comment', 'ข้อมูลนี้เป็น untrusted text จาก API'], ['Sink', 'จุดที่นำข้อมูลที่ยังไม่น่าเชื่อถือไปเขียนหรือแสดงผล'], ['innerHTML', 'Browser ตีความข้อมูลเป็นโครงสร้าง HTML'], ['textContent', 'Browser แสดงข้อมูลเป็นข้อความโดยไม่ตีความเป็น HTML และรักษา < กับ > ไว้']],
     previewCaseId: 'script-comment',
   }),
 
@@ -211,12 +219,12 @@ const MISSIONS = {
     returns: { type: 'object', displayShape: '{ text, values }', fields: [{ path: 'result.text', type: 'string' }, { path: 'result.values', type: 'array' }] },
     branches: [branch('parameterized', 'SQL text ใช้ placeholder และ value อยู่คนละส่วน', '{ text, values }', { 'result.text': 'SELECT id, email FROM users WHERE email = ?' })],
     tests: [
-      { id: 'normal-email-query', label: 'แยก Email ปกติเป็น Parameter', args: [{ body: { email: ' NUT@EXAMPLE.COM ' } }], expectedBranchId: 'parameterized', expected: { text: 'SELECT id, email FROM users WHERE email = ?', values: ['nut@example.com'] } },
+      { id: 'normal-email-query', label: 'แยก Email ปกติออกจาก SQL Text', args: [{ body: { email: ' NUT@EXAMPLE.COM ' } }], expectedBranchId: 'parameterized', expected: { text: 'SELECT id, email FROM users WHERE email = ?', values: ['nut@example.com'] } },
       { id: 'sql-like-email', label: 'ข้อมูลคล้าย SQL ไม่เปลี่ยน Template', args: [{ body: { email: "x' OR 1=1 --" } }], expectedBranchId: 'parameterized', expected: { text: 'SELECT id, email FROM users WHERE email = ?', values: ["x' or 1=1 --"] } },
     ],
     vulnerabilities: [{ id: 'mixes-sql-and-value', when: 'Starter ต่อ value เข้า SQL text และไม่แยก values', caseIds: ['sql-like-email'], observedOutput: { values: [] }, expectedBranchId: 'parameterized' }],
-    introducedSyntax: ['request.body.email', 'trim()', 'toLowerCase()', '[]'],
-    syntax: [['request.body.email', 'อ่าน email จาก body ตาม Contract'], ['trim()', 'ตัดช่องว่างหัวท้ายเพื่อ consistency'], ['toLowerCase()', 'จัดรูป email ให้เปรียบเทียบสม่ำเสมอ'], ['[]', 'เก็บ values แยกจาก SQL text; parameterization ไม่ใช่ sanitization']],
+    introducedSyntax: ['request.body.email', 'trim()', 'toLowerCase()', '? placeholder', 'Values'],
+    syntax: [['request.body.email', 'อ่าน email จาก body ตาม Contract'], ['trim()', 'ตัดช่องว่างหัวท้ายเพื่อ consistency'], ['toLowerCase()', 'จัดรูป email ให้เปรียบเทียบสม่ำเสมอ'], ['SQL Template', 'SELECT id, email FROM users WHERE email = ?'], ['? placeholder', 'ตำแหน่งที่ database driver จะผูกหนึ่ง value'], ['Values', '["nut@example.com"]']],
     previewCaseId: 'sql-like-email',
   }),
 
@@ -228,7 +236,7 @@ const MISSIONS = {
   const rawFilename = request.query.file // TODO(filename-source): อ่าน filename จาก key ที่ประกาศ
   const filename = String(rawFilename) // TODO(filename-normalized): ตัดช่องว่างก่อนตรวจ
   const candidate = root + '/' + filename
-  const contained = true // TODO(path-contained): ปฏิเสธ traversal และ separator
+  const contained = true // TODO(path-contained): ปฏิเสธชื่อว่าง, .., / และ \\
   let safePath = candidate // TODO(safe-path-result): ค่าเริ่มต้นต้องไม่เผย path
 
   if (contained) {
@@ -254,7 +262,7 @@ const MISSIONS = {
     edits: [
       edit('filename-source', 'อ่านชื่อไฟล์จาก key ที่ Data Contract ระบุ', ['request.query.filename']),
       edit('filename-normalized', 'จัดรูปชื่อไฟล์ก่อนตรวจ policy', ['request.query.filename']),
-      edit('path-contained', 'ปฏิเสธชื่อว่าง traversal และ path separator', ['request.query.filename']),
+      edit('path-contained', 'ปฏิเสธชื่อว่าง, .., / และ \\ เพื่อให้ไฟล์อยู่ในพื้นที่ดาวน์โหลด', ['request.query.filename']),
       edit('safe-path-result', 'ใช้ null เป็นค่าเริ่มต้นจนกว่าจะผ่าน containment', ['base', 'request.query.filename']),
     ],
     parameters: [
@@ -264,17 +272,21 @@ const MISSIONS = {
     returns: { type: 'object', displayShape: '{ ok, path }', fields: [{ path: 'result.ok', type: 'boolean' }, { path: 'result.path', type: 'string | null' }] },
     branches: [
       branch('accepted', 'ชื่อไฟล์ผ่าน containment policy', '{ ok: true, path }', { 'result.ok': true }),
-      branch('rejected', 'พบ traversal, separator หรือชื่อว่าง', '{ ok: false, path: null }', { 'result.ok': false, 'result.path': null }),
+      branch('rejected', 'ชื่อไฟล์พยายามออกนอกพื้นที่ด้วย .., /, \\ หรือเป็นชื่อว่าง', '{ ok: false, path: null }', { 'result.ok': false, 'result.path': null }),
     ],
     tests: [
-      { id: 'safe-download', label: 'ยอมรับชื่อไฟล์ในพื้นที่ดาวน์โหลด', args: ['/srv/downloads', { query: { filename: 'guide.pdf' } }], expectedBranchId: 'accepted', expected: { ok: true, path: '/srv/downloads/guide.pdf' } },
-      { id: 'parent-traversal', label: 'ปฏิเสธการย้อน Directory', args: ['/srv/downloads', { query: { filename: '../secret.txt' } }], expectedBranchId: 'rejected', expected: { ok: false, path: null } },
+      { id: 'safe-download', label: 'ยอมรับ: guide.pdf → /srv/downloads/guide.pdf', args: ['/srv/downloads', { query: { filename: 'guide.pdf' } }], expectedBranchId: 'accepted', expected: { ok: true, path: '/srv/downloads/guide.pdf' } },
+      { id: 'parent-traversal', label: 'ปฏิเสธ: ../secret.txt → path = null', args: ['/srv/downloads', { query: { filename: '../secret.txt' } }], expectedBranchId: 'rejected', expected: { ok: false, path: null } },
       { id: 'windows-traversal', label: 'ปฏิเสธ Path แบบ Windows', args: ['/srv/downloads', { query: { filename: '..\\secret.txt' } }], expectedBranchId: 'rejected', expected: { ok: false, path: null } },
       { id: 'absolute-path', label: 'ปฏิเสธ Absolute Path', args: ['/srv/downloads', { query: { filename: '/etc/passwd' } }], expectedBranchId: 'rejected', expected: { ok: false, path: null } },
     ],
+    exampleCaseIds: ['safe-download', 'parent-traversal'],
     vulnerabilities: [{ id: 'accepts-uncontained-path', when: 'Starter ยอมรับ path โดยไม่ตรวจ containment', caseIds: ['parent-traversal'], observedOutput: { ok: true }, expectedBranchId: 'rejected' }],
     introducedSyntax: ['request.query.filename', 'trim()', 'filename.length > 0', '&&'],
-    syntax: [['request.query.filename', 'อ่านชื่อไฟล์จาก key ที่ประกาศ'], ['trim()', 'ตัดช่องว่างก่อนตรวจ'], ['filename.length > 0', 'ชื่อไฟล์ต้องไม่ว่าง'], ['&&', 'ทุกเงื่อนไข containment ต้องผ่าน']],
+    syntax: [['request.query.filename', 'อ่านชื่อไฟล์จาก key ที่ประกาศ'], ['trim()', 'ตัดช่องว่างก่อนตรวจ'], ['Path Traversal', 'การใช้ชื่ออย่าง ../secret.txt เพื่อพยายามออกจาก directory ที่อนุญาต'], ['Folder separator', 'เครื่องหมาย / และ \\ ใช้แบ่ง folder ใน path'], ['Containment', 'ไฟล์ที่ร้องขอต้องอยู่ภายใน /srv/downloads'], ['filename.length > 0', 'ชื่อไฟล์ต้องไม่ว่าง'], ['&&', 'ทุกเงื่อนไขบังคับ policy เดียวกัน: ไฟล์ต้องอยู่ในพื้นที่ดาวน์โหลด']],
+    supplementaryHints: [
+      `กฎ syntax ของ JavaScript (ไม่ใช่กฎ Path Traversal หรือ Security): backslash (\\) เป็น escape character ถ้าต้องการแทน backslash จริงใน string ให้เขียน '\\\\' แทน '\\' · ไม่ถูกต้อง: filename.includes('\\') · ถูกต้อง: filename.includes('\\\\')`,
+    ],
     previewCaseId: 'parent-traversal',
   }),
 
@@ -283,7 +295,7 @@ const MISSIONS = {
     functionSignature: 'verifyLoginPassword(account, submittedDigest)',
     starterCode: `function verifyLoginPassword(account, submittedDigest) {
   const algorithmIsAllowed = account.algorithm === 'scrypt'
-  const digestMatches = false // TODO(password-digest-match): เปรียบเทียบ digest ที่ Server คำนวณแล้ว
+  const digestMatches = false // TODO(password-digest-match): เปรียบเทียบ stored digest กับ submitted digest
   return algorithmIsAllowed && digestMatches
 }`,
     solution: `function verifyLoginPassword(account, submittedDigest) {
@@ -291,7 +303,7 @@ const MISSIONS = {
   const digestMatches = submittedDigest === account.digest
   return algorithmIsAllowed && digestMatches
 }`,
-    edits: [edit('password-digest-match', 'ยืนยัน digest เฉพาะ algorithm ที่อนุญาต', ['account.digest', 'submittedDigest'])],
+    edits: [edit('password-digest-match', 'เปรียบเทียบ stored digest กับ submitted digest หลังตรวจ algorithm', ['account.digest', 'submittedDigest'])],
     parameters: [
       parameter('account', 'object', 'Server account record', [field('account.algorithm', 'string', 'scrypt', 'Password hashing algorithm'), field('account.digest', 'string', 'abc123', 'Digest ที่เก็บบน Server')]),
       parameter('submittedDigest', 'string', 'Server password verifier', [field('submittedDigest', 'string', 'abc123', 'Digest ที่คำนวณจากรหัสผ่านที่ส่งมา')]),
@@ -304,8 +316,8 @@ const MISSIONS = {
       { id: 'weak-password-algorithm', label: 'ปฏิเสธ algorithm ที่ไม่อนุญาต', args: [{ algorithm: 'md5', digest: 'abc123' }, 'abc123'], expectedBranchId: 'denied', expected: false },
     ],
     vulnerabilities: [{ id: 'rejects-valid-password-check', when: 'Starter ไม่เปรียบเทียบ digest จึงตัดสินผิด', caseIds: ['valid-password-digest'], observedOutput: false, expectedBranchId: 'verified' }],
-    introducedSyntax: ['===', '&&'],
-    syntax: [['===', 'เปรียบเทียบ digest แบบตรงชนิด'], ['&&', 'algorithm และ digest ต้องผ่านพร้อมกัน']],
+    introducedSyntax: ['Password Digest', 'Stored Digest', 'Submitted Digest'],
+    syntax: [['Password Digest', 'ค่ารหัสผ่านที่ Server ใช้เปรียบเทียบเพื่อตรวจรหัสผ่าน โดย Lab นี้ใช้ค่าจำลอง'], ['Stored Digest', 'Password Digest ที่เก็บไว้บน Server'], ['Submitted Digest', 'Password Digest ที่ Server คำนวณจากรหัสผ่านที่ส่งมาตอน Login']],
     previewCaseId: 'valid-password-digest',
   }),
 
@@ -330,9 +342,10 @@ const MISSIONS = {
       { id: 'missing-user-login', label: 'ซ่อนว่าไม่พบผู้ใช้', args: [{ status: 'user-not-found' }], expectedBranchId: 'generic-failure', expected: { ok: false, status: 401, message: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' } },
       { id: 'wrong-password-login', label: 'ซ่อนว่ารหัสผ่านผิด', args: [{ status: 'password-wrong' }], expectedBranchId: 'generic-failure', expected: { ok: false, status: 401, message: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' } },
     ],
+    exampleCaseIds: ['missing-user-login', 'wrong-password-login'],
     vulnerabilities: [{ id: 'reveals-login-state', when: 'Starter ส่งสถานะภายในให้ผู้ใช้', caseIds: ['missing-user-login'], observedOutput: { message: 'user-not-found' }, expectedBranchId: 'generic-failure' }],
-    introducedSyntax: ['loginResult.status', 'const'],
-    syntax: [['loginResult.status', 'อ่านสถานะภายในเพื่อเลือก policy'], ['const', 'เก็บข้อความสาธารณะที่ไม่เปลี่ยนตามสาเหตุ']],
+    introducedSyntax: ['Generic Authentication Failure'],
+    syntax: [['Generic Authentication Failure', 'Server อาจรู้สาเหตุจริง แต่ Client ต้องได้รับข้อความ Login ล้มเหลวแบบเดียวกัน เพื่อป้องกัน account enumeration']],
     previewCaseId: 'missing-user-login',
   }),
 
@@ -340,7 +353,7 @@ const MISSIONS = {
     progressionLevel: 'applied',
     functionSignature: 'checkLoginLimit(state, now)',
     starterCode: `function checkLoginLimit(state, now) {
-  const failedAttempts = Number(state.attemptCount) // TODO(attempt-count-source): อ่านจำนวนครั้งที่ล้มเหลว
+  const failedAttempts = Number(state.attemptCount) // TODO(attempt-count-source): อ่าน failed login attempts จาก Server authentication state
   const windowEndsAt = state.windowStartedAt + state.windowMs
   const windowIsOpen = now < windowEndsAt
   const blocked = false // TODO(attempt-limit): บล็อกเมื่อยังอยู่ใน window และถึง limit
@@ -365,7 +378,7 @@ const MISSIONS = {
 
   return { allowed: !blocked, retryAfterMs }
 }`,
-    edits: [edit('attempt-count-source', 'อ่าน failed attempts จาก Server state', ['state.failedAttempts']), edit('attempt-limit', 'บล็อกเมื่อจำนวนครั้งถึง limit ใน window', ['state.failedAttempts', 'state.maxAttempts', 'state.windowStartedAt', 'state.windowMs', 'now'])],
+    edits: [edit('attempt-count-source', 'อ่าน failed login attempts จาก Server authentication state', ['state.failedAttempts']), edit('attempt-limit', 'บล็อกเมื่อจำนวนครั้งถึง limit ใน window', ['state.failedAttempts', 'state.maxAttempts', 'state.windowStartedAt', 'state.windowMs', 'now'])],
     parameters: [
       parameter('state', 'object', 'Server rate-limit state', [field('state.failedAttempts', 'number', 5, 'จำนวน login ที่ล้มเหลว'), field('state.maxAttempts', 'number', 5, 'จำนวนสูงสุดใน window'), field('state.windowStartedAt', 'number', 1000, 'เวลาเริ่ม window'), field('state.windowMs', 'number', 300000, 'ความยาว window')]),
       parameter('now', 'number', 'Server clock', [field('now', 'number', 2000, 'เวลาปัจจุบันจาก Server')]),
@@ -378,8 +391,8 @@ const MISSIONS = {
       { id: 'below-login-limit', label: 'อนุญาตเมื่อยังไม่ถึง limit', args: [{ failedAttempts: 4, maxAttempts: 5, windowStartedAt: 1000, windowMs: 300000 }, 2000], expectedBranchId: 'allowed', expected: { allowed: true, retryAfterMs: 0 } },
     ],
     vulnerabilities: [{ id: 'allows-unlimited-login', when: 'Starter ไม่ใช้ attempts ในการบล็อก', caseIds: ['blocked-login-window'], observedOutput: { allowed: true }, expectedBranchId: 'blocked' }],
-    introducedSyntax: ['Number()', '>=', '&&'],
-    syntax: [['Number()', 'แปลง attempts เป็นตัวเลข'], ['>=', 'ตรวจว่าถึง limit แล้วหรือยัง'], ['&&', 'ต้องถึง limit และ window ยังเปิด']],
+    introducedSyntax: ['Login Window', '>=', '&&'],
+    syntax: [['Login Window', 'ช่วงเวลาที่ Server นับจำนวน Login ที่ล้มเหลว'], ['>=', 'ตรวจว่าถึง limit แล้วหรือยัง'], ['&&', 'ต้องถึง limit และ window ยังเปิด']],
     previewCaseId: 'blocked-login-window',
   }),
 
@@ -410,18 +423,18 @@ const MISSIONS = {
 
   return { authenticated: canAuthenticate, sessionState }
 }`,
-    edits: [edit('mfa-state-source', 'อ่าน MFA state ที่ Server เชื่อถือ', ['account.mfaVerified']), edit('mfa-session-condition', 'ออก session เมื่อ Password และ MFA policy ผ่าน', ['account.passwordVerified', 'account.mfaRequired', 'account.mfaVerified']), edit('mfa-session-state', 'คง pending state จนกว่า gate จะผ่าน', ['account.mfaVerified'])],
-    parameters: [parameter('account', 'object', 'Server authentication state', [field('account.passwordVerified', 'boolean', true, 'ผลตรวจ Password'), field('account.mfaRequired', 'boolean', true, 'Account นี้บังคับ MFA หรือไม่'), field('account.mfaVerified', 'boolean', false, 'ผลตรวจ MFA')])],
+    edits: [edit('mfa-state-source', 'อ่าน MFA state ที่ Server เชื่อถือ', ['account.mfaVerified']), edit('mfa-session-condition', 'เปิดใช้งาน Session เมื่อ Password และ MFA policy ผ่าน', ['account.passwordVerified', 'account.mfaRequired', 'account.mfaVerified']), edit('mfa-session-state', 'คง pending state จนกว่า gate จะผ่าน', ['account.mfaVerified'])],
+    parameters: [parameter('account', 'object', 'Server authentication state after Password verification', [field('account.passwordVerified', 'boolean', true, 'Precondition: Password ผ่านก่อนเข้า MFA gate'), field('account.mfaRequired', 'boolean', true, 'Account นี้บังคับ MFA หรือไม่'), field('account.mfaVerified', 'boolean', false, 'ผลตรวจ MFA')])],
     returns: { type: 'object', displayShape: '{ authenticated, sessionState }', fields: [{ path: 'result.authenticated', type: 'boolean' }, { path: 'result.sessionState', type: 'string' }] },
     branches: [branch('authenticated', 'Password และ MFA policy ผ่าน', "{ authenticated: true, sessionState: 'active' }", { 'result.authenticated': true, 'result.sessionState': 'active' }), branch('pending-mfa', 'MFA ที่บังคับยังไม่ผ่าน', "{ authenticated: false, sessionState: 'pending_mfa' }", { 'result.authenticated': false, 'result.sessionState': 'pending_mfa' })],
     tests: [
-      { id: 'mfa-pending', label: 'รอ MFA ก่อนออก Session', args: [{ passwordVerified: true, mfaRequired: true, mfaVerified: false }], expectedBranchId: 'pending-mfa', expected: { authenticated: false, sessionState: 'pending_mfa' } },
-      { id: 'mfa-complete', label: 'ออก Session เมื่อ MFA ผ่าน', args: [{ passwordVerified: true, mfaRequired: true, mfaVerified: true }], expectedBranchId: 'authenticated', expected: { authenticated: true, sessionState: 'active' } },
+      { id: 'mfa-pending', label: 'รอ MFA ก่อนเปิดใช้งาน Session', args: [{ passwordVerified: true, mfaRequired: true, mfaVerified: false }], expectedBranchId: 'pending-mfa', expected: { authenticated: false, sessionState: 'pending_mfa' } },
+      { id: 'mfa-complete', label: 'เปิดใช้งาน Session เมื่อ MFA ผ่าน', args: [{ passwordVerified: true, mfaRequired: true, mfaVerified: true }], expectedBranchId: 'authenticated', expected: { authenticated: true, sessionState: 'active' } },
       { id: 'mfa-not-required', label: 'Account ที่ไม่บังคับ MFA ใช้ผล Password', args: [{ passwordVerified: true, mfaRequired: false, mfaVerified: false }], expectedBranchId: 'authenticated', expected: { authenticated: true, sessionState: 'active' } },
     ],
     vulnerabilities: [{ id: 'bypasses-mfa-gate', when: 'Starter ออก Session จากผล Password อย่างเดียว', caseIds: ['mfa-pending'], observedOutput: { authenticated: true, sessionState: 'active' }, expectedBranchId: 'pending-mfa' }],
-    introducedSyntax: ['account.mfaVerified', '&&', '||'],
-    syntax: [['account.mfaVerified', 'อ่าน MFA state จาก Server'], ['&&', 'Password และ MFA gate ต้องผ่าน'], ['||', 'MFA ผ่านได้เมื่อไม่บังคับหรือยืนยันแล้ว']],
+    introducedSyntax: ['MFA Gate', '&&', '||'],
+    syntax: [['MFA Gate', 'Account ที่บังคับ MFA ต้องคงสถานะ pending_mfa จนกว่าการยืนยัน MFA จะสำเร็จ'], ['&&', 'Password และ MFA gate ต้องผ่าน'], ['||', 'MFA ผ่านได้เมื่อไม่บังคับหรือยืนยันแล้ว']],
     previewCaseId: 'mfa-pending',
   }),
 
@@ -454,7 +467,11 @@ const MISSIONS = {
 }`,
     edits: [edit('reset-unused', 'Reset Token ใช้ได้ครั้งเดียว', ['token.used']), edit('reset-unexpired', 'ใช้เวลา Server ตรวจ expiry', ['token.expiresAt', 'now']), edit('reset-can-use', 'รวม purpose, unused และ expiry เป็น decision เดียว', ['token.purpose', 'token.used', 'token.expiresAt', 'now']), edit('reset-consume', 'ทำเครื่องหมาย used หลังอนุญาต', ['token.used'])],
     parameters: [parameter('token', 'object', 'Server reset-token record', [field('token.purpose', 'string', 'password-reset', 'วัตถุประสงค์ของ token'), field('token.used', 'boolean', false, 'token ถูกใช้แล้วหรือยัง'), field('token.expiresAt', 'number', 5000, 'เวลาหมดอายุ')]), parameter('now', 'number', 'Server clock', [field('now', 'number', 4000, 'เวลาปัจจุบันจาก Server')])],
-    returns: { type: 'object', displayShape: '{ ok, token }', fields: [{ path: 'result.ok', type: 'boolean' }, { path: 'result.token.used', type: 'boolean' }] },
+    returns: {
+      type: 'object',
+      displayShape: '{ ok, token: { purpose, used, expiresAt } }',
+      fields: [{ path: 'result.ok', type: 'boolean' }, { path: 'result.token', type: 'updated reset-token record' }, { path: 'result.token.purpose', type: 'string' }, { path: 'result.token.used', type: 'boolean' }, { path: 'result.token.expiresAt', type: 'number' }],
+    },
     branches: [branch('consumed', 'token ถูกประเภท ยังไม่ใช้ และไม่หมดอายุ', '{ ok: true, token: { used: true } }', { 'result.ok': true, 'result.token.used': true }), branch('rejected', 'อย่างน้อยหนึ่งเงื่อนไขไม่ผ่าน', '{ ok: false, token }', { 'result.ok': false })],
     tests: [
       { id: 'valid-reset-token', label: 'consume Reset Token ที่ใช้ได้', args: [{ purpose: 'password-reset', used: false, expiresAt: 5000 }, 4000], expectedBranchId: 'consumed', expected: { ok: true, token: { purpose: 'password-reset', used: true, expiresAt: 5000 } } },
@@ -462,8 +479,8 @@ const MISSIONS = {
       { id: 'expired-reset-token', label: 'ปฏิเสธ Token ที่หมดอายุ', args: [{ purpose: 'password-reset', used: false, expiresAt: 5000 }, 5000], expectedBranchId: 'rejected', expected: { ok: false, token: { purpose: 'password-reset', used: false, expiresAt: 5000 } } },
     ],
     vulnerabilities: [{ id: 'reuses-reset-token', when: 'Starter ไม่ตรวจ used/expiry และไม่ consume token', caseIds: ['used-reset-token'], observedOutput: { ok: true }, expectedBranchId: 'rejected' }],
-    introducedSyntax: ['token.used', 'token.expiresAt', '<', '&&'],
-    syntax: [['token.used', 'ตรวจและอัปเดตสถานะใช้ครั้งเดียว'], ['token.expiresAt', 'เวลา expiry จาก Server record'], ['<', 'เวลาปัจจุบันต้องน้อยกว่า expiry'], ['&&', 'purpose, unused และ expiry ต้องผ่านพร้อมกัน']],
+    introducedSyntax: ['Consume Token', 'token.used', 'token.expiresAt', '<', '&&'],
+    syntax: [['Consume Token', 'ทำเครื่องหมาย token ว่าใช้แล้ว เพื่อให้ใช้ซ้ำไม่ได้ในภายหลัง'], ['token.used', 'ตรวจและอัปเดตสถานะใช้ครั้งเดียว'], ['token.expiresAt', 'เวลา expiry จาก Server record'], ['<', 'เวลาปัจจุบันต้องน้อยกว่า expiry'], ['&&', 'purpose, unused และ expiry ต้องผ่านพร้อมกัน']],
     previewCaseId: 'used-reset-token',
   }),
 
@@ -512,8 +529,8 @@ const MISSIONS = {
       observedOutput: true,
       expectedBranchId: 'denied',
     }],
-    introducedSyntax: ['==='],
-    syntax: [['===', 'เปรียบเทียบ identity ของผู้ใช้กับ owner โดยไม่แปลงชนิด']],
+    introducedSyntax: ['Document Owner', '==='],
+    syntax: [['Document Owner', 'ผู้ใช้เป็นเจ้าของเมื่อ user.id ตรงกับ document.ownerId'], ['===', 'เปรียบเทียบ User ID และ Owner ID โดยไม่แปลงชนิด']],
     previewCaseId: 'other-private-document',
   }),
 
@@ -521,7 +538,7 @@ const MISSIONS = {
     progressionLevel: 'supported',
     functionSignature: 'getAuthorizedDocument(serverIdentity, request, documents)',
     starterCode: `function getAuthorizedDocument(serverIdentity, request, documents) {
-  const documentId = String(request.params.documentId) // TODO(document-id-source): อ่าน ID จาก key ที่ Contract ระบุ
+  const documentId = request.params.documentId
   const document = documents.find(function (item) {
     return item.id === documentId
   })
@@ -555,11 +572,10 @@ const MISSIONS = {
   return { status: 200, document }
 }`,
     edits: [
-      edit('document-id-source', 'อ่าน Resource ID จาก route parameter ที่ประกาศ', ['request.params.documentId']),
       edit('document-access', 'ตรวจ public หรือ ownership ก่อนคืน Document', ['serverIdentity.userId', 'request.params.documentId', 'documents[].ownerId']),
     ],
     parameters: [
-      parameter('serverIdentity', 'object', 'Server identity', [field('serverIdentity.userId', 'string', 'u2', 'User ID จาก session ที่เชื่อถือได้')]),
+      parameter('serverIdentity', 'object', 'Server identity ที่ Server เชื่อถือจาก session', [field('serverIdentity.userId', 'string', 'u2', 'User ID จาก session ที่เชื่อถือได้')]),
       parameter('request', 'object', 'HTTP request', [field('request.params.documentId', 'string', 'd1', 'Document ID จาก URL')]),
       parameter('documents', 'array', 'Server document records', [field('documents[].id', 'string', 'd1', 'Document ID'), field('documents[].ownerId', 'string', 'u1', 'เจ้าของ Document'), field('documents[].visibility', 'string', 'private', 'public หรือ private')]),
     ],
@@ -575,8 +591,8 @@ const MISSIONS = {
       { id: 'missing-document-request', label: 'คืน 404 เมื่อไม่พบ Resource', args: [{ userId: 'u1' }, { params: { documentId: 'missing' } }, [{ id: 'd1', ownerId: 'u1', visibility: 'private' }]], expectedBranchId: 'not-found', expected: { status: 404, document: null } },
     ],
     vulnerabilities: [{ id: 'returns-other-user-document', when: 'Starter คืน Private Document โดยไม่ตรวจ owner', caseIds: ['idor-document-request'], observedOutput: { status: 200 }, expectedBranchId: 'forbidden' }],
-    introducedSyntax: ['request.params.documentId', 'Array.find()', '||'],
-    syntax: [['request.params.documentId', 'อ่าน Resource ID จาก URL ตาม Contract'], ['Array.find()', 'ค้นหา Document ที่มี ID ตรงกัน'], ['||', 'ผ่านได้เมื่อเป็น public หรือเป็นเจ้าของ']],
+    introducedSyntax: ['IDOR / BOLA', 'Ownership Check', 'Array.find()'],
+    syntax: [['IDOR / BOLA', 'การเปลี่ยน Resource ID เพื่อพยายามเข้าถึงข้อมูลของคนอื่นโดยไม่มีสิทธิ์'], ['Ownership Check', 'Server ใช้ identity ที่เชื่อถือได้ตรวจว่า userId ตรงกับ owner ของ Document'], ['Array.find()', 'ค้นหา Document ที่มี ID ตรงกันก่อนตรวจสิทธิ์']],
     previewCaseId: 'idor-document-request',
   }),
 
@@ -627,8 +643,8 @@ const MISSIONS = {
       { id: 'unknown-role-action', label: 'Role ที่ไม่รู้จักถูกปฏิเสธ', args: [{ role: 'root-from-request' }, 'delete'], expectedBranchId: 'denied', expected: false },
     ],
     vulnerabilities: [{ id: 'trusts-request-role', when: 'Starter อนุญาต Action โดยไม่ใช้ Server Role', caseIds: ['member-delete-action'], observedOutput: true, expectedBranchId: 'denied' }],
-    introducedSyntax: ['serverIdentity.role', 'Array.isArray()', 'Array.includes()'],
-    syntax: [['serverIdentity.role', 'Role ต้องมาจาก identity ที่ Server เชื่อถือ'], ['Array.isArray()', 'ตรวจว่ามี permission list ก่อนอ่าน'], ['Array.includes()', 'ตรวจว่า Action อยู่ใน permission list']],
+    introducedSyntax: ['Permission Map', 'Array.isArray()', 'Array.includes()'],
+    syntax: [['Permission Map', 'แผนที่ที่กำหนดว่าแต่ละ Role มี Action ใดที่อนุญาต'], ['Array.isArray()', 'ตรวจว่ามี permission list สำหรับ Role ก่อนใช้งาน เพื่อ deny unknown Role'], ['Array.includes()', 'ตรวจว่า Action อยู่ใน permission list']],
     previewCaseId: 'member-delete-action',
   }),
 
@@ -640,7 +656,7 @@ const MISSIONS = {
     progressionLevel: 'combined',
     functionSignature: 'filterTenantRecords(serverIdentity, records)',
     starterCode: `function filterTenantRecords(serverIdentity, records) {
-  const tenantId = String(serverIdentity.tenantId) // TODO(tenant-source): อ่าน Tenant จาก Server identity
+  const tenantId = serverIdentity.tenantId
   if (!tenantId) {
     return []
   }
@@ -664,7 +680,6 @@ const MISSIONS = {
   return visibleRecords
 }`,
     edits: [
-      edit('tenant-source', 'ใช้ Tenant จาก Server identity', ['serverIdentity.tenantId']),
       edit('record-tenant-source', 'อ่าน Tenant ของแต่ละ Record ตาม schema', ['records[].tenantId']),
       edit('tenant-match', 'กรองเฉพาะ Record ของ Tenant เดียวกัน', ['serverIdentity.tenantId', 'records[].tenantId']),
     ],
@@ -690,8 +705,8 @@ const MISSIONS = {
       observedOutput: [{ id: 1, tenantId: 't1' }, { id: 2, tenantId: 't2' }],
       expectedBranchId: 'filtered',
     }],
-    introducedSyntax: ['Array.filter()', 'function callback', '==='],
-    syntax: [['Array.filter()', 'โครง callback เตรียมไว้แล้วเพื่อโฟกัสที่ Tenant policy'], ['function callback', 'record คือข้อมูลทีละรายการที่ filter ส่งให้'], ['===', 'Tenant ของ Record ต้องตรงกับ Server identity']],
+    introducedSyntax: ['Tenant Isolation', 'Array.filter()'],
+    syntax: [['Tenant Isolation', 'ผู้ใช้ต้องเห็นเฉพาะ Record ของ Tenant ตนเอง แม้หลายองค์กรใช้ระบบเดียวกัน'], ['Array.filter()', 'เลือกเฉพาะ Record ที่ผ่าน Tenant policy โดยโครง callback เตรียมไว้แล้ว']],
     previewCaseId: 'tenant-record-filter',
   }),
 
@@ -711,7 +726,7 @@ const MISSIONS = {
 
   const canChangeRole = true // TODO(role-policy): ตรวจสิทธิ์เปลี่ยน Role จาก Server identity
   if (canChangeRole) {
-    updatedUser.role = String(request.body.role) // TODO(role-field): อ่าน Role จาก field ที่ประกาศ
+    updatedUser.role = request.body.role
   }
 
   return updatedUser
@@ -736,12 +751,11 @@ const MISSIONS = {
       edit('display-name-field', 'คัดลอกเฉพาะ Display Name ที่ policy อนุญาต', ['request.body.displayName']),
       edit('bio-field', 'คัดลอกเฉพาะ Bio ที่ policy อนุญาต', ['request.body.bio']),
       edit('role-policy', 'ให้ Admin จาก Server identity เท่านั้นเปลี่ยน Role', ['serverIdentity.role']),
-      edit('role-field', 'อ่าน Role หลังผ่าน field-level authorization', ['request.body.role']),
     ],
     parameters: [
       parameter('currentUser', 'object', 'Current server user record', [field('currentUser.role', 'string', 'member', 'Role ปัจจุบันที่ต้องรักษาไว้')]),
       parameter('serverIdentity', 'object', 'Server identity', [field('serverIdentity.role', 'string', 'member', 'Role ของผู้แก้ไขที่ Server ยืนยันแล้ว')]),
-      parameter('request', 'object', 'HTTP request', [field('request.body.displayName', 'string', 'Nut', 'Field ที่ผู้ใช้แก้ได้'), field('request.body.bio', 'string', 'Hi', 'Field ที่ผู้ใช้แก้ได้'), field('request.body.role', 'string', 'admin', 'Field ที่ Admin เท่านั้นแก้ได้')]),
+      parameter('request', 'object', 'HTTP PATCH request ที่มี displayName และ bio อยู่ใน body', [field('request.body.displayName', 'string', 'Nut', 'Field ที่ผู้ใช้แก้ได้และมีอยู่ใน Mission นี้'), field('request.body.bio', 'string', 'Hi', 'Field ที่ผู้ใช้แก้ได้และมีอยู่ใน Mission นี้'), field('request.body.role', 'string', 'admin', 'Field ที่ Admin เท่านั้นแก้ได้')]),
     ],
     returns: { type: 'object', displayShape: '{ displayName, bio, role }', fields: [{ path: 'result.displayName', type: 'string' }, { path: 'result.bio', type: 'string' }, { path: 'result.role', type: 'string' }] },
     branches: [
@@ -753,8 +767,8 @@ const MISSIONS = {
       { id: 'admin-profile-update', label: 'Admin เปลี่ยน Role ได้', args: [{ role: 'member' }, { role: 'admin' }, { body: { displayName: 'Nut', bio: 'Hi', role: 'editor' } }], expectedBranchId: 'admin-update', expected: { displayName: 'Nut', bio: 'Hi', role: 'editor' } },
     ],
     vulnerabilities: [{ id: 'member-escalates-role', when: 'Starter เชื่อ canChangeRole และรับ Role ที่ผู้ใช้ส่งมา', caseIds: ['member-profile-update'], observedOutput: { role: 'admin' }, expectedBranchId: 'member-update' }],
-    introducedSyntax: ['request.body.displayName', 'serverIdentity.role', 'object property assignment'],
-    syntax: [['request.body.displayName', 'อ่านเฉพาะ writable field ที่ Contract ระบุ'], ['serverIdentity.role', 'สิทธิ์เปลี่ยน Role ต้องมาจาก Server identity'], ['object property assignment', 'อัปเดต Role หลัง policy ผ่านเท่านั้น']],
+    introducedSyntax: ['Field Allowlist', 'Mass Assignment'],
+    syntax: [['Field Allowlist', 'Server เลือกและคัดลอกเฉพาะ field จาก request ที่ policy อนุญาตให้แก้'], ['Mass Assignment', 'ช่องโหว่ที่ Server รับ field มากกว่าที่ตั้งใจ เช่น ผู้ใช้ทั่วไปส่ง role: admin เพื่อเพิ่มสิทธิ์ตนเอง']],
     previewCaseId: 'member-profile-update',
   }),
 

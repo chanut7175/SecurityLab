@@ -5,6 +5,8 @@ import {
   applyGoalCompanionCollapsed,
   readGoalCompanionCollapsed,
 } from '../../goal-companion'
+import { buildGoalCompanionTasks } from '../../goal-companion-tasks'
+import GoalCompanionTasks from './GoalCompanionTasks'
 
 function cleanText(value) {
   return typeof value === 'string' ? value.trim() : ''
@@ -28,6 +30,7 @@ export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen }
   const headingId = title ? `goal-companion-title-${challenge.id ?? 'current'}` : undefined
   const objectiveHeadingId = objective ? `goal-companion-objective-${challenge.id ?? 'current'}` : undefined
   const conceptHeadingId = concept ? `goal-companion-concept-${challenge.id ?? 'current'}` : undefined
+  const tasks = buildGoalCompanionTasks(challenge)
 
   if (collapsed) {
     return (
@@ -59,6 +62,7 @@ export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen }
               <h3 id={objectiveHeadingId}>เป้าหมาย</h3><p>{objective}</p>
             </section>
           )}
+          <GoalCompanionTasks challengeId={challenge.id} tasks={tasks} />
           {concept && (
             <section aria-labelledby={conceptHeadingId}>
               <h3 id={conceptHeadingId}>แนวคิด Security</h3><p>{concept}</p>

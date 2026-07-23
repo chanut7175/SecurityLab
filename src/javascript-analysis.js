@@ -80,7 +80,12 @@ export function collectMemberAccesses(ast) {
 
     const access = memberPath(node)
     if (!access) return
-    accesses.push({ ...access, start: node.start, end: node.end })
+    accesses.push({
+      ...access,
+      calledAsMethod: parent?.type === 'CallExpression' && parent.callee === node,
+      start: node.start,
+      end: node.end,
+    })
   })
 
   return accesses

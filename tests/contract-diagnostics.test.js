@@ -18,6 +18,21 @@ const dataContract = {
         { path: 'request.body.email' },
       ],
     },
+    {
+      name: 'documents',
+      type: 'array',
+      fields: [
+        { path: 'documents[].id' },
+        { path: 'documents[].ownerId' },
+      ],
+    },
+    {
+      name: 'records',
+      type: 'array',
+      fields: [
+        { path: 'records[].tenantId' },
+      ],
+    },
   ],
 }
 
@@ -75,4 +90,32 @@ test('returns a syntax diagnostic instead of throwing', () => {
   assert.equal(diagnostics.length, 1)
   assert.equal(diagnostics[0].kind, 'syntax')
   assert.equal(typeof diagnostics[0].message, 'string')
+})
+
+test('does not treat standard Array method calls as Data Contract properties', () => {
+  const diagnostics = diagnoseContractPaths({
+    code: `function read(documents, records) {
+      const document = documents.find(function (item) {
+        return item.id === 'd1'
+      })
+      const visible = records.filter(function (record) {
+        return record.tenantId === 't1'
+      })
+      return { document, visible }
+    }`,
+    dataContract,
+  })
+
+  assert.deepEqual(diagnostics, [])
+})
+
+test('still reports unknown methods called on an Array parameter', () => {
+  const [diagnostic] = diagnoseContractPaths({
+    code: 'function read(documents) { return documents.destroyAll() }',
+    dataContract,
+  })
+
+  assert.equal(diagnostic.kind, 'unknown-direct')
+  assert.equal(diagnostic.expression, 'documents.destroyAll')
+  assert.equal(diagnostic.missingPath, 'documents.destroyAll')
 })

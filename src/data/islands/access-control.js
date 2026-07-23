@@ -48,7 +48,7 @@ export const accessControlIsland = {
   ],
   exercises: [
     makeLab({
-      id: 'access-1-ownership', title: 'ตรวจเจ้าของ Document', difficulty: 1, example: true, layer: 'server', concept: 'Ownership check', story: 'Document สาธารณะอ่านได้ทุกคน ส่วน private อ่านได้เฉพาะเจ้าของ', objective: 'คืน true สำหรับ public หรือ owner เท่านั้น', functionName: 'canReadDocument',
+      id: 'access-1-ownership', title: 'ตรวจเจ้าของ Document', difficulty: 1, example: true, layer: 'server', concept: 'Ownership check', story: 'Public Document อ่านได้ทุกคน ส่วน Private Document อ่านได้เฉพาะเจ้าของ', objective: 'อนุญาตให้อ่าน Document เมื่อเป็น public หรือผู้ใช้ปัจจุบันเป็นเจ้าของ', functionName: 'canReadDocument',
       starterCode: `function canReadDocument(user, document) {
   if (!document) {
     return false
@@ -88,7 +88,7 @@ export const accessControlIsland = {
       simulation: { kind: 'ownership', browser: { page: 'Document' }, request: { method: 'GET', url: '/api/documents/d1' }, server: { actor: 'u2' }, response: { denied: 403 }, preview: { args: [{ id: 'u2' }, { ownerId: 'u1', visibility: 'private' }], expected: false } },
     }),
     makeLab({
-      id: 'access-2-idor', title: 'หยุด IDOR ก่อนส่งข้อมูล', difficulty: 2, layer: 'server', concept: 'IDOR/BOLA', story: 'ผู้ใช้เปลี่ยน document ID ใน URL เพื่อขอข้อมูลคนอื่น', objective: 'ค้นเอกสารแล้วคืน 404 เมื่อไม่พบ 403 เมื่อไม่มีสิทธิ์ และส่ง document เฉพาะเจ้าของหรือ public', functionName: 'getAuthorizedDocument',
+      id: 'access-2-idor', title: 'หยุด IDOR ก่อนส่งข้อมูล', difficulty: 2, layer: 'server', concept: 'IDOR/BOLA', story: 'ผู้ใช้เปลี่ยน Document ID ใน URL เพื่อพยายามอ่านข้อมูลของคนอื่น แต่ Server ต้องใช้ identity ที่เชื่อถือได้ตรวจสิทธิ์', objective: 'ค้นหา Document ที่ร้องขอ คืน 404 เมื่อไม่พบ คืน 403 เมื่อไม่มีสิทธิ์ และส่ง Document เฉพาะเมื่อเป็น public หรือผู้ใช้ปัจจุบันเป็นเจ้าของ', functionName: 'getAuthorizedDocument',
       starterCode: `function getAuthorizedDocument(user, requestedId, documents) {
   const document = documents.find((item) => item.id === requestedId)
   if (!document) {
@@ -130,7 +130,7 @@ export const accessControlIsland = {
       simulation: { kind: 'idor', browser: { urlEditor: '/documents/d1' }, request: { method: 'GET', url: '/api/documents/d1' }, server: { policy: 'ownership' }, response: { status: 403 }, preview: { args: [{ id: 'u2' }, 'd1', [{ id: 'd1', ownerId: 'u1', visibility: 'private' }]], expected: { status: 403, document: null } } },
     }),
     makeLab({
-      id: 'access-3-permission', title: 'ใช้ Permission จาก Server Role', difficulty: 2, layer: 'server', concept: 'Permission policy', story: 'API มี action view, edit และ delete โดย role ต้องมาจาก server identity', objective: 'อนุญาต action ตาม permission map และปฏิเสธค่าที่ไม่รู้จัก', functionName: 'hasPermission',
+      id: 'access-3-permission', title: 'ใช้ Permission จาก Server Role', difficulty: 2, layer: 'server', concept: 'Permission policy', story: 'API มี Action view, edit และ delete โดย Role ต้องมาจาก Server identity ที่เชื่อถือได้ ไม่ใช่ค่าที่ Client ส่งมา', objective: 'อนุญาต Action ที่กำหนดใน Permission Map และปฏิเสธ Role หรือ Action ที่ไม่รู้จัก', functionName: 'hasPermission',
       starterCode: `function hasPermission(serverUser, action) {
   const policy = {
     member: ['view'],
@@ -168,7 +168,7 @@ export const accessControlIsland = {
       simulation: { kind: 'permission', browser: { button: 'Delete' }, request: { method: 'DELETE', url: '/api/documents/d1' }, server: { role: 'member' }, response: { status: 403 }, preview: { args: [{ role: 'member' }, 'delete'], expected: false } },
     }),
     makeLab({
-      id: 'access-4-tenant', title: 'กรองข้อมูลตาม Tenant', difficulty: 2, layer: 'server', concept: 'Tenant isolation', story: 'Dashboard เดียวให้บริการหลายบริษัท แต่แต่ละคนต้องเห็นเฉพาะบริษัทของตน', objective: 'คืน records ที่ tenantId ตรงกับ serverUser เท่านั้น', functionName: 'filterTenantRecords',
+      id: 'access-4-tenant', title: 'กรองข้อมูลตาม Tenant', difficulty: 2, layer: 'server', concept: 'Tenant isolation', story: 'Dashboard เดียวให้บริการหลายบริษัท แต่แต่ละคนต้องเห็นเฉพาะข้อมูลของ Tenant ตนเอง', objective: 'คืนเฉพาะ records ที่ tenantId ตรงกับ Tenant identity ที่ Server ยืนยันแล้ว', functionName: 'filterTenantRecords',
       starterCode: `function filterTenantRecords(serverUser, records) {
   if (!serverUser.tenantId) {
     return []
@@ -194,7 +194,7 @@ export const accessControlIsland = {
       simulation: { kind: 'tenant', browser: { page: 'Company dashboard' }, request: { method: 'GET', url: '/api/reports' }, server: { tenantId: 't1' }, response: { count: 1 }, preview: { args: [{ tenantId: 't1' }, [{ id: 1, tenantId: 't1' }, { id: 2, tenantId: 't2' }]], expected: [{ id: 1, tenantId: 't1' }] } },
     }),
     makeLab({
-      id: 'access-5-mass-assignment', title: 'จำกัด Field ที่แก้ได้', difficulty: 3, layer: 'server', concept: 'Mass assignment prevention', story: 'Profile PATCH อาจแอบส่ง role: admin มาพร้อมชื่อ', objective: 'Member แก้ได้เฉพาะ displayName/bio ส่วน Admin แก้ role ได้เฉพาะ allowlist', functionName: 'pickWritableUserFields',
+      id: 'access-5-mass-assignment', title: 'จำกัด Field ที่แก้ได้', difficulty: 3, layer: 'server', concept: 'Mass assignment prevention', story: 'Profile PATCH อาจแอบส่ง role: admin มาพร้อมข้อมูล Profile ที่อนุญาต', objective: 'Member แก้ได้เฉพาะ displayName และ bio ส่วน Role เปลี่ยนได้เฉพาะเมื่อ Server identity ที่ยืนยันแล้วเป็น admin', functionName: 'pickWritableUserFields',
       starterCode: `function pickWritableUserFields(serverUser, input) {
   const result = {
     displayName: String(input.displayName),

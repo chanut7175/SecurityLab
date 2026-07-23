@@ -15,3 +15,14 @@ test('scrolls bubble content without turning the speech tail into horizontal ove
   assert.match(bodyRule, /overflow-y:\s*auto/)
   assert.match(bodyRule, /overflow-x:\s*hidden/)
 })
+
+test('bounds unsafe code inside each Coach task', () => {
+  const taskRule = lab.match(/\.goal-companion-task\s*\{([^}]*)\}/)?.[1] ?? ''
+  const codeRule = lab.match(/\.goal-companion-unsafe-example pre\s*\{([^}]*)\}/)?.[1] ?? ''
+
+  assert.match(taskRule, /min-width:\s*0/)
+  assert.match(codeRule, /max-width:\s*100%/)
+  assert.match(codeRule, /overflow-x:\s*auto/)
+  assert.match(codeRule, /white-space:\s*pre-wrap/)
+  assert.match(codeRule, /overflow-wrap:\s*anywhere/)
+})

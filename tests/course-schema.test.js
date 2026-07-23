@@ -161,3 +161,62 @@ test('enforces the five-step progression and marker counts', () => {
     (error) => error.includes('editablePoints must equal'),
   ))
 })
+
+test('accepts display-only Coach metadata for a declared editable region', () => {
+  const islands = createValidCourse()
+  const exercise = islands[0].exercises[0]
+  const editId = exercise.editableRegions[0].id
+  exercise.coach = {
+    edits: {
+      [editId]: {
+        unsafeCode: 'const ok = true',
+        prompt: 'ถ้า ok เป็น true ตลอด จะเกิดอะไรขึ้น?',
+      },
+    },
+  }
+
+  assert.deepEqual(validateCourse(islands), [])
+})
+
+test('rejects unknown, blank, and Contract-redefining Coach metadata', () => {
+  const islands = createValidCourse()
+  islands[0].exercises[0].coach = {
+    edits: {
+      'missing-edit': {
+        unsafeCode: 'const ok = true',
+        prompt: 'คำถาม',
+      },
+      [islands[0].exercises[0].editableRegions[0].id]: {
+        unsafeCode: ' ',
+        prompt: '',
+        requiredPaths: ['input.secret'],
+      },
+    },
+  }
+
+  const errors = validateCourse(islands).join('\n')
+  assert.match(errors, /missing-edit.*declared editable region/)
+  assert.match(errors, /unsafeCode must contain text/)
+  assert.match(errors, /prompt must contain text/)
+  assert.match(errors, /requiredPaths is not supported/)
+})
+
+test('reports duplicate and unknown Starter markers through course validation', () => {
+  const duplicate = createValidCourse()
+  const duplicateExercise = duplicate[0].exercises[0]
+  duplicateExercise.starterCode += `\nconst duplicate = true // TODO(${duplicateExercise.editableRegions[0].id}): duplicate`
+
+  const unknown = createValidCourse()
+  const unknownExercise = unknown[0].exercises[0]
+  unknownExercise.starterCode = unknownExercise.starterCode.replace(
+    `TODO(${unknownExercise.editableRegions[0].id})`,
+    'TODO(not-declared)',
+  )
+
+  assert.ok(validateCourse(duplicate).some(
+    (error) => error.includes('TODO marker IDs must be unique'),
+  ))
+  assert.ok(validateCourse(unknown).some(
+    (error) => error.includes('editableRegions must follow stable TODO marker IDs'),
+  ))
+})

@@ -79,7 +79,7 @@ export const untrustedInputIsland = {
     labExercise({
       id: 'input-1-validation', title: 'ตรวจ Profile Request', difficulty: 1, example: true, layer: 'server', concept: 'Normalize then validate',
       story: 'หน้า Profile ส่งชื่อและอายุมาให้ API แต่ request ถูกแก้ไขได้ก่อนถึง Server',
-      objective: 'คืน { ok, value } โดย trim ชื่อ แปลงอายุเป็นตัวเลข และยอมรับชื่อ 2–40 ตัวกับอายุจำนวนเต็ม 13–120 เท่านั้น',
+      objective: 'ตรวจชื่อและอายุจาก Profile Request ให้อยู่ในรูปแบบมาตรฐาน และยอมรับเฉพาะชื่อ 2–40 ตัวกับอายุจำนวนเต็ม 13–120',
       functionName: 'validateProfileRequest',
       starterCode: `function validateProfileRequest(input) {
   const name = String(input.name).trim()
@@ -168,7 +168,7 @@ export const untrustedInputIsland = {
     }),
     labExercise({
       id: 'input-3-xss', title: 'แสดง Comment เป็นข้อความ', difficulty: 2, layer: 'browser', concept: 'Safe text sink',
-      story: 'Comment API ส่งข้อความกลับมา Browser ต้องแสดงโดยไม่ตีความเป็น HTML', objective: 'คืน descriptor ที่ใช้ textContent และรักษาข้อความเดิม', functionName: 'renderCommentText',
+      story: 'Comment API ส่งข้อความกลับมา Browser ต้องแสดงโดยไม่ตีความเป็น HTML', objective: 'แสดง Comment เป็นข้อความธรรมดาโดยไม่ตีความข้อมูลผู้ใช้เป็น HTML และรักษาข้อความเดิมไว้', functionName: 'renderCommentText',
       starterCode: `function renderCommentText(value) {
   const sink = 'innerHTML' // TODO: เปลี่ยนเป็น safe text sink
   return { sink, text: String(value) }
@@ -177,7 +177,7 @@ export const untrustedInputIsland = {
   const sink = 'textContent'
   return { sink, text: String(value) }
 }`,
-      explanation: 'Plain text ต้องเข้า text sink เช่น React text node หรือ textContent ไม่ใช่ innerHTML', syntax: [['textContent', 'Browser ตีความค่าเป็นข้อความ ไม่ใช่ HTML']], hints: ['ไม่ต้องลบเครื่องหมาย < และ >', 'เปลี่ยน sink ไม่ใช่เปลี่ยนเนื้อหา'],
+      explanation: 'Sink คือจุดที่เขียนข้อมูลลงหน้าเว็บ innerHTML จะตีความข้อมูลเป็น HTML แต่ textContent จะแสดงข้อมูลเป็นข้อความและรักษาเครื่องหมาย < กับ > ไว้', syntax: [['Sink', 'จุดที่นำข้อมูลที่ยังไม่น่าเชื่อถือไปเขียนหรือแสดงผล'], ['innerHTML', 'Browser ตีความข้อมูลเป็นโครงสร้าง HTML'], ['textContent', 'Browser แสดงข้อมูลเป็นข้อความโดยไม่ตีความเป็น HTML']], hints: ['ไม่ต้องลบเครื่องหมาย < และ >', 'เปลี่ยน sink ไม่ใช่เปลี่ยนเนื้อหา'],
       learningContract: {
         securityDecision: 'แสดง comment ด้วย safe text sink', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['textContent'],
         insecureBehavior: 'Browser ตีความ comment เป็น HTML ผ่าน innerHTML',
@@ -200,42 +200,42 @@ export const untrustedInputIsland = {
     }),
     labExercise({
       id: 'input-4-sql', title: 'แยก SQL ออกจากข้อมูล', difficulty: 2, layer: 'server', concept: 'Parameterized query',
-      story: 'Login lookup ต้องค้น email โดยไม่ต่อ input เข้า query', objective: 'คืน query template ที่มี ? และ params แยกกัน', functionName: 'buildUserLookup',
+      story: 'Login lookup ต้องค้น email โดยไม่ต่อ input เข้า query', objective: 'ทำให้ข้อมูล Email ไม่สามารถเปลี่ยนโครงสร้าง SQL ที่ Server ใช้ค้นหาได้', functionName: 'buildUserLookup',
       starterCode: `function buildUserLookup(email) {
   const normalizedEmail = String(email).trim().toLowerCase()
   const text = 'SELECT id, email FROM users WHERE email = ' + normalizedEmail // TODO: ใช้ ? placeholder
-  const params = [] // TODO: แยก email ไปไว้ใน params
-  return { text, params }
+  const values = [] // TODO: แยก email ไปไว้ใน values
+  return { text, values }
 }`,
       solution: `function buildUserLookup(email) {
   const normalizedEmail = String(email).trim().toLowerCase()
   const text = 'SELECT id, email FROM users WHERE email = ?'
-  const params = [normalizedEmail]
-  return { text, params }
+  const values = [normalizedEmail]
+  return { text, values }
 }`,
-      explanation: 'Database driver ผูก parameter เป็น data จึงไม่เปลี่ยนโครงสร้าง SQL template', syntax: [['? placeholder', 'ตำแหน่งที่ database driver จะผูกค่า'], ['params: []', 'เก็บข้อมูลแยกจาก SQL template']], hints: ['SQL string ต้องคงที่', 'เก็บ email ใน params array'],
+      explanation: 'Database driver ผูก values แยกจาก SQL text ข้อมูลจึงไม่เปลี่ยนโครงสร้าง SQL template', syntax: [['SQL Template', 'SELECT id, email FROM users WHERE email = ?'], ['? placeholder', 'ตำแหน่งที่ database driver จะผูกหนึ่ง value'], ['Values', '["nut@example.com"]']], hints: ['SQL string ต้องคงที่', 'เก็บ email ใน values array'],
       learningContract: {
-        securityDecision: 'แยก SQL template ออกจากข้อมูล', editablePoints: 2, starterCompleteness: 'practice', introducedSyntax: ['? placeholder', 'params: []'],
+        securityDecision: 'แยก SQL template ออกจากข้อมูล', editablePoints: 2, starterCompleteness: 'practice', introducedSyntax: ['? placeholder', 'Values'],
         insecureBehavior: 'Starter ต่อ email เข้า SQL text โดยตรง',
-        secureBehavior: 'SQL template คงที่และ email อยู่ใน params',
+        secureBehavior: 'SQL template คงที่และ email อยู่ใน values',
       },
       tests: [
-        { label: 'แยก Email ปกติเป็น Parameter', args: [' NUT@EXAMPLE.COM '], expected: { text: 'SELECT id, email FROM users WHERE email = ?', params: ['nut@example.com'] } },
-        { label: 'ข้อมูลคล้าย SQL ไม่เปลี่ยน Template', args: ["x' OR 1=1 --"], expected: { text: 'SELECT id, email FROM users WHERE email = ?', params: ["x' or 1=1 --"] } },
+        { label: 'แยก Email ปกติออกจาก SQL Text', args: [' NUT@EXAMPLE.COM '], expected: { text: 'SELECT id, email FROM users WHERE email = ?', values: ['nut@example.com'] } },
+        { label: 'ข้อมูลคล้าย SQL ไม่เปลี่ยน Template', args: ["x' OR 1=1 --"], expected: { text: 'SELECT id, email FROM users WHERE email = ?', values: ["x' or 1=1 --"] } },
       ],
-      beforeYouCode: { input: 'email จาก request', output: '{ text, params }', example: 'nut@example.com → SQL template + parameter' },
+      beforeYouCode: { input: 'email จาก request', output: '{ text, values }', example: 'nut@example.com → SQL template + values' },
       guideSteps: steps(
         ['จัดรูป Email', 'trim และ lowercase', 'String(...).trim().toLowerCase()', 'lookup ใช้รูปแบบเดียว', 'ได้ normalizedEmail'],
         ['ตรึง Query', 'เขียน SQL โดยไม่มี input ต่อท้าย', 'WHERE email = ?', 'โครงสร้าง query คงที่', 'มี placeholder'],
-        ['สร้าง Params', 'ใส่ email ใน array', 'params: [normalizedEmail]', 'แยก data จาก code', 'params มีหนึ่งค่า'],
-        ['คืนสองส่วน', 'ส่ง text และ params', '{ text, params }', 'adapter ผูกค่าได้', 'contract ครบ'],
-        ['ตรวจ Input ร้าย', 'template ต้องไม่เปลี่ยน', "x' OR 1=1 --", 'parameter ไม่เป็น syntax', 'SQL อยู่เฉพาะ params'],
+        ['สร้าง Values', 'ใส่ email ใน array', 'values: [normalizedEmail]', 'แยก data จาก code', 'values มีหนึ่งค่า'],
+        ['คืนสองส่วน', 'ส่ง text และ values', '{ text, values }', 'adapter ผูกค่าได้', 'contract ครบ'],
+        ['ตรวจ Input ร้าย', 'template ต้องไม่เปลี่ยน', "x' OR 1=1 --", 'value ไม่เป็น SQL syntax', 'ข้อมูลอยู่เฉพาะ values'],
       ),
-      simulation: { kind: 'sql', browser: { form: 'Login email' }, request: { method: 'POST', url: '/api/login' }, server: { adapter: 'mock database' }, response: { fields: ['id', 'email'] }, preview: { args: ["x' OR 1=1 --"], expected: { text: 'SELECT id, email FROM users WHERE email = ?', params: ["x' or 1=1 --"] } } },
+      simulation: { kind: 'sql', browser: { form: 'Login email' }, request: { method: 'POST', url: '/api/login' }, server: { adapter: 'mock database' }, response: { fields: ['id', 'email'] }, preview: { args: ["x' OR 1=1 --"], expected: { text: 'SELECT id, email FROM users WHERE email = ?', values: ["x' or 1=1 --"] } } },
     }),
     labExercise({
       id: 'input-5-path', title: 'จำกัดไฟล์ให้อยู่ในพื้นที่ดาวน์โหลด', difficulty: 2, layer: 'server', concept: 'Path traversal prevention',
-      story: 'Download API รับชื่อไฟล์ แต่ต้องห้ามออกจาก directory ที่กำหนด', objective: 'ยอมรับเฉพาะชื่อไฟล์ธรรมดาที่ไม่มี separator, .. หรือ absolute path', functionName: 'resolveDownloadPath',
+      story: 'Download API รับชื่อไฟล์ แต่ต้องห้ามออกจาก directory ที่กำหนด', objective: 'อนุญาตเฉพาะชื่อไฟล์ที่อยู่ในพื้นที่ดาวน์โหลด และปฏิเสธชื่อที่พยายามออกนอกพื้นที่ด้วย .., / หรือ \\', functionName: 'resolveDownloadPath',
       starterCode: `function resolveDownloadPath(base, requested) {
   const root = String(base)
   const filename = String(requested)
@@ -262,7 +262,7 @@ export const untrustedInputIsland = {
 
   return { ok: false, path: null }
 }`,
-      explanation: 'ตัวอย่างจำลองนี้รับเฉพาะ basename แบบง่าย ระบบจริงควรใช้ path library, resolve แล้วตรวจ containment และใช้ allowlist ของไฟล์ที่เข้าถึงได้', syntax: [['filename.length > 0', 'ตรวจว่าชื่อไฟล์ไม่ว่าง'], ['&&', 'ทุกกฎความปลอดภัยต้องผ่านพร้อมกัน'], ['!', 'กลับค่าเพื่อปฏิเสธ pattern อันตราย']], hints: ['ปฏิเสธทั้ง / และ backslash', 'ห้าม .. ทุกตำแหน่ง'],
+      explanation: 'การปฏิเสธชื่อว่าง, .., /, \\ และ absolute path มีเป้าหมายเดียวกัน คือให้ไฟล์อยู่ในพื้นที่ดาวน์โหลดที่ Server อนุญาต ระบบจริงควรใช้ path library, resolve แล้วตรวจ containment และใช้ allowlist ของไฟล์ที่เข้าถึงได้', syntax: [['Path Traversal', 'การใช้ชื่ออย่าง ../secret.txt เพื่อพยายามออกจาก directory ที่อนุญาต'], ['Folder separator', 'เครื่องหมาย / และ \\ ใช้แบ่ง folder ใน path'], ['Containment', 'ไฟล์ที่ร้องขอต้องอยู่ภายใน /srv/downloads'], ['filename.length > 0', 'ตรวจว่าชื่อไฟล์ไม่ว่าง'], ['&&', 'ทุกกฎความปลอดภัยต้องผ่านพร้อมกัน'], ['!', 'กลับค่าเพื่อปฏิเสธ pattern อันตราย']], hints: ['ปฏิเสธทั้ง / และ backslash', 'ห้าม .. ทุกตำแหน่ง'],
       learningContract: {
         securityDecision: 'ปฏิเสธชื่อไฟล์ที่ออกนอก download root', editablePoints: 1, starterCompleteness: 'practice', introducedSyntax: ['filename.length > 0', '&&', '!'],
         insecureBehavior: 'Starter ยอมรับชื่อไฟล์ที่ออกนอก download root',
