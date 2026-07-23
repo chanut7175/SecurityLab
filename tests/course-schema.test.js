@@ -139,3 +139,12 @@ test('rejects incomplete beginner learning contracts', () => {
     (error) => error.includes('learningContract.starterCompleteness'),
   ))
 })
+
+test('validates data contracts on exercises that have migrated', () => {
+  const islands = createValidCourse()
+  islands[0].exercises[0].dataContract = { schemaVersion: 2 }
+
+  assert.ok(validateCourse(islands).some(
+    (error) => error.includes('unsupported schemaVersion 2'),
+  ))
+})

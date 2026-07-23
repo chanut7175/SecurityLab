@@ -1,3 +1,5 @@
+import { validateDataContract } from './data-contract.js'
+
 function isText(value) {
   return typeof value === 'string' && value.trim().length > 0
 }
@@ -115,6 +117,9 @@ function validateLabs(island, path, errors) {
       errors.push(`${exercisePath}.simulation.preview requires args and expected`)
     }
     validateLearningContract(exercise, exercisePath, errors)
+    if (exercise?.dataContract) {
+      errors.push(...validateDataContract(exercise, exercisePath))
+    }
   })
 }
 
