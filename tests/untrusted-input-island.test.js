@@ -36,21 +36,21 @@ test('ships secure official solutions for all five Untrusted Input Labs', () => 
     ok: false,
     value: { name: 'A', age: 12 },
   })
-  assert.equal(sort('popular'), 'popular')
-  assert.equal(sort('name; DROP TABLE users'), 'newest')
-  assert.deepEqual(render('<script>alert(1)</script>'), {
+  assert.deepEqual(sort({ query: { sort: 'popular' } }), { ok: true, sort: 'popular' })
+  assert.deepEqual(sort({ query: { sort: 'name; DROP TABLE users' } }), { ok: false, sort: 'newest' })
+  assert.deepEqual(render({ comment: '<script>alert(1)</script>' }), {
     sink: 'textContent',
     text: '<script>alert(1)</script>',
   })
-  assert.deepEqual(query(' NUT@EXAMPLE.COM '), {
+  assert.deepEqual(query({ body: { email: ' NUT@EXAMPLE.COM ' } }), {
     text: 'SELECT id, email FROM users WHERE email = ?',
-    params: ['nut@example.com'],
+    values: ['nut@example.com'],
   })
-  assert.deepEqual(path('/srv/downloads', 'guide.pdf'), {
+  assert.deepEqual(path('/srv/downloads', { query: { filename: 'guide.pdf' } }), {
     ok: true,
     path: '/srv/downloads/guide.pdf',
   })
-  assert.deepEqual(path('/srv/downloads', '../secret.txt'), { ok: false, path: null })
+  assert.deepEqual(path('/srv/downloads', { query: { filename: '../secret.txt' } }), { ok: false, path: null })
 })
 
 test('gives every Island 1 Quiz choice explanatory feedback', () => {

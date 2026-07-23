@@ -54,7 +54,9 @@ export function assertionMatches({ assertion, output, dataContract, args }) {
 
   return Object.entries(assertion).every(([resultPath, expected]) => {
     const path = resultPath.startsWith('result.') ? resultPath.slice('result.'.length) : resultPath
-    const actual = getPathValue(output, path)
+    const actual = resultPath === 'result'
+      ? output
+      : getPathValue(output, path)
     const resolvedExpected = isEqualsInputPathMatcher(expected)
       ? resolveInputPath(dataContract, args, expected.equalsInputPath)
       : expected
@@ -80,7 +82,7 @@ function validateAssertion(assertion, path, errors) {
   }
 
   for (const [resultPath, expected] of Object.entries(assertion)) {
-    if (!resultPath.startsWith('result.')) {
+    if (resultPath !== 'result' && !resultPath.startsWith('result.')) {
       errors.push(`${path}.${resultPath} must start with result.`)
     }
     if (isRecord(expected) && !isEqualsInputPathMatcher(expected)) {
@@ -128,8 +130,11 @@ export function validateDataContract(exercise, exercisePath = 'exercise') {
       if (!isText(field?.path) || !isText(field?.type) || !isText(field?.description)) {
         errors.push(`${fieldPath} requires path, type, and description`)
       }
-      if (isText(field?.path) && !field.path.startsWith(`${parameter?.name}.`)) {
-        errors.push(`${fieldPath}.path must start with ${parameter?.name}.`)
+      const belongsToParameter = field?.path === parameter?.name
+        || field?.path?.startsWith(`${parameter?.name}.`)
+        || field?.path?.startsWith(`${parameter?.name}[].`)
+      if (isText(field?.path) && !belongsToParameter) {
+        errors.push(`${fieldPath}.path must equal ${parameter?.name} or start with ${parameter?.name}.`)
       }
       if (fieldPaths.has(field?.path)) errors.push(`${fieldPath}.path must be unique`)
       if (isText(field?.path)) fieldPaths.add(field.path)
@@ -143,7 +148,7 @@ export function validateDataContract(exercise, exercisePath = 'exercise') {
   const returnFields = asArray(returns?.fields)
   if (returnFields.length === 0) errors.push(`${base}.returns.fields must not be empty`)
   returnFields.forEach((field, fieldIndex) => {
-    if (!isText(field?.path) || !field.path.startsWith('result.') || !isText(field?.type)) {
+    if (!isText(field?.path) || (field.path !== 'result' && !field.path.startsWith('result.')) || !isText(field?.type)) {
       errors.push(`${base}.returns.fields[${fieldIndex}] requires a result path and type`)
     }
   })
@@ -216,7 +221,8 @@ export function validateDataContract(exercise, exercisePath = 'exercise') {
   }
   vulnerableBehaviors.forEach((behavior, behaviorIndex) => {
     const path = `${base}.knownVulnerableBehaviors[${behaviorIndex}]`
-    if (!isText(behavior?.id) || !isText(behavior?.when) || !isRecord(behavior?.observedOutput)) {
+    const hasObservedOutput = Object.hasOwn(behavior ?? {}, 'observedOutput')
+    if (!isText(behavior?.id) || !isText(behavior?.when) || !hasObservedOutput) {
       errors.push(`${path} requires id, when, and observedOutput`)
     }
     if (!branchIds.has(behavior?.expectedBranchId)) {

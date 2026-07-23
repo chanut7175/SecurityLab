@@ -30,8 +30,8 @@ test('ships deny-by-default solutions for Access Control Labs', () => {
   assert.equal(canRead({ id: 'u1' }, documents[0]), true)
   assert.equal(canRead({ id: 'u2' }, documents[0]), false)
   assert.equal(canRead(null, documents[1]), true)
-  assert.deepEqual(getDocument({ id: 'u2' }, 'd1', documents), { status: 403, document: null })
-  assert.deepEqual(getDocument({ id: 'u1' }, 'missing', documents), { status: 404, document: null })
+  assert.deepEqual(getDocument({ userId: 'u2' }, { params: { documentId: 'd1' } }, documents), { status: 403, document: null })
+  assert.deepEqual(getDocument({ userId: 'u1' }, { params: { documentId: 'missing' } }, documents), { status: 404, document: null })
   assert.equal(hasPermission({ role: 'editor' }, 'edit'), true)
   assert.equal(hasPermission({ role: 'member' }, 'delete'), false)
   assert.equal(hasPermission({ role: 'root-from-request' }, 'delete'), false)
@@ -39,11 +39,12 @@ test('ships deny-by-default solutions for Access Control Labs', () => {
     { id: 1, tenantId: 't1' },
     { id: 2, tenantId: 't2' },
   ]), [{ id: 1, tenantId: 't1' }])
-  assert.deepEqual(writable({ role: 'member' }, { displayName: 'Nut', bio: 'Hi', role: 'admin' }), {
+  assert.deepEqual(writable({ role: 'member' }, { role: 'member' }, { body: { displayName: 'Nut', bio: 'Hi', role: 'admin' } }), {
     displayName: 'Nut',
     bio: 'Hi',
+    role: 'member',
   })
-  assert.deepEqual(writable({ role: 'admin' }, { displayName: 'Nut', bio: 'Hi', role: 'editor' }), {
+  assert.deepEqual(writable({ role: 'member' }, { role: 'admin' }, { body: { displayName: 'Nut', bio: 'Hi', role: 'editor' } }), {
     displayName: 'Nut',
     bio: 'Hi',
     role: 'editor',

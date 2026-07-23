@@ -27,17 +27,17 @@ test('ships secure official solutions for Authentication Labs', () => {
 
   assert.equal(verify({ algorithm: 'scrypt', digest: 'abc123' }, 'abc123'), true)
   assert.equal(verify({ algorithm: 'md5', digest: 'abc123' }, 'abc123'), false)
-  assert.deepEqual(response(false, false), {
+  assert.deepEqual(response({ status: 'user-not-found' }), {
     ok: false,
     status: 401,
     message: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
   })
-  assert.deepEqual(response(true, false), response(false, false))
-  assert.deepEqual(limit({ attempts: 5, windowStartedAt: 1000 }, 2000), {
+  assert.deepEqual(response({ status: 'password-wrong' }), response({ status: 'user-not-found' }))
+  assert.deepEqual(limit({ failedAttempts: 5, maxAttempts: 5, windowStartedAt: 1000, windowMs: 300000 }, 2000), {
     allowed: false,
     retryAfterMs: 299000,
   })
-  assert.deepEqual(limit({ attempts: 5, windowStartedAt: 1000 }, 301000), {
+  assert.deepEqual(limit({ failedAttempts: 5, maxAttempts: 5, windowStartedAt: 1000, windowMs: 300000 }, 301000), {
     allowed: true,
     retryAfterMs: 0,
   })
@@ -49,13 +49,13 @@ test('ships secure official solutions for Authentication Labs', () => {
     authenticated: true,
     sessionState: 'active',
   })
-  assert.deepEqual(reset({ purpose: 'password_reset', used: false, expiresAt: 5000 }, 4000), {
+  assert.deepEqual(reset({ purpose: 'password-reset', used: false, expiresAt: 5000 }, 4000), {
     ok: true,
-    token: { purpose: 'password_reset', used: true, expiresAt: 5000 },
+    token: { purpose: 'password-reset', used: true, expiresAt: 5000 },
   })
-  assert.deepEqual(reset({ purpose: 'password_reset', used: false, expiresAt: 5000 }, 5000), {
+  assert.deepEqual(reset({ purpose: 'password-reset', used: false, expiresAt: 5000 }, 5000), {
     ok: false,
-    token: { purpose: 'password_reset', used: false, expiresAt: 5000 },
+    token: { purpose: 'password-reset', used: false, expiresAt: 5000 },
   })
 })
 

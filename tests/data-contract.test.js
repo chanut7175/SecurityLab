@@ -211,3 +211,79 @@ test('buildContractViewModel returns highlighted UI-neutral data without mutatio
   })
   assert.deepEqual(contract, before)
 })
+
+test('accepts a primitive parameter represented by its root path', () => {
+  const exercise = createExercise()
+  exercise.dataContract.parameters = [{
+    name: 'now',
+    type: 'number',
+    source: 'Server clock',
+    fields: [{
+      path: 'now',
+      type: 'number',
+      required: true,
+      example: 1700,
+      description: 'เวลาปัจจุบันจาก Server',
+    }],
+  }]
+  exercise.dataContract.examples[0].args = [1700]
+  exercise.tests.forEach((testCase) => {
+    testCase.args = [1700]
+  })
+  exercise.dataContract.requiredPaths = []
+  exercise.editableRegions[0].requiredPaths = []
+
+  assert.deepEqual(validateDataContract(exercise, 'exercise'), [])
+})
+
+test('supports an exact result assertion for primitive return values', () => {
+  const exercise = createExercise()
+  exercise.dataContract.branches[0].expected = { result: true }
+  exercise.dataContract.branches[1].expected = { result: false }
+  exercise.dataContract.returns = {
+    type: 'boolean',
+    displayShape: 'true | false',
+    fields: [{ path: 'result', type: 'boolean' }],
+  }
+  exercise.tests[0].expected = true
+  exercise.tests[1].expected = false
+  exercise.dataContract.examples[0].output = true
+
+  assert.deepEqual(validateDataContract(exercise, 'exercise'), [])
+  assert.equal(assertionMatches({ assertion: { result: false }, output: false }), true)
+})
+
+test('allows primitive observed output when the mission returns a primitive', () => {
+  const exercise = createExercise()
+  exercise.dataContract.knownVulnerableBehaviors[0].observedOutput = false
+
+  assert.deepEqual(validateDataContract(exercise, 'exercise'), [])
+})
+
+test('accepts declared fields for array item paths', () => {
+  const exercise = createExercise()
+  exercise.dataContract.parameters = [{
+    name: 'documents',
+    type: 'array',
+    source: 'Server records',
+    fields: [{
+      path: 'documents[].ownerId',
+      type: 'string',
+      required: true,
+      example: 'u1',
+      description: 'เจ้าของ Document แต่ละรายการ',
+    }],
+  }]
+  exercise.dataContract.examples[0].args = [[{ ownerId: 'u1' }]]
+  exercise.tests.forEach((testCase) => {
+    testCase.args = [[{ ownerId: 'u1' }]]
+  })
+  exercise.dataContract.requiredPaths = [{
+    path: 'documents[].ownerId',
+    editIds: ['profile-validity'],
+    reason: 'ตรวจ ownership',
+  }]
+  exercise.editableRegions[0].requiredPaths = ['documents[].ownerId']
+
+  assert.deepEqual(validateDataContract(exercise, 'exercise'), [])
+})

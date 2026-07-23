@@ -1,3 +1,5 @@
+import { withProgressiveMission } from './progressive-missions.js'
+
 export function quizQuestion(id, prompt, correct, distractors, explanation) {
   return {
     id,
@@ -63,28 +65,36 @@ function beginnerHints(config) {
   ]
 }
 
-export function labExercise(config) {  return {
-    id: config.id,
-    title: config.title,
-    difficulty: config.difficulty,
-    example: config.example === true,
-    layer: config.layer,
-    concept: config.concept,
-    story: config.story,
-    objective: config.objective,
-    functionName: config.functionName,
-    starterCode: config.starterCode,
-    solution: config.solution,
-    explanation: config.explanation,
-    syntax: config.syntax,
-    hints: beginnerHints(config),
-    tests: config.tests,
-    learningContract: config.learningContract,
+export function labExercise(config) {
+  const mission = withProgressiveMission(config)
+
+  return {
+    id: mission.id,
+    title: mission.title,
+    difficulty: mission.difficulty,
+    example: mission.example === true,
+    layer: mission.layer,
+    concept: mission.concept,
+    story: mission.story,
+    objective: mission.objective,
+    functionName: mission.functionName,
+    starterCode: mission.starterCode,
+    solution: mission.solution,
+    explanation: mission.explanation,
+    syntax: mission.syntax,
+    hints: beginnerHints(mission),
+    tests: mission.tests,
+    learningContract: mission.learningContract,
+    progressionLevel: mission.progressionLevel,
+    progressionRationale: mission.progressionRationale,
+    editableRegions: mission.editableRegions,
+    dataContract: mission.dataContract,
     guide: {
-      mode: config.example ? 'walkthrough' : 'practice',
-      beforeYouCode: config.beforeYouCode,
-      steps: beginnerGuideSteps(config),
+      mode: mission.example ? 'walkthrough' : 'practice',
+      beforeYouCode: mission.beforeYouCode,
+      steps: beginnerGuideSteps(mission),
     },
-    simulation: config.simulation,  }
+    simulation: mission.simulation,
+  }
 }
 
