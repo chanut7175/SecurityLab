@@ -1,7 +1,7 @@
 # Progressive Practice & Data Contract Design
 
 วันที่: 2026-07-23
-สถานะ: Approved design — ตรวจความสอดคล้องภายในแล้ว รอผู้ใช้ยืนยันฉบับแก้ไข
+สถานะ: Approved and user-confirmed — พร้อมแตกเป็น implementation plan
 ขอบเขต: Coding Lab 25 ข้อใน 5 เกาะ ไม่รวม Final Boss
 
 ## 1. เป้าหมาย
