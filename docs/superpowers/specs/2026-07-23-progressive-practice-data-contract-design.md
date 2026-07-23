@@ -47,6 +47,7 @@
 
 ```js
 dataContract: {
+  schemaVersion: 1,
   functionSignature: 'validateProfileRequest(input)',
   parameters: [
     {
@@ -139,11 +140,17 @@ dataContract: {
 }
 ```
 
-### 4.1 Structured Returns
+### 4.1 Schema Version
+
+`schemaVersion` เป็น required positive integer และเวอร์ชันแรกต้องมีค่า `1` Validator ต้องปฏิเสธ contract ที่ไม่มี version หรือใช้ version ที่ระบบยังไม่รองรับ โดยไม่ fallback หรือเดา migration ให้อัตโนมัติ
+
+เมื่อ schema เปลี่ยนในอนาคต ต้องเพิ่ม version และ migration ที่ระบุ source/target version ชัดเจน ส่วน validator และ Contract view model ต้องรับเฉพาะ version ที่ประกาศว่ารองรับ
+
+### 4.2 Structured Returns
 
 `returns` ไม่ใช้ข้อความอย่างเดียว ต้องมี `type`, `fields` และ `displayShape` เพื่อให้ validator และ UI ใช้ข้อมูลเดียวกัน ข้อมูล nested ใช้ path เต็มเพื่อไม่ให้ผู้เรียนเดาว่า field อยู่ระดับใด
 
-### 4.2 Multiple Parameters
+### 4.3 Multiple Parameters
 
 `parameters` เป็น array และ `examples[].args` เรียงตรงกับ function signature จึงรองรับ Mission เช่น:
 
@@ -153,7 +160,7 @@ canReadDocument(user, document)
 
 Data Contract ต้องแยก `user.id` และ `document.ownerId` พร้อม source และ type ของแต่ละ parameter
 
-### 4.3 Required Paths
+### 4.4 Required Paths
 
 `requiredPaths` ไฮไลต์เฉพาะ property ที่เกี่ยวกับ editable region โดยตรง แต่ fields อื่นยังแสดงเป็น Available Data ได้ ทุก required path ต้อง:
 
@@ -163,7 +170,7 @@ Data Contract ต้องแยก `user.id` และ `document.ownerId` พ�
 - ปรากฏใน secure solution ของ editable region นั้น
 - ไม่บังคับ dynamic property access
 
-### 4.4 Positional Examples
+### 4.5 Positional Examples
 
 `examples[].args` เป็น positional arguments สำหรับ runner เท่านั้น ลำดับต้องตรงกับ `parameters` และ validator ต้อง enforce:
 
@@ -173,7 +180,7 @@ example.args.length === dataContract.parameters.length
 
 Parameter metadata อยู่ใน `parameters` ส่วนค่าตัวอย่างอยู่ใน `examples[].args` ห้ามใช้ object map ตามชื่อ parameter ปะปนกับ positional format
 
-### 4.5 Expected Branches และ Known Vulnerabilities
+### 4.6 Expected Branches และ Known Vulnerabilities
 
 `branches` เก็บเฉพาะ behavior ที่ secure Solution ต้องรองรับ แต่ละ branch ต้องมี structured `expected` สำหรับ assertion ส่วน `displayShape` มีไว้แสดงให้ผู้เรียนอ่านเท่านั้นและห้ามใช้เป็น source of truth ของ test
 
@@ -200,6 +207,10 @@ Structured assertion รุ่นแรกยอมรับ:
 `knownVulnerableBehaviors[].caseIds` ต้องอ้าง simulation case ที่มีอยู่จริง ส่วน `observedOutput` เป็น partial raw return object ที่ Starter ต้องแสดงใน case เหล่านั้น ไม่ใช่ path assertion map แบบ `branches[].expected` Validator ใช้ deep partial comparison สำหรับ `observedOutput` เท่านั้น
 
 ดังนั้น source of truth แบ่งหน้าที่ชัดเจน: `branches[].expected` ตรวจ policy invariant, `exercise.tests[].expected` ตรวจ full output ของแต่ละ case และ `knownVulnerableBehaviors[].observedOutput` ยืนยันช่องโหว่ของ Starter
+
+`exercise.tests[].expected` ต้องสอดคล้องกับ `expectedBranchId` และต้องไม่ขัดกับ `branches[].expected` Validator ต้อง resolve branch path assertions กับ positional `args` และ full case output แล้วปฏิเสธ schema ทันทีเมื่อพบ conflict เช่น case ที่อ้าง `rejected` ห้ามมี `expected.ok: true` หาก branch กำหนด `'result.ok': false`
+
+สำหรับ `equalsInputPath` Validator ต้อง resolve input path จาก `exercise.tests[].args` ตาม parameter order แล้วตรวจว่าค่าใน full case output ตรงกับค่านั้น
 
 ## 5. Shared Contract View Model
 
@@ -513,26 +524,28 @@ CORS prefill allowed/denied header shapes และ Explain Box ต้องร�
 
 เพิ่ม automated coverage ต่อไปนี้:
 
-1. มี Data Contract ที่ valid ครบ 25 Missions
-2. function signature และ parameter order ตรงกับ Starter, Solution และ examples
-3. structured returns, branch assertions และ known vulnerable behaviors ครบ
-4. `examples[].args` เป็น positional และมีจำนวนเท่ากับ parameters
-5. simulation case IDs ไม่ซ้ำ, มี expected branch และถูกอ้างโดย known vulnerabilities อย่างถูกต้อง
-6. required paths อ้าง field และ edit ID ที่มีอยู่จริง
-7. Full Panel, Sticky Dock และ Mobile Sheet ใช้ Contract view model เดียวกัน
-8. Guided มี 1 TODO โดยไม่มี exception; Practice อยู่ใน guidance หรือมี valid `progressionRationale`
-9. Starter compile และ execute ทุก simulation case โดยไม่ crash
-10. Starter มี observable unsafe result อย่างน้อยหนึ่งกรณีที่ตรงกับ known vulnerable behavior
-11. Solution ทำให้ทุก case ไปยัง expected branch และผ่าน Security tests ทั้งหมด
-12. Semantic AST diff เปลี่ยนเฉพาะ editable regions
-13. TODO ทั้งหมดใน Mission สนับสนุน Security decision เดียว
-14. Explain Box ครอบคลุม syntax ที่ learner ต้องพิมพ์
-15. Unknown dot/literal-bracket path แสดง diagnostic ตาม direct/intermediate behavior
-16. Dynamic property access ใช้ behavior ตามหัวข้อ 9
-17. Sticky behavior, dialog focus trap, Escape, backdrop, focus restore และ body cleanup ผ่าน tests
-18. Light/Night และ viewport 390×844 ไม่มี horizontal page overflow
-19. Beginner-agent audit แบบ read-only ผ่าน 25/25
-20. Full tests, ESLint, production build และ `git diff --check` ผ่าน
+1. มี Data Contract `schemaVersion: 1` ที่ valid ครบ 25 Missions
+2. Validator ปฏิเสธ missing/unsupported schema version โดยไม่ fallback
+3. function signature และ parameter order ตรงกับ Starter, Solution และ examples
+4. structured returns, branch assertions และ known vulnerable behaviors ครบ
+5. `exercise.tests[].expected` สอดคล้องกับ expected branch invariants และ input reference matchers
+6. `examples[].args` เป็น positional และมีจำนวนเท่ากับ parameters
+7. simulation case IDs ไม่ซ้ำ, มี expected branch และถูกอ้างโดย known vulnerabilities อย่างถูกต้อง
+8. required paths อ้าง field และ edit ID ที่มีอยู่จริง
+9. Full Panel, Sticky Dock และ Mobile Sheet ใช้ Contract view model เดียวกัน
+10. Guided มี 1 TODO โดยไม่มี exception; Practice อยู่ใน guidance หรือมี valid `progressionRationale`
+11. Starter compile และ execute ทุก simulation case โดยไม่ crash
+12. Starter มี observable unsafe result อย่างน้อยหนึ่งกรณีที่ตรงกับ known vulnerable behavior
+13. Solution ทำให้ทุก case ไปยัง expected branch และผ่าน Security tests ทั้งหมด
+14. Semantic AST diff เปลี่ยนเฉพาะ editable regions
+15. TODO ทั้งหมดใน Mission สนับสนุน Security decision เดียว
+16. Explain Box ครอบคลุม syntax ที่ learner ต้องพิมพ์
+17. Unknown dot/literal-bracket path แสดง diagnostic ตาม direct/intermediate behavior
+18. Dynamic property access ใช้ behavior ตามหัวข้อ 9
+19. Sticky behavior, dialog focus trap, Escape, backdrop, focus restore และ body cleanup ผ่าน tests
+20. Light/Night และ viewport 390×844 ไม่มี horizontal page overflow
+21. Beginner-agent audit แบบ read-only ผ่าน 25/25
+22. Full tests, ESLint, production build และ `git diff --check` ผ่าน
 
 ## 14. Migration Strategy
 
