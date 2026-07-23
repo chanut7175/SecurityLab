@@ -24,54 +24,54 @@ test('defines Secure Configuration and separates CSP from CORS', () => {
 test('ships secure configuration solutions without secret or error leakage', () => {
   const [secret, errorResponse, audit, headers, cors] = secureConfigurationIsland.exercises.map(solutionFor)
 
-  assert.deepEqual(secret({ SESSION_SECRET: 'mock-secret' }, 'SESSION_SECRET'), { ok: true, value: 'mock-secret' })
-  assert.deepEqual(secret({ HARDCODED_PASSWORD: 'bad' }, 'HARDCODED_PASSWORD'), { ok: false, error: 'CONFIG_MISSING' })
+  assert.deepEqual(secret({ SESSION_SECRET: 'mock-secret' }, { query: { name: 'SESSION_SECRET' } }), { ok: true, value: 'mock-secret' })
+  assert.deepEqual(secret({ HARDCODED_PASSWORD: 'bad' }, { query: { name: 'HARDCODED_PASSWORD' } }), { ok: false, error: 'CONFIG_MISSING' })
   assert.deepEqual(errorResponse({ code: 'DB_DOWN', message: 'password=secret', stack: 'C:/internal/app.js' }), {
     status: 500,
     code: 'INTERNAL_ERROR',
     message: 'เกิดข้อผิดพลาด กรุณาลองใหม่',
   })
-  assert.deepEqual(audit({
+  assert.deepEqual(audit({ userId: 'u1' }, {
     time: 1000,
-    actor: 'u1',
     action: 'login',
     resource: 'account',
     outcome: 'denied',
-    details: { email: 'nut@example.com', password: 'secret', nested: { token: 'abc' } },
+    path: '/login',
+    body: { actor: 'attacker', email: 'nut@example.com', password: 'secret', token: 'abc' },
   }), {
     time: 1000,
     actor: 'u1',
     action: 'login',
     resource: 'account',
     outcome: 'denied',
-    details: { email: 'nut@example.com' },
+    details: { email: 'nut@example.com', path: '/login' },
   })
-  assert.deepEqual(audit({
+  assert.deepEqual(audit({ userId: 'u2' }, {
     time: 2,
-    actor: 'u2',
     action: 'view',
     resource: 'doc',
     outcome: 'allowed',
-    details: { authorization: 'Bearer abc', path: '/docs/1' },
+    path: '/docs/1',
+    body: { actor: 'u9', email: 'reader@example.com', token: 'Bearer abc' },
   }), {
     time: 2,
     actor: 'u2',
     action: 'view',
     resource: 'doc',
     outcome: 'allowed',
-    details: { path: '/docs/1' },
+    details: { email: 'reader@example.com', path: '/docs/1' },
   })
-  assert.deepEqual(headers('abc123'), {
+  assert.deepEqual(headers({ cspNonce: 'abc123' }), {
     'Content-Security-Policy': "default-src 'self'; script-src 'self' 'nonce-abc123'; object-src 'none'; base-uri 'self'",
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
   })
-  assert.deepEqual(cors('https://learn.example', ['https://learn.example']), {
+  assert.deepEqual(cors({ headers: { origin: 'https://learn.example' } }, ['https://learn.example']), {
     allowed: true,
     headers: { 'Access-Control-Allow-Origin': 'https://learn.example', Vary: 'Origin' },
   })
-  assert.deepEqual(cors('https://evil.example', ['https://learn.example']), { allowed: false, headers: {} })
+  assert.deepEqual(cors({ headers: { origin: 'https://evil.example' } }, ['https://learn.example']), { allowed: false, headers: {} })
 })
 
 test('keeps every Secure Configuration mission focused on a beginner Security decision', () => {

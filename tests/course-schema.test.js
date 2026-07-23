@@ -6,6 +6,7 @@ import {
   getQuizQuestionIds,
   validateCourse,
 } from '../src/data/course-schema.js'
+import { labs } from '../src/data/course.js'
 
 const validQuestion = {
   id: 'quiz-1-1',
@@ -65,19 +66,7 @@ const validIsland = {
 }
 
 function createValidCourse() {
-  return Array.from({ length: 5 }, (_, index) => ({
-    ...validIsland,
-    id: `island-${index + 1}`,
-    number: index + 1,
-    quiz: validIsland.quiz.map((question, questionIndex) => ({
-      ...question,
-      id: `quiz-${index + 1}-${questionIndex + 1}`,
-    })),
-    exercises: validIsland.exercises.map((lab, labIndex) => ({
-      ...lab,
-      id: `lab-${index + 1}-${labIndex + 1}`,
-    })),
-  }))
+  return structuredClone(labs)
 }
 
 test('accepts five complete islands and returns canonical IDs', () => {
@@ -124,7 +113,7 @@ test('rejects incomplete beginner learning contracts', () => {
   delete missingDecision[0].exercises[0].learningContract.securityDecision
 
   const tooManyEdits = createValidCourse()
-  tooManyEdits[0].exercises[0].learningContract.editablePoints = 3
+  tooManyEdits[0].exercises[0].learningContract.editablePoints = 5
 
   const unsupportedCompleteness = createValidCourse()
   unsupportedCompleteness[0].exercises[0].learningContract.starterCompleteness = 'advanced'
@@ -146,5 +135,29 @@ test('validates data contracts on exercises that have migrated', () => {
 
   assert.ok(validateCourse(islands).some(
     (error) => error.includes('unsupported schemaVersion 2'),
+  ))
+})
+
+test('requires a versioned data contract on every exercise', () => {
+  const islands = createValidCourse()
+  delete islands[0].exercises[0].dataContract
+
+  assert.ok(validateCourse(islands).some(
+    (error) => error.includes('dataContract is required'),
+  ))
+})
+
+test('enforces the five-step progression and marker counts', () => {
+  const wrongLevel = createValidCourse()
+  wrongLevel[0].exercises[1].progressionLevel = 'guided'
+
+  const wrongCount = createValidCourse()
+  wrongCount[0].exercises[4].learningContract.editablePoints = 2
+
+  assert.ok(validateCourse(wrongLevel).some(
+    (error) => error.includes('progressionLevel must be supported'),
+  ))
+  assert.ok(validateCourse(wrongCount).some(
+    (error) => error.includes('editablePoints must equal'),
   ))
 })

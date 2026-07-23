@@ -3,10 +3,18 @@ import { validateDataContract } from './data-contract.js'
 function isText(value) {
   return typeof value === 'string' && value.trim().length > 0
 }
-
 function asArray(value) {
+
   return Array.isArray(value) ? value : []
 }
+
+const PROGRESSION = [
+  { level: 'guided', min: 1, max: 1 },
+  { level: 'supported', min: 1, max: 2 },
+  { level: 'applied', min: 2, max: 2 },
+  { level: 'combined', min: 2, max: 3 },
+  { level: 'independent', min: 3, max: 4 },
+]
 
 export function getQuizQuestionIds(islands) {
   return asArray(islands)
@@ -71,7 +79,7 @@ function validateQuiz(island, path, errors) {
   })
 }
 
-function validateLearningContract(exercise, path, errors) {
+function validateLearningContract(exercise, exerciseIndex, path, errors) {
   const contract = exercise?.learningContract
   if (!contract || typeof contract !== 'object') {
     errors.push(`${path}.learningContract is required`)
@@ -84,11 +92,37 @@ function validateLearningContract(exercise, path, errors) {
     }
   }
 
-  if (![1, 2].includes(contract.editablePoints)) {
-    errors.push(`${path}.learningContract.editablePoints must be 1 or 2`)
+  const progression = PROGRESSION[exerciseIndex]
+  if (exercise?.progressionLevel !== progression?.level) {
+    errors.push(`${path}.progressionLevel must be ${progression?.level}`)
   }
-  if (!['guided', 'practice'].includes(contract.starterCompleteness)) {
-    errors.push(`${path}.learningContract.starterCompleteness must be guided or practice`)
+
+  const markerIds = [...String(exercise?.starterCode ?? '').matchAll(/\/\/\s*TODO\(([^)]+)\):/g)]
+    .map((match) => match[1])
+  const editableRegions = asArray(exercise?.editableRegions)
+  if (!Number.isInteger(contract.editablePoints) || contract.editablePoints < 1 || contract.editablePoints > 4) {
+    errors.push(`${path}.learningContract.editablePoints must be an integer from 1 to 4`)
+  }
+  if (contract.editablePoints !== markerIds.length || contract.editablePoints !== editableRegions.length) {
+    errors.push(`${path}.learningContract.editablePoints must equal TODO markers and editable regions`)
+  }
+  if (new Set(markerIds).size !== markerIds.length) {
+    errors.push(`${path}.starterCode TODO marker IDs must be unique`)
+  }
+  if (markerIds.some((id, index) => editableRegions[index]?.id !== id)) {
+    errors.push(`${path}.editableRegions must follow stable TODO marker IDs`)
+  }
+
+  const insideGuidance = markerIds.length >= progression.min && markerIds.length <= progression.max
+  if (!insideGuidance) {
+    const rationale = exercise?.progressionRationale
+    if (progression.level === 'guided' || !isText(rationale?.securityReason) || rationale?.singleDecision !== true) {
+      errors.push(`${path}.progression edits must stay in guidance or include a single-decision security rationale`)
+    }
+  }
+  const expectedCompleteness = exerciseIndex === 0 ? 'guided' : 'practice'
+  if (contract.starterCompleteness !== expectedCompleteness) {
+    errors.push(`${path}.learningContract.starterCompleteness must be ${expectedCompleteness}`)
   }
   if (asArray(contract.introducedSyntax).length === 0 || !contract.introducedSyntax.every(isText)) {
     errors.push(`${path}.learningContract.introducedSyntax must contain syntax labels`)
@@ -116,10 +150,8 @@ function validateLabs(island, path, errors) {
     if (!exercise?.simulation || !Array.isArray(preview?.args) || !Object.hasOwn(preview, 'expected')) {
       errors.push(`${exercisePath}.simulation.preview requires args and expected`)
     }
-    validateLearningContract(exercise, exercisePath, errors)
-    if (exercise?.dataContract) {
-      errors.push(...validateDataContract(exercise, exercisePath))
-    }
+    validateLearningContract(exercise, exerciseIndex, exercisePath, errors)
+    errors.push(...validateDataContract(exercise, exercisePath))
   })
 }
 

@@ -23,20 +23,17 @@ test('ships secure Session, Cookie & CSRF solutions', () => {
 
   assert.deepEqual(cookie(true), { httpOnly: true, secure: true, sameSite: 'Lax', path: '/' })
   assert.deepEqual(cookie(false), { httpOnly: true, secure: false, sameSite: 'Lax', path: '/' })
-  assert.equal(rotate('login'), true)
-  assert.equal(rotate('page_view'), false)
+  assert.deepEqual(rotate({ event: 'login' }, 'old', 'new'), { rotated: true, sessionId: 'new' })
+  assert.deepEqual(rotate({ event: 'page-view' }, 'old', 'new'), { rotated: false, sessionId: 'old' })
   assert.equal(active({ authenticated: true, revoked: false, idleExpiresAt: 5000, absoluteExpiresAt: 9000 }, 4000), true)
   assert.equal(active({ authenticated: true, revoked: false, idleExpiresAt: 5000, absoluteExpiresAt: 9000 }, 5000), false)
-  assert.equal(csrf({ method: 'GET', cookieAuthenticated: true }), true)
-  assert.equal(csrf({ method: 'POST', cookieAuthenticated: true, headerToken: 'abc', sessionToken: 'abc' }), true)
-  assert.equal(csrf({ method: 'POST', cookieAuthenticated: true, headerToken: 'wrong', sessionToken: 'abc' }), false)
-  assert.deepEqual(revoke({ authenticated: true, sessionId: 's1', user: { id: 'u1' }, idleExpiresAt: 5000, absoluteExpiresAt: 9000 }), {
-    authenticated: false,
+  assert.equal(csrf({ method: 'GET', cookieAuthenticated: true }, {}), true)
+  assert.equal(csrf({ method: 'POST', cookieAuthenticated: true, headerToken: 'abc' }, { csrfToken: 'abc' }), true)
+  assert.equal(csrf({ method: 'POST', cookieAuthenticated: true, headerToken: 'wrong' }, { csrfToken: 'abc' }), false)
+  assert.deepEqual(revoke({ sessionId: 's1', user: { id: 'u1' } }), {
     revoked: true,
     sessionId: null,
     user: null,
-    idleExpiresAt: 0,
-    absoluteExpiresAt: 0,
   })
 })
 

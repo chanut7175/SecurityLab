@@ -33,8 +33,8 @@ test('labels syntax help as the beginner Explain Box', () => {
 test('documents every typed operator flagged by the beginner audit', () => {
   const requiredSyntax = {
     'input-5-path': ['&&', 'filename.length > 0'],
-    'auth-4-mfa': ['===', '&&', '!=='],
-    'access-4-tenant': ['Array.filter()', '=>', '==='],
+    'auth-4-mfa': ['account.mfaVerified', '&&', '||'],
+    'access-4-tenant': ['Array.filter()', 'function callback', '==='],
   }
   const exercises = labs.flatMap((lab) => lab.exercises)
 
