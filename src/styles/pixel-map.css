@@ -41,6 +41,10 @@
 .mission-skills { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0; }
 .mission-skills span { padding: 5px 7px; border: 2px solid var(--pixel-border); background: var(--pixel-page); font-size: 14px; }
 .enter-mission { width: 100%; color: var(--pixel-on-bright); background: var(--pixel-accent); }
+.enter-mission:enabled:hover {
+  color: var(--pixel-button-primary-hover-ink);
+  background: var(--pixel-button-primary-hover-surface);
+}
 .trainer-status { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
 .trainer-status h2 { grid-column: 1 / -1; }
 .trainer-status .byte-guardian { width: 82px; height: 82px; }
@@ -60,6 +64,11 @@
   .mobile-quest-path button.is-selected { color: var(--pixel-on-bright); background: var(--pixel-warning); box-shadow: 3px 3px 0 var(--pixel-shadow); }
   .mobile-quest-path button.is-selected small { color: var(--pixel-on-bright); }
   .mobile-quest-path button.is-selected > span { color: var(--pixel-ink); }
+  .mobile-quest-path button.is-selected:enabled:hover {
+    color: var(--pixel-button-selected-hover-ink);
+    background: var(--pixel-button-selected-hover-surface);
+  }
+  .mobile-quest-path button.is-selected:enabled:hover :where(span, small) { color: currentColor; }
   .mobile-quest-path button > span { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--pixel-border); background: var(--pixel-page); font-family: var(--pixel-font); }
   .mobile-quest-path small { color: var(--pixel-muted); font-size: 14px; }
   .mobile-quest-path .boss-path { background: color-mix(in srgb, var(--pixel-danger) 25%, var(--pixel-elevated)); }

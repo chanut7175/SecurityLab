@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { finalProject, glossary, labs } from './data/course'
+import { createExerciseIndex, resolveRelatedLab } from './data/glossary-navigation'
 import { courseGuides } from './data/course-guides'
 import { buildContractViewModel } from './data/data-contract'
 import { diagnoseContractPaths } from './contract-diagnostics'
@@ -44,13 +45,14 @@ function Dashboard({ progress, openIsland, openProject }) {
 
   return <WorldMap labs={labs} progress={progress} selectedId={selectedMissionId} onSelect={setSelectedMissionId} onEnterIsland={openIsland} onEnterProject={openProject} />
 }
-function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, onNext, project = false }) {
+function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, onNext, onOpenGlossary, project = false }) {
   const [code, setCode] = useState(() => readDraft(challenge.id) ?? challenge.starterCode)
   const [result, setResult] = useState(null)
   const [running, setRunning] = useState(false)
   const [solutionOpen, setSolutionOpen] = useState(Boolean(challenge.example))
   const [hintIndex, setHintIndex] = useState(-1)
   const [contractSheetOpen, setContractSheetOpen] = useState(false)
+  const [editorExpanded, setEditorExpanded] = useState(false)
   const contractTriggerRef = useRef(null)
   const lineCount = code.split('\n').length
   const contractViewModel = useMemo(
@@ -96,20 +98,6 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
     }
   }
 
-  function handleEditorKeyDown(event) {
-    if (event.key !== 'Tab') return
-    event.preventDefault()
-    const start = event.currentTarget.selectionStart
-    const end = event.currentTarget.selectionEnd
-    const nextCode = code.slice(0, start) + '  ' + code.slice(end)
-    const editor = event.currentTarget
-    updateCode(nextCode)
-    window.requestAnimationFrame(() => {
-      editor.selectionStart = start + 2
-      editor.selectionEnd = start + 2
-    })
-  }
-
   function showNextHint() {
     setHintIndex((current) => Math.min(current + 1, challenge.hints.length - 1))
   }
@@ -130,6 +118,19 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
         </div>
         <div className="syntax-grid">{challenge.syntax.map(([syntax, description]) => <article key={syntax}><code>{syntax}</code><p>{description}</p></article>)}</div>
       </section>
+      {!project && challenge.relatedTerms.length > 0 && (
+        <section className="related-terms" aria-labelledby={'related-terms-' + challenge.id}>
+          <div>
+            <strong id={'related-terms-' + challenge.id}>Related Terms</strong>
+            <small>คำศัพท์ที่เกี่ยวข้องกับภารกิจนี้</small>
+          </div>
+          <div className="related-term-list">
+            {challenge.relatedTerms.map((term) => (
+              <button className="related-term-button" key={term} type="button" onClick={() => onOpenGlossary(term)}>{term} →</button>
+            ))}
+          </div>
+        </section>
+      )}
       {contractViewModel && <AvailableDataDock
         model={contractViewModel}
         triggerRef={contractTriggerRef}
@@ -141,8 +142,18 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
         triggerRef={contractTriggerRef}
         onClose={closeContractSheet}
       />}
-      <div className="battle-workbench">
-        <CodeBattleConsole code={code} lineCount={lineCount} running={running} project={project} onCodeChange={(event) => updateCode(event.target.value)} onKeyDown={handleEditorKeyDown} onRun={compileAndTest} onReset={resetCode} />
+      <div className={'battle-workbench ' + (editorExpanded ? 'battle-workbench--editor-expanded' : '')}>
+        <CodeBattleConsole
+          code={code}
+          lineCount={lineCount}
+          running={running}
+          project={project}
+          expanded={editorExpanded}
+          onCodeChange={updateCode}
+          onToggleExpanded={() => setEditorExpanded((current) => !current)}
+          onRun={compileAndTest}
+          onReset={resetCode}
+        />
         <BattleLog result={result} running={running} formatOutput={formatOutput} />
       </div>
       {result?.passed && <section className="victory-banner" role="status"><span aria-hidden="true">✦</span><div><strong>{UI_COPY.missionCleared}</strong><h2>{UI_COPY.testsPassed}</h2><p>{getVictoryFeedback(result.newlyCompleted, project)}</p></div>{onNext && <button type="button" onClick={onNext}>{UI_COPY.nextMission} →</button>}</section>}
@@ -152,7 +163,7 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
     </div>
   )
 }
-function LabPage({ labIndex, exerciseIndex, completed, selectExercise, completeChallenge, goBack, goNextLab }) {
+function LabPage({ labIndex, exerciseIndex, completed, selectExercise, completeChallenge, goBack, goNextLab, onOpenGlossary }) {
   const lab = labs[labIndex]
   const challenge = lab.exercises[exerciseIndex]
   function nextChallenge() {
@@ -163,7 +174,7 @@ function LabPage({ labIndex, exerciseIndex, completed, selectExercise, completeC
   return (
     <>
       <QuestHeader lab={lab} exerciseIndex={exerciseIndex} completed={completed} selectExercise={selectExercise} onBack={goBack} />
-      <ChallengeWorkspace key={challenge.id} challenge={challenge} accent={lab.color} isComplete={completed.has(challenge.id)} completeChallenge={completeChallenge} onNext={nextChallenge} />
+      <ChallengeWorkspace key={challenge.id} challenge={challenge} accent={lab.color} isComplete={completed.has(challenge.id)} completeChallenge={completeChallenge} onNext={nextChallenge} onOpenGlossary={onOpenGlossary} />
     </>
   )
 }
@@ -185,9 +196,27 @@ function ProjectPage({ completed, completeChallenge, goBack }) {
   )
 }
 
-function GlossaryPage({ goBack }) {
-  const [query, setQuery] = useState('')
-  const filtered = glossary.filter(([term, definition]) => (term + ' ' + definition).toLowerCase().includes(query.toLowerCase()))
+function GlossaryPage({ exerciseIndex, goBack, onOpenRelatedLab, onSelectTerm, selectedTerm = '' }) {
+  const [query, setQuery] = useState(selectedTerm)
+  const selectedHeadingRef = useRef(null)
+  const normalizedQuery = query.trim().toLowerCase()
+  const filtered = glossary.filter((entry) => [
+    entry.term,
+    entry.explanation,
+    entry.example,
+    entry.difficulty,
+    entry.firstAppears,
+    ...entry.relatedTerms,
+  ].join(' ').toLowerCase().includes(normalizedQuery))
+  useEffect(() => {
+    if (selectedTerm) selectedHeadingRef.current?.focus()
+  }, [selectedTerm])
+
+  function selectRelatedTerm(term) {
+    setQuery(term)
+    onSelectTerm(term)
+  }
+
   return (
     <section className="glossary-page pixel-glossary">
       <button className="back-button pixel-button" type="button" onClick={goBack}>← กลับแผนที่</button>
@@ -197,7 +226,43 @@ function GlossaryPage({ goBack }) {
         <p>ค้นคำที่เจอในภารกิจ พร้อมคำอธิบายที่นำไปใช้ได้จริง</p>
         <label className="search-box"><span aria-hidden="true">⌕</span><span className="sr-only">ค้นหาคำศัพท์</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ค้นหา AuthN, Session, Allowlist..." /></label>
       </header>
-      <div className="glossary-grid">{filtered.map(([term, definition], index) => <article key={term}><span>{String(index + 1).padStart(2, '0')}</span><h2>{term}</h2><p>{definition}</p></article>)}</div>
+      <div className="glossary-grid">
+        {filtered.map((entry, index) => {
+          const isSelected = entry.term === selectedTerm
+          return (
+            <article className={isSelected ? 'glossary-card glossary-card--selected' : 'glossary-card'} key={entry.term}>
+              <span className="glossary-number">{String(index + 1).padStart(2, '0')}</span>
+              <h2 ref={isSelected ? selectedHeadingRef : null} tabIndex={isSelected ? -1 : undefined}>{entry.term}</h2>
+              <div className="glossary-meta">
+                <span className="glossary-difficulty">{entry.difficulty}</span>
+                <span>First Appears: {entry.firstAppears}</span>
+              </div>
+              <p>{entry.explanation}</p>
+              <p className="glossary-example"><strong>Example:</strong> {entry.example}</p>
+              <dl className="glossary-connections">
+                <div>
+                  <dt>Related Labs</dt>
+                  <dd className="related-term-list">
+                    {entry.relatedLabs.map((exerciseId) => {
+                      const target = resolveRelatedLab(exerciseId, exerciseIndex)
+                      if (!target) return null
+                      return <button className="related-term-button" key={exerciseId} type="button" onClick={() => onOpenRelatedLab(target)}>{target.label} →</button>
+                    })}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Related Terms</dt>
+                  <dd className="related-term-list">
+                    {entry.relatedTerms.map((term) => (
+                      <button className="related-term-button" key={term} type="button" onClick={() => selectRelatedTerm(term)}>{term} →</button>
+                    ))}
+                  </dd>
+                </div>
+              </dl>
+            </article>
+          )
+        })}
+      </div>
       {filtered.length === 0 && <p className="no-results">ยังไม่มีคำนี้ในคลัง ลองค้นด้วยคำที่สั้นลงนะ</p>}
     </section>
   )
@@ -208,11 +273,13 @@ export default function App() {
   const [labIndex, setLabIndex] = useState(0)
   const [exerciseIndex, setExerciseIndex] = useState(0)
   const [activeIslandTab, setActiveIslandTab] = useState('overview')
+  const [glossaryTerm, setGlossaryTerm] = useState('')
   const [progressState, setProgressState] = useState(readProgress)
   const [apiStatus, setApiStatus] = useState({ available: null, message: 'กำลังตรวจ Training API…' })
   const progress = useMemo(() => createProgressModel(progressState), [progressState])
   const { completed } = progress
   const bossUnlocked = isBossUnlocked(labs, completed)
+  const glossaryExerciseIndex = useMemo(() => createExerciseIndex(labs), [])
   const guardedView = guardProjectView(view, bossUnlocked)
   const { theme, toggleTheme } = useTheme()
 
@@ -229,7 +296,14 @@ export default function App() {
   }, [])
 
   function navigate(nextView) {
+    if (nextView === 'glossary') setGlossaryTerm('')
     setView(guardProjectView(nextView, bossUnlocked))
+  }
+
+  function openGlossary(term) {
+    setGlossaryTerm(term)
+    setView('glossary')
+    window.scrollTo({ top: 0 })
   }
 
   function openIsland(nextLabIndex, nextExerciseIndex = 0) {
@@ -237,6 +311,14 @@ export default function App() {
     setExerciseIndex(nextExerciseIndex)
     setActiveIslandTab('overview')
     navigate('island')
+    window.scrollTo({ top: 0 })
+  }
+
+  function openRelatedLab(target) {
+    setLabIndex(target.labIndex)
+    setExerciseIndex(target.exerciseIndex)
+    setActiveIslandTab('lab')
+    setView('island')
     window.scrollTo({ top: 0 })
   }
 
@@ -269,6 +351,7 @@ export default function App() {
       completeChallenge={completeLabChallenge}
       goBack={() => setActiveIslandTab('overview')}
       goNextLab={goNextLab}
+      onOpenGlossary={openGlossary}
     />
   )
 
@@ -295,7 +378,13 @@ export default function App() {
         />
       )}
       {guardedView === 'project' && <ProjectPage completed={completed} completeChallenge={completeFinalChallenge} goBack={() => navigate('map')} />}
-      {guardedView === 'glossary' && <GlossaryPage goBack={() => navigate('map')} />}
+      {guardedView === 'glossary' && <GlossaryPage
+        exerciseIndex={glossaryExerciseIndex}
+        goBack={() => navigate(glossaryTerm ? 'island' : 'map')}
+        onOpenRelatedLab={openRelatedLab}
+        onSelectTerm={setGlossaryTerm}
+        selectedTerm={glossaryTerm}
+      />}
     </GameShell>
   )
 }

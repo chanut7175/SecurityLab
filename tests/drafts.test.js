@@ -36,5 +36,5 @@ test('ChallengeWorkspace restores, updates, and resets its tab-session draft', (
   assert.match(app, /readDraft\(challenge\.id\)\s*\?\?\s*challenge\.starterCode/)
   assert.match(app, /writeDraft\(challenge\.id, nextCode\)/)
   assert.match(app, /clearDraft\(challenge\.id\)[\s\S]*setCode\(challenge\.starterCode\)/)
-  assert.match(app, /onCodeChange=\{\(event\) => updateCode\(event\.target\.value\)\}/)
+  assert.match(app, /onCodeChange=\{updateCode\}/)
 })

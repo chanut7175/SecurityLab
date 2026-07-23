@@ -45,7 +45,7 @@ export const secureConfigurationIsland = {
   ],
   exercises: [
     lab({
-      id: 'config-1-secret', title: 'อ่าน Secret จาก Configuration', difficulty: 1, example: true, layer: 'server', concept: 'Secret configuration', story: 'Server ต้องอ่าน secret ที่ deployment ส่งมาและห้ามมี fallback secret ใน source', objective: 'ยอมรับเฉพาะชื่อ secret ใน allowlist และค่าที่ไม่ว่าง', functionName: 'readConfiguredSecret',
+      id: 'config-1-secret', title: 'อ่าน Secret จาก Configuration', difficulty: 1, example: true, layer: 'server', concept: 'Secret configuration', story: 'Server อ่าน Secret จาก Deployment Configuration และอนุญาตเฉพาะชื่อ Secret ที่ระบบกำหนด', objective: 'อนุญาตให้อ่านเฉพาะ Secret ที่ระบบกำหนดไว้และมีค่าใช้งานได้', functionName: 'readConfiguredSecret',
       starterCode: `function readConfiguredSecret(config, name) {
   const allowedNames = ['SESSION_SECRET', 'CSRF_SECRET', 'API_SIGNING_KEY']
   const nameIsAllowed = true // TODO: ตรวจชื่อด้วย allowedNames.includes()
@@ -85,7 +85,7 @@ export const secureConfigurationIsland = {
       simulation: { kind: 'secret-config', browser: { visible: false }, request: { method: 'STARTUP', url: 'server boot' }, server: { config: 'injected' }, response: { publicSecret: false }, preview: { args: [{ SESSION_SECRET: 'mock-secret' }, 'SESSION_SECRET'], expected: { ok: true, value: 'mock-secret' } } },
     }),
     lab({
-      id: 'config-2-error', title: 'แปลง Internal Error เป็น Public Response', difficulty: 1, layer: 'server', concept: 'Safe error response', story: 'API ต้องตอบผู้ใช้โดยไม่ส่ง stack, SQL หรือ secret', objective: 'ใช้ allowlist ของ public code และ generic 500 สำหรับ error อื่น', functionName: 'publicErrorResponse',
+      id: 'config-2-error', title: 'Safe Error Response', difficulty: 1, layer: 'server', concept: 'Safe error response', story: 'API ต้องตอบผู้ใช้โดยไม่เปิดเผยข้อมูลภายใน เช่น Stack Trace, Internal Error Code, SQL, Path หรือ Secret', objective: 'ส่งเฉพาะข้อมูล Error ที่ปลอดภัยสำหรับผู้ใช้', functionName: 'publicErrorResponse',
       starterCode: `function publicErrorResponse(error) {
   const known = {
     VALIDATION_FAILED: { status: 400, code: 'VALIDATION_FAILED', message: 'ข้อมูลไม่ถูกต้อง' },
@@ -123,7 +123,7 @@ export const secureConfigurationIsland = {
       simulation: { kind: 'safe-error', browser: { screen: 'Error banner' }, request: { method: 'GET', url: '/api/documents/d1' }, server: { internal: 'DB_DOWN' }, response: { code: 'INTERNAL_ERROR' }, preview: { args: [{ code: 'DB_DOWN', message: 'password=secret', stack: 'C:/internal/app.js' }], expected: { status: 500, code: 'INTERNAL_ERROR', message: 'เกิดข้อผิดพลาด กรุณาลองใหม่' } } },
     }),
     lab({
-      id: 'config-3-audit', title: 'ทำ Audit Log โดยไม่เก็บ Credential', difficulty: 2, layer: 'server', concept: 'Safe-field log allowlist', story: 'Security event ต้องมีบริบทสืบค้น แต่ details อาจมี password หรือ token', objective: 'คืน canonical event และเก็บเฉพาะ email กับ path ที่เป็นข้อความ', functionName: 'createAuditEvent',
+      id: 'config-3-audit', title: 'ทำ Audit Log โดยไม่เก็บ Credential', difficulty: 2, layer: 'server', concept: 'Safe-field log allowlist', story: 'Audit Log ต้องมีข้อมูลเพียงพอสำหรับตรวจสอบเหตุการณ์ย้อนหลัง แต่ต้องไม่บันทึก Password, Token หรือ Credential', objective: 'สร้าง Audit Log ในรูปแบบมาตรฐาน โดยใช้ตัวตนที่ Server ยืนยันและเก็บเฉพาะรายละเอียดที่ปลอดภัย', functionName: 'createAuditEvent',
       starterCode: `function createAuditEvent(event) {
   const safeDetails = {}
   if (typeof event.details.email === 'string') {
@@ -173,7 +173,7 @@ export const secureConfigurationIsland = {
       simulation: { kind: 'audit-log', browser: { action: 'Login' }, request: { method: 'POST', url: '/api/login' }, server: { log: 'security event' }, response: { public: 'generic failure' }, preview: { args: [{ time: 1000, actor: 'u1', action: 'login', resource: 'account', outcome: 'denied', details: { email: 'nut@example.com', password: 'secret' } }], expected: { time: 1000, actor: 'u1', action: 'login', resource: 'account', outcome: 'denied', details: { email: 'nut@example.com' } } } },
     }),
     lab({
-      id: 'config-4-headers', title: 'ตั้ง Security Headers และ CSP', difficulty: 2, layer: 'server', concept: 'Browser security policy', story: 'Server ต้องส่ง headers ที่ลด MIME sniffing, framing และ script source ที่ไม่อนุญาต', objective: 'คืน header set พร้อม CSP ที่ใช้ nonce จำลอง', functionName: 'securityHeaders',
+      id: 'config-4-headers', title: 'ตั้ง Security Headers และ CSP', difficulty: 2, layer: 'server', concept: 'Browser security policy', story: 'Server ส่ง Security Headers เพื่อกำหนดกฎที่ Browser ต้องใช้กับ Script, Object Content, Framing และข้อมูล Referrer', objective: 'ส่งนโยบายที่ช่วยให้ Browser อนุญาตเฉพาะเนื้อหาจากแหล่งที่เชื่อถือได้และปิดพฤติกรรมที่ไม่จำเป็น', functionName: 'securityHeaders',
       starterCode: `function securityHeaders(nonce) {
   const token = String(nonce)
   const objectSource = "'self'" // TODO: ปิด object source ด้วย 'none'
@@ -207,7 +207,7 @@ export const secureConfigurationIsland = {
       simulation: { kind: 'security-headers', browser: { page: 'Secure Quest' }, request: { method: 'GET', url: '/' }, server: { middleware: 'headers' }, response: { headers: true }, preview: { args: ['abc123'], expected: { 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'nonce-abc123'; object-src 'none'; base-uri 'self'", 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY' } } },
     }),
     lab({
-      id: 'config-5-cors', title: 'ใช้ CORS Origin Allowlist', difficulty: 2, layer: 'server', concept: 'CORS policy', story: 'Training API อนุญาตเฉพาะหน้าเรียนที่กำหนดให้ Browser อ่าน response ข้าม origin', objective: 'สะท้อน origin เฉพาะ exact allowlist และส่ง Vary: Origin', functionName: 'corsPolicy',
+      id: 'config-5-cors', title: 'ใช้ CORS Origin Allowlist', difficulty: 2, layer: 'server', concept: 'CORS policy', story: 'หน้าเรียนและ Training API อยู่คนละ Origin โดย Server ต้องอนุญาตเฉพาะหน้าเรียนที่กำหนดให้ Browser อ่าน Response ได้', objective: 'อนุญาตให้ Browser อ่าน Response เฉพาะเมื่อ Request มาจากหน้าเรียนที่ระบบกำหนด', functionName: 'corsPolicy',
       starterCode: `function corsPolicy(origin, allowedOrigins) {
   const originIsAllowed = true // TODO: ตรวจ exact origin ด้วย allowedOrigins.includes()
   if (originIsAllowed) {

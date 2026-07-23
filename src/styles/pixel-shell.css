@@ -22,10 +22,31 @@
 .game-sidebar nav button, .pixel-button { min-height: 44px; border: 2px solid var(--pixel-border); color: var(--pixel-ink); background: var(--pixel-elevated); box-shadow: 4px 4px 0 var(--pixel-shadow); }
 .game-sidebar nav button { justify-content: flex-start; gap: 10px; width: 100%; padding: 8px 10px; text-align: left; }
 .game-sidebar nav button.active { color: #07130b; background: var(--pixel-accent); }
+.game-sidebar nav button.active:enabled:hover {
+  color: var(--pixel-button-selected-hover-ink);
+  background: var(--pixel-button-selected-hover-surface);
+}
 .sidebar-progress { justify-content: space-between; gap: 8px; margin-top: 20px; padding-top: 14px; border-top: 2px solid var(--pixel-border); color: var(--pixel-muted); }
 .sidebar-progress strong { color: var(--pixel-ink); font-family: var(--pixel-font); }
 .theme-toggle { justify-content: center; gap: 7px; padding: 6px 10px; font-family: var(--pixel-font); font-size: 16px; }
 .game-stage { min-height: calc(100vh - 88px); margin-left: 244px; padding: 28px; }
 .game-footer { position: fixed; z-index: 40; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-between; min-height: 30px; padding: 7px 12px; color: #eff9dd; background: #142016; font-size: 14px; }
 .game-shell :focus-visible { outline: 3px solid var(--pixel-warning); outline-offset: 3px; }
+.game-shell :is(.pixel-button, .game-sidebar nav button) { cursor: pointer; }
+.game-shell :is(.pixel-button, .game-sidebar nav button):enabled:hover {
+  border-color: var(--pixel-button-hover-border);
+  color: var(--pixel-button-hover-ink);
+  background: var(--pixel-button-hover-surface);
+  box-shadow: 6px 6px 0 var(--pixel-button-hover-shadow);
+  transform: translateY(-2px);
+}
+.game-shell :is(.pixel-button, .game-sidebar nav button):enabled:hover :where(span, small, svg) { color: currentColor; }
+.game-shell :is(.pixel-button, .game-sidebar nav button):disabled {
+  color: var(--pixel-button-disabled-ink);
+  background: var(--pixel-button-disabled-surface);
+  box-shadow: 2px 2px 0 var(--pixel-shadow);
+  transform: none;
+  cursor: not-allowed;
+}
+.game-shell :is(.pixel-button, .game-sidebar nav button):disabled :where(span, small, svg) { color: currentColor; }
 .pixel-button:active, .game-sidebar nav button:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--pixel-shadow); }

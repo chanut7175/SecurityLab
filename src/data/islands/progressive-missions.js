@@ -774,6 +774,8 @@ const MISSIONS = {
 
   'session-1-cookie': mission({
     progressionLevel: 'guided',
+    objective: 'ปกป้อง Session Cookie ขณะที่ Browser เก็บ อ่าน และส่งกลับไปยัง Server',
+    explanation: 'Server กำหนด Cookie attributes ผ่าน Set-Cookie แต่ Browser เป็นผู้บังคับใช้แต่ละกฎตอนเก็บ อ่าน และส่ง Cookie',
     functionSignature: 'createSessionCookie(isHttps)',
     starterCode: `function createSessionCookie(isHttps) {
   const httpOnly = false // TODO(cookie-http-only): ป้องกัน JavaScript อ่าน Session Cookie
@@ -783,6 +785,7 @@ const MISSIONS = {
   const httpOnly = true
   return { httpOnly, secure: isHttps, sameSite: 'Lax', path: '/' }
 }`,
+    relatedTerms: ['Cookie', 'Session Cookie', 'HttpOnly', 'Secure', 'SameSite', 'Path'],
     edits: [edit('cookie-http-only', 'ให้ Browser ไม่เปิด Session Cookie แก่ JavaScript', ['isHttps'])],
     parameters: [parameter('isHttps', 'boolean', 'Server connection state', [field('isHttps', 'boolean', true, 'Request ใช้ HTTPS หรือไม่')])],
     returns: { type: 'object', displayShape: "{ httpOnly: true, secure: isHttps, sameSite: 'Lax', path: '/' }", fields: [{ path: 'result.httpOnly', type: 'boolean' }, { path: 'result.secure', type: 'boolean' }, { path: 'result.sameSite', type: 'string' }, { path: 'result.path', type: 'string' }] },
@@ -792,16 +795,18 @@ const MISSIONS = {
       { id: 'local-session-cookie', label: 'คง HttpOnly ใน Local HTTP', args: [false], expectedBranchId: 'configured', expected: { httpOnly: true, secure: false, sameSite: 'Lax', path: '/' } },
     ],
     vulnerabilities: [{ id: 'script-readable-session-cookie', when: 'Starter ปิด HttpOnly', caseIds: ['https-session-cookie'], observedOutput: { httpOnly: false }, expectedBranchId: 'configured' }],
-    introducedSyntax: ['httpOnly'],
-    syntax: [['httpOnly', 'สั่ง Browser ไม่ให้ JavaScript อ่าน Cookie นี้']],
+    introducedSyntax: ['HttpOnly'],
+    syntax: [['HttpOnly', 'Browser ไม่เปิด Session Cookie ให้ JavaScript อ่าน'], ['Secure', 'Browser ส่ง Cookie นี้เฉพาะผ่าน HTTPS'], ['SameSite', 'Browser ควบคุมว่าจะส่ง Cookie ไปกับคำขอข้ามเว็บไซต์เมื่อใด'], ['Path', 'Browser ส่ง Cookie เฉพาะ URL path ที่กำหนด โดย / หมายถึงทั้งเว็บไซต์']],
     previewCaseId: 'https-session-cookie',
   }),
 
   'session-2-rotation': mission({
     progressionLevel: 'supported',
+    objective: 'ออก Session ID ใหม่หลังเหตุการณ์ที่ทำให้ระดับความเชื่อถือหรือสิทธิ์ของผู้ใช้เปลี่ยน',
+    explanation: 'Session Rotation คือการออก Session ID ใหม่เมื่อ Trust Level เปลี่ยน เพื่อไม่ให้ ID ที่อาจมีคนรู้ก่อน Login หรือก่อนเพิ่มสิทธิ์ถูกใช้ต่อ',
     functionSignature: 'shouldRotateSession(request, currentSessionId, nextSessionId)',
     starterCode: `function shouldRotateSession(request, currentSessionId, nextSessionId) {
-  const event = request.eventName // TODO(session-event-source): อ่าน Event จาก key ที่ Contract ระบุ
+  const event = request.event
   const securityEvents = ['login', 'password-change', 'privilege-change']
   const shouldRotate = false // TODO(session-rotation-policy): ตรวจ Security Event allowlist
   let sessionId = currentSessionId
@@ -824,7 +829,8 @@ const MISSIONS = {
 
   return { rotated: shouldRotate, sessionId }
 }`,
-    edits: [edit('session-event-source', 'อ่าน Event ที่ Server กำลังประมวลผล', ['request.event']), edit('session-rotation-policy', 'สร้าง Session ID ใหม่เมื่อ trust level เปลี่ยน', ['request.event', 'currentSessionId', 'nextSessionId'])],
+    relatedTerms: ['Session', 'Session ID', 'Session Rotation', 'Trust Level'],
+    edits: [edit('session-rotation-policy', 'สร้าง Session ID ใหม่เมื่อ trust level เปลี่ยน', ['request.event', 'currentSessionId', 'nextSessionId'])],
     parameters: [
       parameter('request', 'object', 'Server security event', [field('request.event', 'string', 'login', 'ชื่อ Event ที่เกิดขึ้น')]),
       parameter('currentSessionId', 'string', 'Current server session', [field('currentSessionId', 'string', 'session-old', 'Session ID ก่อน Event')]),
@@ -838,13 +844,15 @@ const MISSIONS = {
       { id: 'page-view-session', label: 'Page View ใช้ Session เดิม', args: [{ event: 'page-view' }, 'session-old', 'session-new'], expectedBranchId: 'unchanged', expected: { rotated: false, sessionId: 'session-old' } },
     ],
     vulnerabilities: [{ id: 'keeps-session-after-login', when: 'Starter ไม่หมุน Session เมื่อ trust level เปลี่ยน', caseIds: ['login-session-rotation'], observedOutput: { rotated: false, sessionId: 'session-old' }, expectedBranchId: 'rotated' }],
-    introducedSyntax: ['request.event', 'Array.includes()'],
-    syntax: [['request.event', 'อ่าน Event จาก Available Data'], ['Array.includes()', 'ตรวจว่า Event อยู่ใน security allowlist']],
+    introducedSyntax: ['Session Rotation', 'Trust Level'],
+    syntax: [['Session Rotation', 'สร้าง Session ID ใหม่หลังเหตุการณ์สำคัญ เพื่อไม่ใช้ ID เดิมต่อเมื่อระดับความเชื่อถือเปลี่ยน'], ['Trust Level', 'ระดับความมั่นใจหรือสิทธิ์ของ Session เช่น ก่อน Login กับหลัง Login']],
     previewCaseId: 'login-session-rotation',
   }),
 
   'session-3-expiry': mission({
     progressionLevel: 'applied',
+    objective: 'ยอมรับ Session เฉพาะเมื่อยังไม่เกินเวลาจำกัดทั้งสองแบบ',
+    explanation: 'Idle Timeout ปิด Session หลังไม่มีการใช้งานนานเกินกำหนด ส่วน Absolute Timeout จำกัดอายุสูงสุดแม้ยังใช้งานอยู่ Session ต้องผ่านทั้งสองกฎ',
     functionSignature: 'isSessionActive(session, now)',
     starterCode: `function isSessionActive(session, now) {
   const idleIsValid = true // TODO(idle-expiry): ตรวจ Idle Expiry ด้วยเวลา Server
@@ -858,6 +866,7 @@ const MISSIONS = {
   const active = session.authenticated && !session.revoked && idleIsValid && absoluteIsValid
   return active
 }`,
+    relatedTerms: ['Idle Timeout', 'Absolute Timeout'],
     edits: [edit('idle-expiry', 'ปิด Session เมื่อไม่มี activity นานเกินไป', ['session.idleExpiresAt', 'now']), edit('absolute-expiry', 'บังคับ Session หมดอายุแม้ยังมี activity', ['session.absoluteExpiresAt', 'now'])],
     parameters: [parameter('session', 'object', 'Server session record', [field('session.authenticated', 'boolean', true, 'Session ผ่าน Login แล้วหรือไม่'), field('session.revoked', 'boolean', false, 'Session ถูกยกเลิกหรือไม่'), field('session.idleExpiresAt', 'number', 5000, 'เวลาหมดอายุจาก inactivity'), field('session.absoluteExpiresAt', 'number', 9000, 'เวลาหมดอายุสูงสุด')]), parameter('now', 'number', 'Server clock', [field('now', 'number', 4000, 'เวลาปัจจุบันจาก Server')])],
     returns: { type: 'boolean', displayShape: 'true | false', fields: [{ path: 'result', type: 'boolean' }] },
@@ -868,13 +877,15 @@ const MISSIONS = {
       { id: 'absolute-expired-session', label: 'ปิด Session เมื่อถึง Absolute Expiry', args: [{ authenticated: true, revoked: false, idleExpiresAt: 10000, absoluteExpiresAt: 9000 }, 9000], expectedBranchId: 'expired', expected: false },
     ],
     vulnerabilities: [{ id: 'ignores-session-expiry', when: 'Starter ไม่ตรวจ timeout', caseIds: ['idle-expired-session'], observedOutput: true, expectedBranchId: 'expired' }],
-    introducedSyntax: ['<', '&&'],
-    syntax: [['<', 'เวลาปัจจุบันต้องยังน้อยกว่าเวลาหมดอายุ'], ['&&', 'Session gates ทุกข้อผ่านพร้อมกัน']],
+    introducedSyntax: ['Idle Timeout', 'Absolute Timeout'],
+    syntax: [['Idle Timeout', 'เวลาจำกัดเมื่อไม่มีการใช้งาน ถ้าถึง idleExpiresAt ต้องปิด Session'], ['Absolute Timeout', 'อายุสูงสุดของ Session แม้ผู้ใช้ยังใช้งานอยู่ และต้องผ่านพร้อมกับ Idle Timeout']],
     previewCaseId: 'idle-expired-session',
   }),
 
   'session-4-csrf': mission({
     progressionLevel: 'combined',
+    objective: 'คำขอที่เปลี่ยนข้อมูลและใช้ Session Cookie ต้องพิสูจน์ว่ามาจากแอปที่ถูกต้อง',
+    explanation: 'แอปส่ง CSRF Token ผ่าน Request Header และ Server เปรียบเทียบกับ Session Token ที่เชื่อถือได้ คำขอเปลี่ยนข้อมูลจึงผ่านเมื่อค่ามีอยู่และตรงกัน',
     functionSignature: 'validateCsrfRequest(request, session)',
     starterCode: `function validateCsrfRequest(request, session) {
   const safeMethods = ['GET', 'HEAD', 'OPTIONS']
@@ -898,6 +909,7 @@ const MISSIONS = {
   const tokensMatch = Boolean(headerToken) && headerToken === sessionToken
   return request.cookieAuthenticated && tokensMatch
 }`,
+    relatedTerms: ['CSRF', 'CSRF Token', 'Session Cookie', 'Request Header', 'Session Token'],
     edits: [edit('csrf-header-token', 'อ่าน proof ที่ JavaScript ต้องแนบเอง', ['request.headerToken']), edit('csrf-session-token', 'อ่าน expected token จาก Server Session', ['session.csrfToken']), edit('csrf-token-match', 'Unsafe method ผ่านเมื่อ Token มีค่าและตรงกัน', ['request.headerToken', 'session.csrfToken'])],
     parameters: [parameter('request', 'object', 'HTTP request', [field('request.method', 'string', 'POST', 'HTTP method'), field('request.cookieAuthenticated', 'boolean', true, 'Request ใช้ Session Cookie หรือไม่'), field('request.headerToken', 'string', 'abc', 'CSRF Token จาก custom header', false)]), parameter('session', 'object', 'Server session record', [field('session.csrfToken', 'string', 'abc', 'CSRF Token ที่ Server ผูกกับ Session', false)])],
     returns: { type: 'boolean', displayShape: 'true | false', fields: [{ path: 'result', type: 'boolean' }] },
@@ -908,13 +920,15 @@ const MISSIONS = {
       { id: 'invalid-csrf-request', label: 'POST ถูกปฏิเสธเมื่อ Token ไม่ตรง', args: [{ method: 'POST', cookieAuthenticated: true, headerToken: 'wrong' }, { csrfToken: 'abc' }], expectedBranchId: 'denied', expected: false },
     ],
     vulnerabilities: [{ id: 'accepts-wrong-csrf-token', when: 'Starter ไม่เปรียบเทียบ Token', caseIds: ['invalid-csrf-request'], observedOutput: true, expectedBranchId: 'denied' }],
-    introducedSyntax: ['request.headerToken', 'session.csrfToken', 'Boolean()'],
-    syntax: [['request.headerToken', 'Token จาก custom request header'], ['session.csrfToken', 'Token ที่ Server เชื่อถือใน Session'], ['Boolean()', 'ตรวจว่ามี Token ก่อนเปรียบเทียบ']],
+    introducedSyntax: ['CSRF Token', 'Request Header', 'Session Token'],
+    syntax: [['CSRF Token', 'ค่าลับที่แอปต้องแนบมากับคำขอเปลี่ยนข้อมูล เพื่อพิสูจน์ว่าคำขอมาจากหน้าที่ถูกต้อง'], ['Request Header', 'ส่วนข้อมูลกำกับ Request ที่แอปใช้ส่ง CSRF Token โดย Browser จะไม่สร้างค่านี้ให้เอง'], ['Session Token', 'ค่าที่ Server เก็บกับ Session และใช้เป็นคำตอบที่เชื่อถือได้ตอนเปรียบเทียบ']],
     previewCaseId: 'invalid-csrf-request',
   }),
 
   'session-5-revoke': mission({
     progressionLevel: 'independent',
+    objective: 'ทำให้ Session เดิมเรียก API ต่อไม่ได้หลังผู้ใช้ Logout',
+    explanation: 'Session Revocation คือการทำให้ Session ฝั่ง Server ใช้ต่อไม่ได้ Logout จึงต้องมากกว่าลบ Cookie ใน Browser เพราะ Session ID เก่าอาจยังถูกส่งมาเรียก API',
     functionSignature: 'revokeSession(session)',
     starterCode: `function revokeSession(session) {
   const revoked = false // TODO(logout-revoked): ตั้งสถานะยกเลิกบน Server
@@ -928,14 +942,15 @@ const MISSIONS = {
   const user = null
   return { revoked, sessionId, user }
 }`,
+    relatedTerms: ['Session', 'Session Revocation', 'Logout'],
     edits: [edit('logout-revoked', 'ทำให้ Session เดิมใช้ต่อไม่ได้', ['session.sessionId']), edit('logout-session-id', 'ล้าง Session ID ด้วย null ตาม Contract', ['session.sessionId']), edit('logout-user', 'ล้าง User identity ด้วย null ตาม Contract', ['session.user'])],
     parameters: [parameter('session', 'object', 'Server session record', [field('session.sessionId', 'string', 's1', 'Session ID ที่กำลัง Logout'), field('session.user', 'object', { id: 'u1' }, 'User identity ที่ผูกกับ Session')])],
     returns: { type: 'object', displayShape: '{ revoked: true, sessionId: null, user: null }', fields: [{ path: 'result.revoked', type: 'boolean' }, { path: 'result.sessionId', type: 'null' }, { path: 'result.user', type: 'null' }] },
     branches: [branch('revoked', 'Logout เปลี่ยน Session เป็น revoked และล้าง identity', '{ revoked: true, sessionId: null, user: null }', { 'result.revoked': true, 'result.sessionId': null, 'result.user': null })],
     tests: [{ id: 'logout-session-revocation', label: 'ยกเลิกและล้าง Session ตอน Logout', args: [{ sessionId: 's1', user: { id: 'u1' } }], expectedBranchId: 'revoked', expected: { revoked: true, sessionId: null, user: null } }],
     vulnerabilities: [{ id: 'keeps-logged-out-session', when: 'Starter ยังเก็บ Session ID และ User หลัง Logout', caseIds: ['logout-session-revocation'], observedOutput: { revoked: false, sessionId: 's1' }, expectedBranchId: 'revoked' }],
-    introducedSyntax: ['null', 'session.sessionId', 'session.user'],
-    syntax: [['null', 'ใช้ค่าที่ Contract ล็อกไว้เพื่อแสดงว่าถูกล้างแล้ว'], ['session.sessionId', 'Session ID เดิมต้องไม่ถูกคืนอีก'], ['session.user', 'Identity ต้องถูกถอดจาก Session']],
+    introducedSyntax: ['Session Revocation'],
+    syntax: [['Session Revocation', 'Server ทำเครื่องหมายหรือทำลาย Session เพื่อให้ Session ID เดิมเรียก API ต่อไม่ได้ แม้ Browser ยังมี Cookie เก่า']],
     previewCaseId: 'logout-session-revocation',
   }),
 
@@ -946,7 +961,7 @@ const MISSIONS = {
     starterCode: `function readConfiguredSecret(config, request) {
   const allowedNames = ['SESSION_SECRET', 'CSRF_SECRET']
   const name = request.query.name
-  const isAllowed = true // TODO(secret-name-allowlist): ตรวจชื่อ Secret กับ allowlist ก่อน dynamic lookup
+  const isAllowed = true // TODO(secret-name-allowlist): ตรวจว่าชื่อ Secret อยู่ในรายการที่ระบบอนุญาต
 
   if (!isAllowed) {
     return { ok: false, error: 'CONFIG_MISSING' }
@@ -975,18 +990,26 @@ const MISSIONS = {
 
   return { ok: true, value }
 }`,
-    edits: [edit('secret-name-allowlist', 'อนุญาต dynamic lookup เฉพาะชื่อ Secret ที่ Server กำหนด', ['request.query.name'])],
-    parameters: [parameter('config', 'object', 'Deployment configuration', [field('config.SESSION_SECRET', 'string', 'mock-secret', 'Secret ที่ deployment กำหนด', false), field('config.CSRF_SECRET', 'string', 'csrf-secret', 'Secret อีกชื่อที่อนุญาต', false)]), parameter('request', 'object', 'HTTP request', [field('request.query.name', 'string', 'SESSION_SECRET', 'ชื่อ Secret ที่ถูกขอ')])],
+    edits: [edit('secret-name-allowlist', 'อนุญาต dynamic lookup เฉพาะชื่อ Secret ที่ระบบกำหนด', ['request.query.name'])],
+    parameters: [parameter('config', 'object', 'Deployment configuration', [field('config.SESSION_SECRET', 'string', 'mock-secret', 'Secret ที่ Deployment inject ให้ Server', false), field('config.CSRF_SECRET', 'string', 'csrf-secret', 'Secret อีกชื่อที่ Deployment inject และระบบอนุญาต', false)]), parameter('request', 'object', 'Untrusted HTTP request', [field('request.query.name', 'string', 'SESSION_SECRET', 'ชื่อ Secret จาก Request ที่ต้องผ่าน Allowlist ก่อนใช้กับ config[name]')])],
     returns: { type: 'object', displayShape: '{ ok, value? | error? }', fields: [{ path: 'result.ok', type: 'boolean' }, { path: 'result.value', type: 'string | undefined' }, { path: 'result.error', type: 'string | undefined' }] },
     branches: [branch('found', 'ชื่ออยู่ใน allowlist และมีค่า String', '{ ok: true, value }', { 'result.ok': true }), branch('missing', 'ชื่อไม่อนุญาตหรือไม่มีค่าที่ใช้ได้', "{ ok: false, error: 'CONFIG_MISSING' }", { 'result.ok': false, 'result.error': 'CONFIG_MISSING' })],
     tests: [
       { id: 'configured-session-secret', label: 'อ่าน Secret ที่อนุญาต', args: [{ SESSION_SECRET: 'mock-secret' }, { query: { name: 'SESSION_SECRET' } }], expectedBranchId: 'found', expected: { ok: true, value: 'mock-secret' } },
-      { id: 'unlisted-secret-name', label: 'ปฏิเสธชื่อ Secret นอก allowlist', args: [{ HARDCODED_PASSWORD: 'bad' }, { query: { name: 'HARDCODED_PASSWORD' } }], expectedBranchId: 'missing', expected: { ok: false, error: 'CONFIG_MISSING' } },
+      { id: 'unlisted-secret-name', label: 'ปฏิเสธชื่อ Secret นอก allowlist', args: [{ DATABASE_PASSWORD: 'bad' }, { query: { name: 'DATABASE_PASSWORD' } }], expectedBranchId: 'missing', expected: { ok: false, error: 'CONFIG_MISSING' } },
       { id: 'empty-allowed-secret', label: 'ปฏิเสธ Secret ว่าง', args: [{ SESSION_SECRET: '' }, { query: { name: 'SESSION_SECRET' } }], expectedBranchId: 'missing', expected: { ok: false, error: 'CONFIG_MISSING' } },
     ],
     vulnerabilities: [{ id: 'reads-arbitrary-config-key', when: 'Starter ใช้ชื่อจาก Request ทำ dynamic lookup โดยไม่ตรวจ allowlist', caseIds: ['unlisted-secret-name'], observedOutput: { ok: true, value: 'bad' }, expectedBranchId: 'missing' }],
     introducedSyntax: ['Array.includes()', 'config[name]'],
-    syntax: [['Array.includes()', 'ตรวจชื่อ Secret ก่อน lookup'], ['config[name]', 'Dynamic property access จะอ่าน key ตามค่า name จึงต้องผ่าน allowlist ก่อน']],
+    syntax: [
+      ['Secret Configuration', 'Secret ควรมาจาก Deployment Configuration และไม่ควรฝังค่าไว้ใน Source Code'],
+      ['Allowlist', 'Server อนุญาตให้ Request ขอได้เฉพาะชื่อ Secret ที่ระบบรู้จัก'],
+      ['Dynamic Lookup', 'config[name] เลือก Property ตามค่า name จึงต้องตรวจชื่อก่อนอ่านค่า'],
+      ['Array.includes()', 'ตรวจว่าชื่อ Secret อยู่ใน Array ที่ระบบอนุญาตหรือไม่'],
+      ['config[name]', 'อ่านค่า Configuration หลังชื่อผ่าน Allowlist แล้ว'],
+    ],
+    relatedTerms: ['Configuration', 'Deployment', 'Secret', 'Secret Configuration', 'Allowlist', 'Dynamic Lookup'],
+    exampleCaseIds: ['configured-session-secret', 'unlisted-secret-name'],
     previewCaseId: 'unlisted-secret-name',
   }),
 
@@ -1010,7 +1033,18 @@ const MISSIONS = {
     tests: [{ id: 'secret-internal-error', label: 'ซ่อน Secret และ Stack จาก Error', args: [{ code: 'DB_DOWN', message: 'password=secret', stack: 'C:/internal/app.js' }], expectedBranchId: 'generic-error', expected: { status: 500, code: 'INTERNAL_ERROR', message: 'เกิดข้อผิดพลาด กรุณาลองใหม่' } }],
     vulnerabilities: [{ id: 'leaks-internal-error', when: 'Starter ส่ง Code และ Message ภายในให้ Client', caseIds: ['secret-internal-error'], observedOutput: { code: 'DB_DOWN', message: 'password=secret' }, expectedBranchId: 'generic-error' }],
     introducedSyntax: ['error.code', 'error.message'],
-    syntax: [['error.code', 'Internal Code มีไว้ในระบบ ไม่ใช่ Public Contract'], ['error.message', 'Internal Message อาจมี Secret, SQL หรือ Path']],
+    syntax: [
+      ['Error Response', 'ข้อมูล Error ที่ API ส่งกลับให้ Client'],
+      ['Public Error', 'Error Response ที่ปลอดภัยและตั้งใจให้ผู้ใช้เห็น'],
+      ['Internal Error', 'รายละเอียดสำหรับ Debug ภายใน Server ซึ่งอาจเปิดเผยระบบ'],
+      ['Internal Error Code', 'รหัสภายในอย่าง DB_DOWN ไม่ใช่ Public Contract'],
+      ['Stack Trace', 'ลำดับ Function และ Path ภายในที่ช่วย Debug แต่ห้ามส่งให้ Client'],
+      ['Information Leakage', 'การเปิดเผย SQL, Path, Stack Trace หรือ Secret โดยไม่ตั้งใจ'],
+      ['Generic Error Message', 'ข้อความกลางที่แจ้งว่าล้มเหลวโดยไม่เผยรายละเอียดระบบ'],
+      ['error.code', 'Internal Code มีไว้ในระบบ ไม่ใช่ Public Contract'],
+      ['error.message', 'Internal Message อาจมี Secret, SQL หรือ Path'],
+    ],
+    relatedTerms: ['Error Response', 'Public Error', 'Internal Error', 'Internal Error Code', 'Stack Trace', 'Generic Error Message', 'Information Leakage'],
     previewCaseId: 'secret-internal-error',
   }),
 
@@ -1031,15 +1065,27 @@ const MISSIONS = {
 }`,
     edits: [edit('audit-actor-source', 'บันทึก Actor จาก identity ที่ Server ยืนยันแล้ว', ['serverIdentity.userId']), edit('audit-safe-details', 'ไม่เขียน Password หรือ Token ลง Audit Log', ['request.body.email', 'request.path'])],
     parameters: [parameter('serverIdentity', 'object', 'Server identity', [field('serverIdentity.userId', 'string', 'u1', 'Actor ที่ Server ยืนยันแล้ว')]), parameter('request', 'object', 'Server request context', [field('request.time', 'number', 1000, 'เวลา Event'), field('request.action', 'string', 'login', 'Action ที่เกิด'), field('request.resource', 'string', 'account', 'Resource ที่เกี่ยวข้อง'), field('request.outcome', 'string', 'denied', 'ผล policy จาก Server'), field('request.path', 'string', '/login', 'Path ที่บันทึกได้'), field('request.body.email', 'string', 'nut@example.com', 'Email ที่บันทึกได้'), field('request.body.password', 'string', 'secret', 'Credential ที่ห้ามบันทึก', false), field('request.body.token', 'string', 'abc', 'Token ที่ห้ามบันทึก', false), field('request.body.actor', 'string', 'attacker', 'Actor จาก Client ที่เชื่อไม่ได้', false)])],
-    returns: { type: 'object', displayShape: '{ time, actor, action, resource, outcome, details }', fields: [{ path: 'result.time', type: 'number' }, { path: 'result.actor', type: 'string' }, { path: 'result.action', type: 'string' }, { path: 'result.resource', type: 'string' }, { path: 'result.outcome', type: 'string' }, { path: 'result.details', type: 'object' }] },
-    branches: [branch('safe-audit', 'Actor เชื่อถือได้และ details ไม่มี Credential', '{ time, actor, action, resource, outcome, details }', { 'result.actor': { equalsInputPath: 'serverIdentity.userId' } })],
+    returns: { type: 'object', displayShape: '{ time, actor, action, resource, outcome, details: { email, path } }', fields: [{ path: 'result.time', type: 'number' }, { path: 'result.actor', type: 'string' }, { path: 'result.action', type: 'string' }, { path: 'result.resource', type: 'string' }, { path: 'result.outcome', type: 'string' }, { path: 'result.details.email', type: 'string' }, { path: 'result.details.path', type: 'string' }] },
+    branches: [branch('safe-audit', 'Actor มาจาก Server Identity และ details มีเฉพาะ Email กับ Path', '{ time, actor, action, resource, outcome, details: { email, path } }', { 'result.actor': { equalsInputPath: 'serverIdentity.userId' }, 'result.details.email': { equalsInputPath: 'request.body.email' }, 'result.details.path': { equalsInputPath: 'request.path' } })],
     tests: [
       { id: 'login-audit-event', label: 'เก็บ Email แต่ไม่เก็บ Password หรือ Token', args: [{ userId: 'u1' }, { time: 1000, action: 'login', resource: 'account', outcome: 'denied', path: '/login', body: { actor: 'attacker', email: 'nut@example.com', password: 'secret', token: 'abc' } }], expectedBranchId: 'safe-audit', expected: { time: 1000, actor: 'u1', action: 'login', resource: 'account', outcome: 'denied', details: { email: 'nut@example.com', path: '/login' } } },
       { id: 'view-audit-event', label: 'เก็บ Path ใน safe details', args: [{ userId: 'u2' }, { time: 2, action: 'view', resource: 'doc', outcome: 'allowed', path: '/docs/1', body: { actor: 'u9', email: 'reader@example.com', token: 'Bearer abc' } }], expectedBranchId: 'safe-audit', expected: { time: 2, actor: 'u2', action: 'view', resource: 'doc', outcome: 'allowed', details: { email: 'reader@example.com', path: '/docs/1' } } },
     ],
     vulnerabilities: [{ id: 'logs-untrusted-secret-fields', when: 'Starter เชื่อ Actor และเก็บ Request Body ทั้งก้อน', caseIds: ['login-audit-event'], observedOutput: { actor: 'attacker', details: { password: 'secret' } }, expectedBranchId: 'safe-audit' }],
     introducedSyntax: ['serverIdentity.userId', 'safe detail object'],
-    syntax: [['serverIdentity.userId', 'Actor ต้องมาจาก Server identity'], ['safe detail object', 'สร้าง Object ใหม่จาก field ที่อนุญาตแทนการเก็บ Body ทั้งก้อน']],
+    syntax: [
+      ['Audit Log', 'บันทึกสำหรับตรวจสอบว่าเกิดอะไรขึ้น ใครทำ และเกิดเมื่อใด'],
+      ['Audit Event', 'หนึ่งรายการที่มีโครงสร้างภายใน Audit Log'],
+      ['Credential', 'ข้อมูลพิสูจน์ตัวตน เช่น Password, Token หรือ Session ID ซึ่งห้ามเก็บใน Log'],
+      ['Actor', 'ตัวตนผู้ทำเหตุการณ์ ต้องมาจากข้อมูลที่ Server ยืนยันแล้ว'],
+      ['Server Identity', 'ตัวตนที่ Server ตรวจสอบแล้วและเชื่อถือได้มากกว่า request.body.actor'],
+      ['Safe Detail', 'Object ใหม่ที่คัดลอกเฉพาะ Field ที่อนุญาตให้บันทึก'],
+      ['Sensitive Data', 'ข้อมูลที่อาจสร้างความเสียหายเมื่อรั่วไหลและควรหลีกเลี่ยงใน Log'],
+      ['Canonical Event', 'รูปแบบ Event มาตรฐานที่ใช้ Field เดิมอย่างสม่ำเสมอ'],
+      ['serverIdentity.userId', 'อ่าน Actor จาก Server Identity'],
+      ['safe detail object', 'สร้าง Object ใหม่จาก Field ที่อนุญาตแทนการเก็บ Body ทั้งก้อน'],
+    ],
+    relatedTerms: ['Audit Log', 'Audit Event', 'Actor', 'Credential', 'Canonical Event', 'Sensitive Data', 'Safe Detail', 'Server Identity'],
     previewCaseId: 'login-audit-event',
   }),
 
@@ -1047,7 +1093,7 @@ const MISSIONS = {
     progressionLevel: 'combined',
     functionSignature: 'securityHeaders(request)',
     starterCode: `function securityHeaders(request) {
-  const nonce = String(request.nonceValue) // TODO(csp-nonce-source): อ่าน Nonce จาก key ที่ Contract ระบุ
+  const nonce = String(request.cspNonce)
   const scriptSrc = "'self' 'nonce-" + nonce + "'"
   const objectSrc = "*" // TODO(csp-object-source): ปิด Object source
   const policy = ["default-src 'self'", 'script-src ' + scriptSrc, 'object-src ' + objectSrc, "base-uri 'self'"].join('; ')
@@ -1062,14 +1108,32 @@ const MISSIONS = {
   const contentSecurityPolicy = policy
   return { 'Content-Security-Policy': contentSecurityPolicy, 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY' }
 }`,
-    edits: [edit('csp-nonce-source', 'ใช้ Nonce ที่ Server สร้างสำหรับ Response นี้', ['request.cspNonce']), edit('csp-object-source', 'ไม่อนุญาต Object content', ['request.cspNonce']), edit('csp-header-value', 'ส่ง CSP template ที่ประกอบเสร็จแล้ว', ['request.cspNonce'])],
+    edits: [edit('csp-object-source', 'ไม่อนุญาต Object content', ['request.cspNonce']), edit('csp-header-value', 'ส่ง CSP template ที่ประกอบเสร็จแล้ว', ['request.cspNonce'])],
     parameters: [parameter('request', 'object', 'Server response context', [field('request.cspNonce', 'string', 'abc123', 'Nonce ที่ Server สร้างใหม่ต่อ Response')])],
     returns: { type: 'object', displayShape: '{ Content-Security-Policy, Referrer-Policy, X-Content-Type-Options, X-Frame-Options }', fields: [{ path: 'result.Content-Security-Policy', type: 'string' }, { path: 'result.Referrer-Policy', type: 'string' }, { path: 'result.X-Content-Type-Options', type: 'string' }, { path: 'result.X-Frame-Options', type: 'string' }] },
     branches: [branch('configured', 'CSP และ Browser security headers ถูกตั้งค่า', '{ security headers }', { 'result.X-Content-Type-Options': 'nosniff', 'result.X-Frame-Options': 'DENY' })],
     tests: [{ id: 'nonce-security-headers', label: 'สร้าง CSP จาก Nonce ใน Response Context', args: [{ cspNonce: 'abc123' }], expectedBranchId: 'configured', expected: { 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'nonce-abc123'; object-src 'none'; base-uri 'self'", 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY' } }],
     vulnerabilities: [{ id: 'omits-content-security-policy', when: 'Starter ไม่ส่ง CSP และเปิด object source กว้าง', caseIds: ['nonce-security-headers'], observedOutput: { 'Content-Security-Policy': '' }, expectedBranchId: 'configured' }],
     introducedSyntax: ['request.cspNonce', 'Array.join()', 'string concatenation'],
-    syntax: [['request.cspNonce', 'Nonce มาจาก Server response context'], ['Array.join()', 'รวม directive template ที่เตรียมไว้เป็น Policy'], ['string concatenation', 'ต่อ Nonce เข้ากับ directive โดยไม่ต้องแต่ง CSP จากศูนย์']],
+    syntax: [
+      ['Security Header', 'Response Header ที่เพิ่มกฎด้านความปลอดภัยให้ Browser'],
+      ['Security flow', 'Server สร้าง Response → แนบ Security Headers → Browser อ่าน Header → Browser ตัดสินว่า Script และ Content ใดได้รับอนุญาต'],
+      ['Response Header', 'ข้อมูลกำกับที่ Server แนบไปกับ HTTP Response'],
+      ['Content Security Policy (CSP)', 'นโยบายที่บอก Browser ว่าโหลด Content จากแหล่งใดได้'],
+      ['Nonce', 'ค่าที่ Server สร้างต่อ Response และ Script ต้องมีค่าตรงกันจึงผ่าน Policy'],
+      ['Directive', 'กฎหนึ่งข้อภายใน CSP'],
+      ['default-src', 'กฎเริ่มต้นสำหรับ Resource ที่ไม่มี Directive เฉพาะ'],
+      ['script-src', 'กำหนดแหล่งที่ Browser อนุญาตให้โหลด JavaScript'],
+      ['object-src', "กำหนดแหล่ง Object Content และใช้ 'none' เมื่อไม่จำเป็น"],
+      ['base-uri', 'จำกัด URL ที่ใช้เป็น Base URL ของเอกสาร'],
+      ['X-Frame-Options', 'DENY ป้องกันหน้าเว็บถูกฝังใน iframe'],
+      ['X-Content-Type-Options', 'nosniff ห้าม Browser เดา Content Type อื่น'],
+      ['Referrer-Policy', 'ควบคุมข้อมูล URL ต้นทางที่ Browser ส่งไปยังเว็บไซต์อื่น'],
+      ['request.cspNonce', 'Nonce มาจาก Server Response Context'],
+      ['Array.join()', 'รวม Directive Template ที่เตรียมไว้เป็น Policy'],
+      ['string concatenation', 'ต่อ Nonce เข้ากับ Directive โดยไม่ต้องแต่ง CSP จากศูนย์'],
+    ],
+    relatedTerms: ['Security Header', 'Response Header', 'Content Security Policy (CSP)', 'Nonce', 'Directive', 'default-src', 'script-src', 'object-src', 'base-uri', 'X-Frame-Options', 'X-Content-Type-Options', 'Referrer-Policy', 'MIME Sniffing', 'Clickjacking'],
     previewCaseId: 'nonce-security-headers',
   }),
 
@@ -1077,7 +1141,7 @@ const MISSIONS = {
     progressionLevel: 'independent',
     functionSignature: 'corsPolicy(request, allowedOrigins)',
     starterCode: `function corsPolicy(request, allowedOrigins) {
-  const origin = request.headers.originName // TODO(cors-origin-source): อ่าน Origin จาก Header ที่ Contract ระบุ
+  const origin = request.headers.origin
   const isAllowed = true // TODO(cors-origin-allowlist): ตรวจ Origin แบบ exact allowlist
   const allowOrigin = '*' // TODO(cors-allow-origin): สะท้อนเฉพาะ Origin ที่ผ่าน policy
   const vary = '*' // TODO(cors-vary-origin): บอก Cache ว่า Response ต่างกันตาม Origin
@@ -1106,17 +1170,35 @@ const MISSIONS = {
 
   return { allowed: false, headers }
 }`,
-    edits: [edit('cors-origin-source', 'อ่าน Browser Origin จาก header ที่ประกาศ', ['request.headers.origin']), edit('cors-origin-allowlist', 'อนุญาต Origin แบบ exact match', ['request.headers.origin', 'allowedOrigins']), edit('cors-allow-origin', 'สะท้อนเฉพาะ Origin ที่ผ่าน allowlist', ['request.headers.origin']), edit('cors-vary-origin', 'ป้องกัน Cache ใช้ CORS response ข้าม Origin', ['request.headers.origin'])],
-    parameters: [parameter('request', 'object', 'HTTP request', [field('request.headers.origin', 'string', 'https://learn.example', 'Browser Origin ที่ขออ่าน Response')]), parameter('allowedOrigins', 'array', 'Server CORS configuration', [field('allowedOrigins', 'string[]', ['https://learn.example'], 'Exact Origin allowlist')])],
+    edits: [edit('cors-origin-allowlist', 'อนุญาต Origin แบบ exact match', ['request.headers.origin', 'allowedOrigins']), edit('cors-allow-origin', 'สะท้อนเฉพาะ Origin ที่ผ่าน allowlist', ['request.headers.origin']), edit('cors-vary-origin', 'ป้องกัน Cache ใช้ CORS response ข้าม Origin', ['request.headers.origin'])],
+    parameters: [parameter('request', 'object', 'Untrusted HTTP request context', [field('request.headers.origin', 'string', 'https://learn.example', 'Origin จาก Request ที่ Server ต้องตรวจ ไม่ใช่ค่าที่เชื่อถือได้')]), parameter('allowedOrigins', 'array', 'Trusted Server CORS configuration', [field('allowedOrigins', 'string[]', ['https://learn.example'], 'รายการ Origin ที่ Server อนุญาตและต้องเปรียบเทียบแบบ Exact Match')])],
     returns: { type: 'object', displayShape: '{ allowed, headers }', fields: [{ path: 'result.allowed', type: 'boolean' }, { path: 'result.headers', type: 'object' }] },
     branches: [branch('allowed', 'Origin อยู่ใน allowlist', '{ allowed: true, headers: { Access-Control-Allow-Origin, Vary } }', { 'result.allowed': true, 'result.headers.Access-Control-Allow-Origin': { equalsInputPath: 'request.headers.origin' }, 'result.headers.Vary': 'Origin' }), branch('denied', 'Origin ไม่อยู่ใน allowlist', '{ allowed: false, headers: {} }', { 'result.allowed': false })],
     tests: [
       { id: 'allowed-cors-origin', label: 'Browser Origin ที่อนุญาตอ่าน Response ได้', args: [{ headers: { origin: 'https://learn.example' } }, ['https://learn.example']], expectedBranchId: 'allowed', expected: { allowed: true, headers: { 'Access-Control-Allow-Origin': 'https://learn.example', Vary: 'Origin' } } },
       { id: 'denied-cors-origin', label: 'Origin นอก allowlist ไม่ได้ CORS Header', args: [{ headers: { origin: 'https://evil.example' } }, ['https://learn.example']], expectedBranchId: 'denied', expected: { allowed: false, headers: {} } },
+      { id: 'suffix-attack-cors-origin', label: 'Domain ที่ต่อท้ายชื่อคล้ายกันไม่ผ่าน exact match', args: [{ headers: { origin: 'https://learn.example.attacker.com' } }, ['https://learn.example']], expectedBranchId: 'denied', expected: { allowed: false, headers: {} } },
     ],
     vulnerabilities: [{ id: 'allows-arbitrary-cors-origin', when: 'Starter เปิด CORS ด้วย wildcard โดยไม่ตรวจ allowlist', caseIds: ['denied-cors-origin'], observedOutput: { allowed: true, headers: { 'Access-Control-Allow-Origin': '*' } }, expectedBranchId: 'denied' }],
     introducedSyntax: ['request.headers.origin', 'Array.includes()', "headers['Access-Control-Allow-Origin']", 'CORS ≠ Authorization'],
-    syntax: [['request.headers.origin', 'Origin คือ Browser origin ที่ขออ่าน Response'], ['Array.includes()', 'ตรวจ exact origin allowlist'], ["headers['Access-Control-Allow-Origin']", 'ตั้ง Header เฉพาะเมื่อ Origin ผ่าน'], ['CORS ≠ Authorization', 'CORS ควบคุมว่า Browser origin ใดอ่าน Response ได้ แต่ไม่แทนการตรวจสิทธิ์ผู้ใช้']],
+    syntax: [
+      ['CORS', 'กฎจาก Server ที่บอก Browser ว่า Origin ใดอ่าน Cross-Origin Response ได้'],
+      ['CORS flow', 'Browser ส่ง Request → Server อ่าน Origin → Server ตรวจ Exact Allowlist → Server ส่งหรือไม่ส่ง CORS Header → Browser ตัดสินว่า JavaScript อ่าน Response ได้หรือไม่'],
+      ['Origin', 'Scheme, Host และ Port ของหน้าเว็บ'],
+      ['Same-Origin', 'สอง URL มี Scheme, Host และ Port เหมือนกันทั้งหมด'],
+      ['Cross-Origin', 'URL ต่างกันอย่างน้อยหนึ่งส่วนของ Scheme, Host หรือ Port'],
+      ['Exact Match', 'Origin ทั้งค่าต้องตรงกับรายการที่อนุญาต'],
+      ['Origin Allowlist', 'รายการ Browser Origin ที่ Server อนุญาต'],
+      ['Access-Control-Allow-Origin', 'Response Header ที่ระบุ Origin ซึ่ง Browser อนุญาตให้อ่าน Response'],
+      ['Vary: Origin', 'บอก Cache ว่า Response อาจต่างกันตาม Request Origin'],
+      ['Wildcard Origin', 'ค่า * อนุญาตทุก Origin และห้ามใช้ใน Mission นี้'],
+      ['request.headers.origin', 'อ่าน Browser Origin จาก Request Context ที่ประกาศใน Contract'],
+      ['Array.includes()', 'ตรวจ Origin แบบ Exact Match กับ Allowlist'],
+      ["headers['Access-Control-Allow-Origin']", 'ตั้ง Header เฉพาะเมื่อ Origin ผ่าน'],
+      ['CORS ≠ Authorization', 'CORS ควบคุมว่า Browser JavaScript อ่าน Response ได้หรือไม่ แต่ไม่ยืนยันตัวตนหรือสิทธิ์ผู้ใช้'],
+    ],
+    relatedTerms: ['CORS', 'Origin', 'Same-Origin', 'Cross-Origin', 'Origin Allowlist', 'Exact Match', 'Access-Control-Allow-Origin', 'Vary: Origin', 'Response Cache', 'Wildcard Origin', 'Authorization (AuthZ)'],
+    exampleCaseIds: ['allowed-cors-origin', 'denied-cors-origin', 'suffix-attack-cors-origin'],
     previewCaseId: 'denied-cors-origin',
   }),
 }

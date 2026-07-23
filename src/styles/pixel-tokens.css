@@ -16,6 +16,20 @@
   --pixel-editor: #11180f;
   --pixel-output: #172013;
   --pixel-on-bright: #07130b;
+  --pixel-button-hover-surface: #dff7e8;
+  --pixel-button-hover-ink: #07552d;
+  --pixel-button-hover-border: #087b3c;
+  --pixel-button-hover-shadow: #4c7a5c;
+  --pixel-button-primary-hover-surface: #087b3c;
+  --pixel-button-primary-hover-ink: #f4ffef;
+  --pixel-button-selected-hover-surface: #16b95d;
+  --pixel-button-selected-hover-ink: #07130b;
+  --pixel-button-warning-hover-surface: #dcae16;
+  --pixel-button-warning-hover-ink: #171000;
+  --pixel-button-danger-hover-surface: #b92f39;
+  --pixel-button-danger-hover-ink: #fff7ef;
+  --pixel-button-disabled-surface: #e2e3d3;
+  --pixel-button-disabled-ink: #747a72;
   --pixel-font: "Pixelify Sans", "Cascadia Code", monospace;
 }
 
@@ -35,4 +49,18 @@
   --pixel-success: #5dff9e;
   --pixel-editor: #07100c;
   --pixel-output: #0d1811;
+  --pixel-button-hover-surface: #254232;
+  --pixel-button-hover-ink: #eaffdf;
+  --pixel-button-hover-border: #9dffc0;
+  --pixel-button-hover-shadow: #010503;
+  --pixel-button-primary-hover-surface: #22d86c;
+  --pixel-button-primary-hover-ink: #041109;
+  --pixel-button-selected-hover-surface: #62f59a;
+  --pixel-button-selected-hover-ink: #041109;
+  --pixel-button-warning-hover-surface: #ffdf73;
+  --pixel-button-warning-hover-ink: #1b1400;
+  --pixel-button-danger-hover-surface: #ff8585;
+  --pixel-button-danger-hover-ink: #210405;
+  --pixel-button-disabled-surface: #142019;
+  --pixel-button-disabled-ink: #718076;
 }

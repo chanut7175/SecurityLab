@@ -84,6 +84,7 @@ export function labExercise(config) {
     solution: mission.solution,
     explanation: mission.explanation,
     syntax: mission.syntax,
+    relatedTerms: mission.relatedTerms ?? [],
     hints: beginnerHints(mission),
     tests: mission.tests,
     learningContract: mission.learningContract,

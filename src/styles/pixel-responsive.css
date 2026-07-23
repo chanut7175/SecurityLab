@@ -7,6 +7,7 @@
   .world-layout, .battle-workbench { grid-template-columns: 1fr; }
   .world-status-stack { grid-template-columns: 1fr 1fr; }
   .code-battle-console { border-right: 0; border-bottom: 3px solid var(--pixel-border); }
+  .editor-expand-button { display: none; }
 }
 @media (max-width: 720px) {
   .system-bar { grid-template-columns: 1fr auto; padding: 8px 10px; }
