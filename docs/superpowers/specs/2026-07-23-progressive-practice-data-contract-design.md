@@ -1,7 +1,7 @@
 # Progressive Practice & Data Contract Design
 
 วันที่: 2026-07-23
-สถานะ: Approved design — รอตรวจความสอดคล้องภายในก่อนแตก Implementation Plan
+สถานะ: Approved design — ตรวจความสอดคล้องภายในแล้ว รอผู้ใช้ยืนยันฉบับแก้ไข
 ขอบเขต: Coding Lab 25 ข้อใน 5 เกาะ ไม่รวม Final Boss
 
 ## 1. เป้าหมาย
@@ -23,8 +23,8 @@
 - ทุก key ที่ผู้เรียนต้องพิมพ์ต้องปรากฏใน Data Contract ก่อน Editor
 - ไม่มี hidden requirement นอก Data Contract, Explain Box และข้อความโจทย์
 - TODO หลายจุดใน Mission เดียวต้องสนับสนุน Security decision เดียวกัน
-- Starter ต้อง compile, execute และรัน simulation ได้ครบก่อนแก้
-- Data Contract ต้องระบุ safe/unsafe output shape ของทุก branch
+- Starter ต้อง compile และ execute ได้ครบทุก simulation case โดยไม่ crash
+- Data Contract ต้องแยก expected branch ของ Solution ออกจาก known vulnerable behavior ของ Starter
 
 ## 3. Learner Flow
 
@@ -83,8 +83,19 @@ dataContract: {
   examples: [
     {
       label: 'ข้อมูลที่จัดรูปแล้วถูกต้อง',
-      args: [{ name: '  Nut  ', age: '18' }],
-      output: { ok: true, value: { name: 'Nut', age: 18 } }
+      args: [
+        {
+          name: '  Nut  ',
+          age: '18'
+        }
+      ],
+      output: {
+        ok: true,
+        value: {
+          name: 'Nut',
+          age: 18
+        }
+      }
     }
   ],
   requiredPaths: [
@@ -99,19 +110,30 @@ dataContract: {
       id: 'accepted',
       when: 'ชื่อและอายุผ่านทุกกฎ',
       safety: 'safe',
-      displayShape: '{ ok: true, value: { name, age } }'
+      displayShape: '{ ok: true, value: { name, age } }',
+      expected: {
+        'result.ok': true
+      }
     },
     {
       id: 'rejected',
       when: 'อย่างน้อยหนึ่งกฎไม่ผ่าน',
       safety: 'safe',
-      displayShape: '{ ok: false, value: { name, age } }'
-    },
+      displayShape: '{ ok: false, value: { name, age } }',
+      expected: {
+        'result.ok': false
+      }
+    }
+  ],
+  knownVulnerableBehaviors: [
     {
-      id: 'vulnerable-starter',
+      id: 'accepts-invalid-profile',
       when: 'Starter ยอมรับ request ที่ผิดกฎ',
-      safety: 'unsafe',
-      displayShape: '{ ok: true, value: { name, age } }'
+      caseIds: ['underage-profile'],
+      observedOutput: {
+        ok: true
+      },
+      expectedBranchId: 'rejected'
     }
   ]
 }
@@ -141,6 +163,44 @@ Data Contract ต้องแยก `user.id` และ `document.ownerId` พ�
 - ปรากฏใน secure solution ของ editable region นั้น
 - ไม่บังคับ dynamic property access
 
+### 4.4 Positional Examples
+
+`examples[].args` เป็น positional arguments สำหรับ runner เท่านั้น ลำดับต้องตรงกับ `parameters` และ validator ต้อง enforce:
+
+```js
+example.args.length === dataContract.parameters.length
+```
+
+Parameter metadata อยู่ใน `parameters` ส่วนค่าตัวอย่างอยู่ใน `examples[].args` ห้ามใช้ object map ตามชื่อ parameter ปะปนกับ positional format
+
+### 4.5 Expected Branches และ Known Vulnerabilities
+
+`branches` เก็บเฉพาะ behavior ที่ secure Solution ต้องรองรับ แต่ละ branch ต้องมี structured `expected` สำหรับ assertion ส่วน `displayShape` มีไว้แสดงให้ผู้เรียนอ่านเท่านั้นและห้ามใช้เป็น source of truth ของ test
+
+Structured assertion รุ่นแรกยอมรับ:
+
+- literal value เช่น `{ 'result.ok': false }`
+- `null` เช่น `{ 'result.path': null }`
+- input reference matcher เช่น:
+
+```js
+{
+  'result.headers.Access-Control-Allow-Origin': {
+    equalsInputPath: 'request.origin'
+  }
+}
+```
+
+ยังไม่สร้าง matcher DSL อื่นจนกว่าจะมี Mission ที่ต้องใช้จริง
+
+`knownVulnerableBehaviors` เก็บ actual behavior ที่ Starter ตั้งใจแสดง โดยอ้าง `expectedBranchId` ของ branch ที่ควรเกิด พฤติกรรมนี้ไม่ใช่ valid output contract และ actual behavior นี้ต้องไม่เกิดเมื่อใช้ secure Solution ส่วน metadata ยังคงอยู่เพื่ออธิบาย Before/After
+
+แต่ละ `exercise.tests[]` คือ simulation case และต้องเพิ่ม stable `id` กับ `expectedBranchId` โดยคง `args` เป็น positional และ `expected` เป็น full case-specific output
+
+`knownVulnerableBehaviors[].caseIds` ต้องอ้าง simulation case ที่มีอยู่จริง ส่วน `observedOutput` เป็น partial raw return object ที่ Starter ต้องแสดงใน case เหล่านั้น ไม่ใช่ path assertion map แบบ `branches[].expected` Validator ใช้ deep partial comparison สำหรับ `observedOutput` เท่านั้น
+
+ดังนั้น source of truth แบ่งหน้าที่ชัดเจน: `branches[].expected` ตรวจ policy invariant, `exercise.tests[].expected` ตรวจ full output ของแต่ละ case และ `knownVulnerableBehaviors[].observedOutput` ยืนยันช่องโหว่ของ Starter
+
 ## 5. Shared Contract View Model
 
 UI ทั้งสามแบบต้องใช้ Contract view model ตัวเดียวกัน:
@@ -154,7 +214,7 @@ dataContract
     └── DataContractSheet
 ```
 
-`buildContractViewModel()` รับ validated contract และคืนข้อมูลที่จัดกลุ่มแล้ว ได้แก่ signature, parameters, available fields, highlighted required paths, examples, return fields และ safe/unsafe branches
+`buildContractViewModel()` รับ validated contract และคืนข้อมูลที่จัดกลุ่มแล้ว ได้แก่ signature, parameters, available fields, highlighted required paths, examples, return fields, expected branches และ known vulnerable behaviors
 
 ข้อกำหนด:
 
@@ -175,7 +235,8 @@ dataContract
 - required path พร้อมป้าย `ใช้ใน TODO`
 - input/output examples
 - structured return fields
-- safe/unsafe branch shapes
+- expected branch shapes ของ secure Solution
+- known vulnerable observed outputs ของ Starter พร้อมป้าย `ไม่ปลอดภัย`
 
 ### 6.2 Desktop Sticky Dock
 
@@ -210,7 +271,7 @@ Focus management ต้องมี behavior ที่แน่นอน:
 7. รองรับ `prefers-reduced-motion`
 8. ที่ 390×844 ต้องไม่มี horizontal page overflow หรือข้อมูล key ถูกตัด
 
-Required path และ safe/unsafe state ต้องใช้ข้อความหรือไอคอนร่วมกับสีเสมอ
+Required path, expected branch และ known vulnerable state ต้องใช้ข้อความหรือไอคอนร่วมกับสีเสมอ
 
 ## 7. Progressive Practice Model
 
@@ -226,20 +287,20 @@ Progression เริ่มใหม่ในทุกเกาะและเ�
 
 ### 7.1 Progression Exception
 
-จำนวน TODO ต่ำกว่าหรือสูงกว่าช่วงได้เฉพาะเมื่อมี `progressionRationale` ที่:
+จำนวน TODO ต่ำกว่าหรือสูงกว่าช่วงได้เฉพาะ Mission 2–5 และต้องมี `progressionRationale` ที่:
 
 - ระบุเหตุผลด้าน Security หรือ cognitive load
 - ยืนยันว่าไม่มีการเพิ่ม JavaScript เทียมเพื่อให้ครบจำนวน
 - ยืนยันว่า TODO ทั้งหมดยังเป็น Security decision เดียวกัน
 - ผ่านการตรวจจาก course validator
 
-จำนวน TODO สูงสุดยังคงเป็น 4 และ Guided Mission ต้องมี 1 TODO เท่านั้น
+จำนวน TODO สูงสุดยังคงเป็น 4 ส่วน Guided Mission ข้อ 1 ต้องมี 1 TODO เท่านั้นและห้ามใช้ exception เพื่อเพิ่มจำนวน
 
 ### 7.2 Starter Rules
 
 - function signature, parameter names, control flow หลัก และ response shape ให้ครบ
 - mock lookup, array method callback และ policy structure ที่ไม่ใช่จุดเรียนต้อง prefill
-- Starter ต้อง parse, execute และรันทุก simulation branch โดยไม่เกิด syntax error
+- Starter ต้อง parse และ execute ได้ครบทุก simulation case โดยไม่เกิด syntax error หรือ crash
 - Starter ต้องแสดง observable unsafe result อย่างน้อยหนึ่งกรณี
 - TODO ทุกจุดเป็นบรรทัดสั้นและระบุ action ชัดเจน
 - syntax ที่ผู้เรียนต้องพิมพ์ต้องอยู่ใน Explain Box
@@ -296,7 +357,10 @@ input[key]
 - Beginner solution และ TODO ห้ามบังคับ dynamic property access
 - `requiredPaths` ห้ามใช้ wildcard หรือ computed segment
 
-Unknown static path เช่น `input.old` เป็น diagnostic warning ไม่ block runner หากโค้ดยังรันได้
+Unknown static path เป็น diagnostic warning และไม่ block runner หากโค้ดยังรันได้ ข้อความต้องแยกสองสถานการณ์:
+
+- direct missing property เช่น `input.old`: แจ้งว่าค่าจาก expression เป็น `undefined`
+- missing intermediate property เช่น `input.user.name` เมื่อไม่มี `input.user`: แจ้งว่าการอ่าน path ต่ออาจทำให้เกิด Runtime Error
 
 ## 10. Compile และ Feedback Pipeline
 
@@ -315,7 +379,7 @@ DATA CONTRACT: ไม่พบ input.old
 • input.name
 • input.age
 
-input.old ให้ค่า undefined
+ค่าจาก expression input.old จะเป็น undefined
 ตรวจ Input Contract แล้วเลือก field ที่ตรงกับข้อมูลอายุ
 ```
 
@@ -338,7 +402,30 @@ Request Inspector แสดง payload ตัวอย่างเมื่อ�
 
 Data Contract ยังคงเป็นแหล่งอธิบายหลัก เพราะบาง Mission ใช้ Cookie, Session, configuration หรือหลาย parameters แทน HTTP body
 
-ทุก simulation case ต้อง map ไปยัง branch ID ใน contract และ actual output ต้องเทียบกับ branch shape ที่คาดไว้ได้ Starter และ Solution ใช้ simulation ชุดเดียวกันเพื่อแสดง Before/After ที่ตรวจสอบได้
+คำศัพท์ในระบบต้องแยกชัดเจน:
+
+- **Simulation case** คือ input scenario หนึ่งชุด เช่น อายุ 18 หรืออายุ 12
+- **Expected branch** คือ policy outcome ที่ case นั้นควรไปถึง เช่น `accepted` หรือ `rejected`
+- **Actual result** คือค่าที่ Starter หรือ Solution คืนจริง
+- **Known vulnerable behavior** คือ actual result ของ Starter ที่ไม่ตรง expected branch และถูกบันทึกไว้เพื่อแสดง Before/After
+
+ทุก `exercise.tests[]` ต้องมีรูปแบบ:
+
+```js
+{
+  id: 'underage-profile',
+  label: 'ปฏิเสธอายุต่ำกว่าเกณฑ์',
+  args: [{ name: 'Nut', age: 12 }],
+  expectedBranchId: 'rejected',
+  expected: { ok: false, value: { name: 'Nut', age: 12 } }
+}
+```
+
+`expectedBranchId` ต้องอ้าง branch ใน contract และใช้ structured `branches[].expected` ร่วมกับ case-specific `exercise.tests[].expected`
+
+Starter ต้อง compile และ execute simulation case เดียวกันทั้งหมดโดยไม่ crash แต่ยอมให้ actual result ไม่ตรง expected branch ใน case ที่ผูกกับ `knownVulnerableBehaviors`
+
+Solution ต้องทำให้ทุก simulation case map ไปยัง expected branch และผ่าน Security tests ทั้งหมด Starter และ Solution ใช้ case ชุดเดียวกันเพื่อให้ Before/After เปรียบเทียบได้
 
 ## 12. Blueprint ทั้ง 25 Missions
 
@@ -428,22 +515,24 @@ CORS prefill allowed/denied header shapes และ Explain Box ต้องร�
 
 1. มี Data Contract ที่ valid ครบ 25 Missions
 2. function signature และ parameter order ตรงกับ Starter, Solution และ examples
-3. structured returns และ safe/unsafe branch shapes ครบ
-4. required paths อ้าง field และ edit ID ที่มีอยู่จริง
-5. Full Panel, Sticky Dock และ Mobile Sheet ใช้ Contract view model เดียวกัน
-6. Guided มี 1 TODO; Practice อยู่ใน guidance หรือมี valid `progressionRationale`
-7. Starter compile, execute และ simulation ทำงานครบทุกข้อ
-8. Starter มี observable unsafe result อย่างน้อยหนึ่งกรณี
-9. Solution ผ่าน Security tests ทั้งหมด
-10. Semantic AST diff เปลี่ยนเฉพาะ editable regions
-11. TODO ทั้งหมดใน Mission สนับสนุน Security decision เดียว
-12. Explain Box ครอบคลุม syntax ที่ learner ต้องพิมพ์
-13. Unknown dot/literal-bracket path แสดง diagnostic ที่ถูกต้อง
-14. Dynamic property access ใช้ behavior ตามหัวข้อ 9
-15. Sticky behavior, dialog focus trap, Escape, backdrop, focus restore และ body cleanup ผ่าน tests
-16. Light/Night และ viewport 390×844 ไม่มี horizontal page overflow
-17. Beginner-agent audit แบบ read-only ผ่าน 25/25
-18. Full tests, ESLint, production build และ `git diff --check` ผ่าน
+3. structured returns, branch assertions และ known vulnerable behaviors ครบ
+4. `examples[].args` เป็น positional และมีจำนวนเท่ากับ parameters
+5. simulation case IDs ไม่ซ้ำ, มี expected branch และถูกอ้างโดย known vulnerabilities อย่างถูกต้อง
+6. required paths อ้าง field และ edit ID ที่มีอยู่จริง
+7. Full Panel, Sticky Dock และ Mobile Sheet ใช้ Contract view model เดียวกัน
+8. Guided มี 1 TODO โดยไม่มี exception; Practice อยู่ใน guidance หรือมี valid `progressionRationale`
+9. Starter compile และ execute ทุก simulation case โดยไม่ crash
+10. Starter มี observable unsafe result อย่างน้อยหนึ่งกรณีที่ตรงกับ known vulnerable behavior
+11. Solution ทำให้ทุก case ไปยัง expected branch และผ่าน Security tests ทั้งหมด
+12. Semantic AST diff เปลี่ยนเฉพาะ editable regions
+13. TODO ทั้งหมดใน Mission สนับสนุน Security decision เดียว
+14. Explain Box ครอบคลุม syntax ที่ learner ต้องพิมพ์
+15. Unknown dot/literal-bracket path แสดง diagnostic ตาม direct/intermediate behavior
+16. Dynamic property access ใช้ behavior ตามหัวข้อ 9
+17. Sticky behavior, dialog focus trap, Escape, backdrop, focus restore และ body cleanup ผ่าน tests
+18. Light/Night และ viewport 390×844 ไม่มี horizontal page overflow
+19. Beginner-agent audit แบบ read-only ผ่าน 25/25
+20. Full tests, ESLint, production build และ `git diff --check` ผ่าน
 
 ## 14. Migration Strategy
 
