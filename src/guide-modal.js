@@ -1,11 +1,4 @@
-const FOCUSABLE_SELECTOR = [
-  'button:not([disabled])',
-  '[href]',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',')
+import { lockDialogEnvironment, trapDialogFocus } from './dialog-focus.js'
 
 export function isCompleteGuide(guide) {
   return Boolean(guide?.beforeYouCode && Array.isArray(guide.steps) && guide.steps.length)
@@ -23,33 +16,9 @@ export function toggleExpandedStepIds(current, stepId) {
 }
 
 export function lockGuideEnvironment(documentLike) {
-  const body = documentLike?.body
-  const shell = documentLike?.querySelector?.('.game-shell')
-  const previousOverflow = body?.style?.overflow ?? ''
-  const previousInert = Boolean(shell?.inert)
-
-  if (body?.style) body.style.overflow = 'hidden'
-  if (shell) shell.inert = true
-
-  return function restoreGuideEnvironment() {
-    if (body?.style) body.style.overflow = previousOverflow
-    if (shell) shell.inert = previousInert
-  }
+  return lockDialogEnvironment(documentLike)
 }
 
 export function trapGuideFocus(event, dialog) {
-  if (event.key !== 'Tab') return false
-  const focusable = Array.from(dialog?.querySelectorAll?.(FOCUSABLE_SELECTOR) ?? [])
-  if (!focusable.length) return false
-
-  const first = focusable[0]
-  const last = focusable.at(-1)
-  const active = dialog.ownerDocument?.activeElement
-  const shouldWrapBackward = event.shiftKey && active === first
-  const shouldWrapForward = !event.shiftKey && active === last
-
-  if (!shouldWrapBackward && !shouldWrapForward) return false
-  event.preventDefault()
-  ;(shouldWrapBackward ? last : first).focus()
-  return true
+  return trapDialogFocus(event, dialog)
 }

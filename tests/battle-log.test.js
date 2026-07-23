@@ -33,3 +33,30 @@ test('renders Thai all-pass state', () => {
   const result = { ok: true, passed: true, results: [{ passed: true, label: 'ตรวจค่าทดสอบ' }] }
   assert.match(renderToStaticMarkup(React.createElement(BattleLog, { result, running: false, formatOutput })), /ผ่านทั้งหมด/)
 })
+
+test('shows contract warnings before passing security tests without blocking them', () => {
+  const result = {
+    ok: true,
+    passed: true,
+    contractDiagnostics: [{
+      id: 'contract-path-0',
+      kind: 'unknown-direct',
+      expression: 'input.old',
+      message: 'ไม่พบ input.old ใน Data Contract',
+      availablePaths: ['input.name', 'input.age'],
+    }],
+    results: [{
+      id: 'valid-profile',
+      passed: true,
+      label: 'ตรวจ Profile',
+      expectedBranchId: 'accepted',
+    }],
+  }
+  const html = renderToStaticMarkup(React.createElement(BattleLog, { result, running: false, formatOutput }))
+
+  assert.ok(html.indexOf('Data Contract Check') < html.indexOf('Security Tests'))
+  assert.match(html, /ไม่พบ input\.old/)
+  assert.match(html, /input\.name/)
+  assert.match(html, /Expected branch: accepted/)
+  assert.match(html, /ผ่านทั้งหมด/)
+})

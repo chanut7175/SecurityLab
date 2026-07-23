@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { finalProject, glossary, labs } from './data/course'
 import { courseGuides } from './data/course-guides'
+import { buildContractViewModel } from './data/data-contract'
+import { diagnoseContractPaths } from './contract-diagnostics'
 import { runCode } from './runner'
 import {
   completeFinal,
@@ -25,6 +27,9 @@ import GoalCompanion from './components/game/GoalCompanion'
 import GuideLauncher from './components/game/GuideLauncher'
 import { BiomeEmblem } from './components/game/PixelArt'
 import SecurityFlow from './components/game/SecurityFlow'
+import DataContractPanel from './components/game/DataContractPanel'
+import AvailableDataDock from './components/game/AvailableDataDock'
+import DataContractSheet from './components/game/DataContractSheet'
 import IslandLearningPage from './components/game/IslandLearningPage'
 import { createNextMissionHandler, guardProjectView, isBossUnlocked } from './components/game/map-model'
 
@@ -45,7 +50,16 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
   const [running, setRunning] = useState(false)
   const [solutionOpen, setSolutionOpen] = useState(Boolean(challenge.example))
   const [hintIndex, setHintIndex] = useState(-1)
+  const [contractSheetOpen, setContractSheetOpen] = useState(false)
+  const contractTriggerRef = useRef(null)
   const lineCount = code.split('\n').length
+  const contractViewModel = useMemo(
+    () => project || !challenge.dataContract
+      ? null
+      : buildContractViewModel(challenge.dataContract),
+    [challenge, project],
+  )
+  const closeContractSheet = useCallback(() => setContractSheetOpen(false), [])
 
   function updateCode(nextCode) {
     setCode(nextCode)
@@ -59,6 +73,9 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
   }
 
   async function compileAndTest() {
+    const contractDiagnostics = project || !challenge.dataContract
+      ? []
+      : diagnoseContractPaths({ code, dataContract: challenge.dataContract })
     setRunning(true)
     setResult(null)
     try {
@@ -69,10 +86,11 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
         ...(challenge.simulation ? { preview: challenge.simulation.preview } : {}),
         timeout: project ? 2000 : 1500,
       })
-      setResult(nextResult.passed ? { ...nextResult, newlyCompleted: !isComplete } : nextResult)
+      const resultWithDiagnostics = { ...nextResult, contractDiagnostics }
+      setResult(resultWithDiagnostics.passed ? { ...resultWithDiagnostics, newlyCompleted: !isComplete } : resultWithDiagnostics)
       if (nextResult.passed) completeChallenge(challenge.id)
     } catch {
-      setResult({ ok: false, passed: false, error: 'คอมไพล์ไม่สำเร็จ — ตรวจ syntax และชื่อฟังก์ชัน' })
+      setResult({ ok: false, passed: false, error: 'คอมไพล์ไม่สำเร็จ — ตรวจ syntax และชื่อฟังก์ชัน', contractDiagnostics })
     } finally {
       setRunning(false)
     }
@@ -101,6 +119,7 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
       <QuestLog challenge={challenge} project={project} isComplete={isComplete} />
       {!project && <div className={`code-layer-badge code-layer-badge--${challenge.layer}`}>แก้โค้ดฝั่ง {challenge.layer === 'browser' ? 'Browser' : 'Server'}</div>}
       {!project && <SecurityFlow challenge={challenge} result={result} />}
+      {contractViewModel && <DataContractPanel model={contractViewModel} />}
       <section className="syntax-lens" aria-labelledby={'syntax-' + challenge.id}>
         <div className="mini-heading">
           <span aria-hidden="true">💡</span>
@@ -111,6 +130,17 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
         </div>
         <div className="syntax-grid">{challenge.syntax.map(([syntax, description]) => <article key={syntax}><code>{syntax}</code><p>{description}</p></article>)}</div>
       </section>
+      {contractViewModel && <AvailableDataDock
+        model={contractViewModel}
+        triggerRef={contractTriggerRef}
+        onOpenMobile={() => setContractSheetOpen(true)}
+      />}
+      {contractSheetOpen && contractViewModel && <DataContractSheet
+        challengeId={challenge.id}
+        model={contractViewModel}
+        triggerRef={contractTriggerRef}
+        onClose={closeContractSheet}
+      />}
       <div className="battle-workbench">
         <CodeBattleConsole code={code} lineCount={lineCount} running={running} project={project} onCodeChange={(event) => updateCode(event.target.value)} onKeyDown={handleEditorKeyDown} onRun={compileAndTest} onReset={resetCode} />
         <BattleLog result={result} running={running} formatOutput={formatOutput} />

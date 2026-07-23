@@ -68,17 +68,25 @@ export function executeChallenge({ code, functionName, tests = [], preview }) {
       try {
         const actual = runTarget(target, test.args)
         return {
+          id: test.id,
           label: test.label,
+          expectedBranchId: test.expectedBranchId,
           passed: sameValue(actual, test.expected),
           expected: printable(test.expected),
           actual: printable(actual),
+          expectedValue: normalize(test.expected),
+          actualValue: normalize(actual),
         }
       } catch (error) {
         return {
+          id: test.id,
           label: test.label,
+          expectedBranchId: test.expectedBranchId,
           passed: false,
           expected: printable(test.expected),
           actual: `Error: ${error.message}`,
+          expectedValue: normalize(test.expected),
+          actualValue: undefined,
         }
       }
     })

@@ -19,7 +19,8 @@ export default function SecurityFlow({ challenge, result }) {
   const resultValue = preview
     ? {
         status: preview.passed ? 'ปลอดภัยตามโจทย์' : 'ยังไม่ผ่าน Security Policy',
-        actual: preview.actual,
+        'Expected branch': simulation.preview?.expectedBranchId ?? 'ไม่ได้ระบุ',
+        'Actual result': preview.actual,
       }
     : undefined
 

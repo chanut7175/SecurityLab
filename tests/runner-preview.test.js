@@ -34,3 +34,48 @@ test('blocks network APIs and reports a safe failure from the engine', () => {
   assert.match(result.error, /network\/storage API/)
 })
 
+test('preserves simulation IDs, expected branches, and normalized raw values', () => {
+  const result = executeChallenge({
+    code: 'function policy(input) { return { ok: input.allowed } }',
+    functionName: 'policy',
+    tests: [{
+      id: 'denied-request',
+      label: 'ปฏิเสธ request',
+      args: [{ allowed: false }],
+      expectedBranchId: 'rejected',
+      expected: { ok: false },
+    }],
+  })
+
+  assert.deepEqual(result.results[0], {
+    id: 'denied-request',
+    label: 'ปฏิเสธ request',
+    expectedBranchId: 'rejected',
+    passed: true,
+    expected: '{\n  "ok": false\n}',
+    actual: '{\n  "ok": false\n}',
+    expectedValue: { ok: false },
+    actualValue: { ok: false },
+  })
+})
+
+test('preserves case identity when learner code throws at runtime', () => {
+  const result = executeChallenge({
+    code: 'function policy() { throw new Error("broken") }',
+    functionName: 'policy',
+    tests: [{
+      id: 'runtime-case',
+      label: 'ตรวจ runtime',
+      args: [],
+      expectedBranchId: 'accepted',
+      expected: { ok: true },
+    }],
+  })
+
+  assert.equal(result.results[0].id, 'runtime-case')
+  assert.equal(result.results[0].expectedBranchId, 'accepted')
+  assert.deepEqual(result.results[0].expectedValue, { ok: true })
+  assert.equal(result.results[0].actualValue, undefined)
+  assert.match(result.results[0].actual, /Error: broken/)
+})
+

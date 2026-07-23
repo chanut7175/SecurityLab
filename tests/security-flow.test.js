@@ -20,6 +20,7 @@ const challenge = {
   id: 'xss-demo',
   layer: 'browser',
   simulation: {
+    preview: { expectedBranchId: 'safe-text' },
     browser: { sink: 'textContent' },
     request: { method: 'GET', url: '/api/comments' },
     server: { responseType: 'JSON' },
@@ -41,6 +42,8 @@ test('renders Browser, Request, Server, Response, and Result as structured text'
   assert.match(html, /Response/)
   assert.match(html, /Result/)
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/)
+  assert.match(html, /Expected branch/)
+  assert.match(html, /Actual result/)
   assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/)
 })
 
