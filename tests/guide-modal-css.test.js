@@ -16,6 +16,29 @@ test('fixes the desktop launcher at the right-center above content', () => {
   assert.match(lab, /\.guide-launcher:active\s*\{[^}]*translate\(3px,\s*calc\(-50% \+ 3px\)\)/)
 })
 
+test('keeps GUIDE hover color feedback without moving the launcher', () => {
+  assert.match(
+    lab,
+    /\.game-shell button\.guide-launcher\.pixel-button:enabled:not\(:active\):hover\s*\{[^}]*transform:\s*translateY\(-50%\)/,
+  )
+  assert.match(
+    responsive,
+    /@media\s*\(max-width:\s*1000px\)[\s\S]*?\.game-shell button\.guide-launcher\.pixel-button:enabled:not\(:active\):hover\s*\{[^}]*transform:\s*none/,
+  )
+  assert.match(
+    lab,
+    /\.guide-launcher:active\s*\{[^}]*translate\(3px,\s*calc\(-50% \+ 3px\)\)/,
+  )
+  assert.match(
+    lab,
+    /\.game-shell button\.guide-launcher\.pixel-button:enabled:active\s*\{[^}]*translate\(3px,\s*calc\(-50% \+ 3px\)\)/,
+  )
+  assert.match(
+    responsive,
+    /@media\s*\(max-width:\s*1000px\)[\s\S]*?\.game-shell button\.guide-launcher\.pixel-button:enabled:active\s*\{[^}]*translate\(3px,\s*3px\)/,
+  )
+})
+
 test('uses a viewport modal with a fixed header and internally scrolling body', () => {
   const modalRule = lab.match(/\.guide-modal\s*\{([^}]*)\}/)?.[1] ?? ''
   const bodyRule = lab.match(/\.guide-modal-body\s*\{([^}]*)\}/)?.[1] ?? ''

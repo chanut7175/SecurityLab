@@ -397,7 +397,9 @@ body .game-shell .search-box input { font-size: var(--font-control); }
 }
 .guide-launcher > span { font-size: 22px; }
 .guide-launcher > strong { font-family: var(--pixel-font); letter-spacing: .08em; }
+.game-shell button.guide-launcher.pixel-button:enabled:not(:active):hover { transform: translateY(-50%); }
 .guide-launcher:active { transform: translate(3px, calc(-50% + 3px)); }
+.game-shell button.guide-launcher.pixel-button:enabled:active { transform: translate(3px, calc(-50% + 3px)); }
 .guide-modal-backdrop {
   position: fixed;
   z-index: 80;
