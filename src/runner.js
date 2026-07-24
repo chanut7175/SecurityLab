@@ -8,11 +8,20 @@ function runnerFailure(prefix, cause) {
   const message = typeof cause?.message === 'string' ? cause.message.trim() : ''
   return message ? { ...RUNNER_FAILURE, error: `${prefix}: ${message}` } : RUNNER_FAILURE
 }
+function workerErrorFailure(event, reportError) {
+  const message = typeof event?.message === 'string' ? event.message.trim() : ''
+  reportError?.('Lab Runner Worker error', event)
+  return {
+    ...RUNNER_FAILURE,
+    error: `Lab Runner ทำงานไม่ได้: ${message || 'Worker ส่ง error โดยไม่มีรายละเอียด'}`,
+  }
+}
 export function runCode({ code, functionName, tests, preview, timeout = 1500 }, dependencies = {}) {
   return new Promise((resolve) => {
     const WorkerConstructor = dependencies.Worker ?? globalThis.Worker
     const setTimer = dependencies.setTimeout ?? globalThis.setTimeout
     const clearTimer = dependencies.clearTimeout ?? globalThis.clearTimeout
+    const reportError = dependencies.consoleError ?? globalThis.console?.error
     let worker
     let timer
     let settled = false
@@ -44,7 +53,7 @@ export function runCode({ code, functionName, tests, preview, timeout = 1500 }, 
       }, timeout)
 
       worker.addEventListener('message', (event) => finish(event.data))
-      worker.addEventListener('error', (event) => finish(runnerFailure('Lab Runner ทำงานไม่ได้', event)))
+      worker.addEventListener('error', (event) => finish(workerErrorFailure(event, reportError)))
       worker.postMessage({ code, functionName, tests, preview })
     } catch (error) {
       finish(runnerFailure('Lab Runner เปิดไม่ได้', error))

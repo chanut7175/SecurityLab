@@ -58,7 +58,7 @@ test('resolves the failure contract when listener setup or postMessage throws', 
   })
 })
 
-test('resolves asynchronous Worker errors with the same failure contract', async () => {
+test('labels asynchronous Worker errors that contain no details', async () => {
   class ErroringWorker {
     constructor() {
       this.listeners = {}
@@ -72,7 +72,10 @@ test('resolves asynchronous Worker errors with the same failure contract', async
     terminate() {}
   }
 
-  assert.deepEqual(await settle(runCode(payload, { Worker: ErroringWorker })), failure)
+  assert.deepEqual(await settle(runCode(payload, { Worker: ErroringWorker, consoleError: () => {} })), {
+    ...failure,
+    error: 'Lab Runner ทำงานไม่ได้: Worker ส่ง error โดยไม่มีรายละเอียด',
+  })
 })
 
 test('reports the actual Final timeout duration', async () => {
@@ -134,5 +137,26 @@ test('reports the Worker error event reason for deployment diagnosis', async () 
     ok: false,
     passed: false,
     error: 'Lab Runner ทำงานไม่ได้: Failed to load module script',
+  })
+})
+
+test('labels an opaque Worker error instead of blaming learner syntax', async () => {
+  class OpaqueErrorWorker {
+    constructor() {
+      this.listeners = {}
+    }
+    addEventListener(type, callback) {
+      this.listeners[type] = callback
+    }
+    postMessage() {
+      queueMicrotask(() => this.listeners.error({}))
+    }
+    terminate() {}
+  }
+
+  assert.deepEqual(await settle(runCode(payload, { Worker: OpaqueErrorWorker, consoleError: () => {} })), {
+    ok: false,
+    passed: false,
+    error: 'Lab Runner ทำงานไม่ได้: Worker ส่ง error โดยไม่มีรายละเอียด',
   })
 })
