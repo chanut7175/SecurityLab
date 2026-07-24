@@ -11,6 +11,7 @@ export default function CodeBattleConsole({
   onToggleExpanded,
   onRun,
   onReset,
+  jumpToEditablePoint,
 }) {
   return (
     <section className="code-battle-console" aria-label="พื้นที่เขียนโค้ด">
@@ -29,7 +30,7 @@ export default function CodeBattleConsole({
         </button>
       </header>
       <div className="editor-area">
-        <JavaScriptCodeEditor value={code} onChange={onCodeChange} />
+        <JavaScriptCodeEditor value={code} onChange={onCodeChange} jumpToEditablePoint={jumpToEditablePoint} />
       </div>
       <footer>
         <button className="run-button pixel-button" type="button" onClick={onRun} disabled={running}>

@@ -8,7 +8,7 @@ const steps = (...items) => items.map((item, index) => guideStep(
   item[4],
 ))
 
-export const untrustedInputIsland = {
+const untrustedInputIsland = {
   id: 'untrusted-input',
   number: 1,
   icon: '🧭',
@@ -286,3 +286,33 @@ export const untrustedInputIsland = {
     }),
   ],
 }
+
+const coachStepIds = {
+  'input-1-validation': ['prepare-input', 'combine-validation', 'check-name', 'check-age', 'return-profile'],
+  'input-2-allowlist': ['define-allowlist', 'normalize-sort', 'check-allowlist', 'fallback-sort', 'return-sort'],
+  'input-3-xss': ['identify-context', 'choose-text-sink', 'preserve-text', 'avoid-html', 'return-descriptor'],
+  'input-4-sql': ['read-email', 'normalize-email', 'separate-template', 'separate-values', 'return-query'],
+  'input-5-path': ['normalize-root', 'read-filename', 'reject-traversal', 'build-safe-path', 'return-rejection'],
+}
+
+untrustedInputIsland.exercises.forEach((exercise) => {
+  exercise.guide.steps = exercise.guide.steps.map((step, index) => ({
+    ...step,
+    id: coachStepIds[exercise.id][index],
+    syntaxMeaning: `ใช้ ${step.syntax} เพื่อทำตามขั้นตอนนี้ แล้วสังเกตผลตาม checkpoint`,
+  }))
+})
+
+const profileMission = untrustedInputIsland.exercises[0]
+profileMission.guide.steps[0].instruction = 'โค้ดอ่าน name และ age เตรียมไว้แล้ว ไม่ต้องแก้ส่วนนี้'
+profileMission.guide.steps[0].syntaxMeaning = 'String(input.name).trim() และ Number(input.age) จัดรูปค่าก่อนตรวจ; ส่วนนี้เตรียมไว้แล้ว'
+profileMission.guide.steps[1].editablePointId = 'profile-validity'
+profileMission.guide.steps[1].instruction = 'แก้ TODO ให้ name และ age ต้องผ่านพร้อมกัน'
+profileMission.guide.steps[1].syntax = 'nameIsValid && ageIsValid'
+profileMission.guide.steps[1].syntaxMeaning = '&& รับค่า boolean สองค่าและคืน true เมื่อทั้งคู่เป็น true'
+profileMission.tests[1].guideStepId = 'combine-validation'
+
+const allowlistMission = untrustedInputIsland.exercises[1]
+allowlistMission.guide.steps[2].syntaxMeaning = 'allowed.includes(normalized) รับรายการและค่า; คืน true เมื่อพบค่า และ false เมื่อไม่พบ'
+
+export { untrustedInputIsland }

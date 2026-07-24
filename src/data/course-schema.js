@@ -129,6 +129,27 @@ function validateLearningContract(exercise, exerciseIndex, path, errors) {
   }
 }
 
+function validateGuideCoachLinks(exercise, path, errors) {
+  const steps = asArray(exercise?.guide?.steps)
+  const editableIds = new Set(asArray(exercise?.editableRegions).map((region) => region?.id))
+  const stepIds = new Set()
+  steps.forEach((step, index) => {
+    const stepPath = `${path}.guide.steps[${index}]`
+    if (!isText(step?.id) || stepIds.has(step.id)) errors.push(`${stepPath}.id must be unique and contain text`)
+    stepIds.add(step?.id)
+    for (const field of ['title', 'instruction', 'syntax', 'syntaxMeaning', 'why', 'checkpoint']) {
+      if (!isText(step?.[field])) errors.push(`${stepPath}.${field} must contain text`)
+    }
+    if (step?.editablePointId !== undefined && !editableIds.has(step.editablePointId)) {
+      errors.push(`${stepPath}.editablePointId must reference a declared editable region`)
+    }
+  })
+  asArray(exercise?.tests).forEach((testCase, index) => {
+    if (testCase?.guideStepId !== undefined && !stepIds.has(testCase.guideStepId)) {
+      errors.push(`${path}.tests[${index}].guideStepId must reference a declared guide step`)
+    }
+  })
+}
 function validateCoach(exercise, path, errors) {
   if (exercise?.coach === undefined) return
   if (!exercise.coach || typeof exercise.coach !== 'object' || Array.isArray(exercise.coach)) {
@@ -194,6 +215,9 @@ function validateLabs(island, path, errors) {
     }
     validateLearningContract(exercise, exerciseIndex, exercisePath, errors)
     validateCoach(exercise, exercisePath, errors)
+    if (asArray(exercise?.guide?.steps).some((step) => step?.id || step?.editablePointId) || asArray(exercise?.tests).some((testCase) => testCase?.guideStepId)) {
+      validateGuideCoachLinks(exercise, exercisePath, errors)
+    }
     errors.push(...validateDataContract(exercise, exercisePath))
   })
 }

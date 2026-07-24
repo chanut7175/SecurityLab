@@ -7,6 +7,7 @@ import {
 } from '../../goal-companion'
 import { buildGoalCompanionTasks } from '../../goal-companion-tasks'
 import GoalCompanionTasks from './GoalCompanionTasks'
+import { getCoachStep, getInitialCoachStepId } from '../../mission-coach'
 
 function cleanText(value) {
   return typeof value === 'string' ? value.trim() : ''
@@ -23,7 +24,7 @@ function AvatarArtwork({ className = '' }) {
   )
 }
 
-export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen }) {
+export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen, activeStepId, onStepChange, onJumpToEditablePoint, onOpenGuide }) {
   const title = cleanText(challenge.title)
   const objective = cleanText(challenge.objective)
   const concept = cleanText(challenge.concept)
@@ -62,6 +63,22 @@ export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen }
               <h3 id={objectiveHeadingId}>เป้าหมาย</h3><p>{objective}</p>
             </section>
           )}
+{(() => {
+            const coach = getCoachStep(challenge, activeStepId ?? getInitialCoachStepId(challenge))
+            if (!coach) return null
+            const { step, index, total, editablePoint } = coach
+            return <section className="mission-coach" aria-label="Mission Coach">
+              <h3>Mission Coach</h3><p>ขั้น {index + 1} จาก {total}{editablePoint ? ` · TODO ${index + 1}` : ''}</p>
+              <p><strong>ทำตอนนี้:</strong> {step.instruction}</p><p><strong>ใช้โค้ดนี้:</strong> <code>{step.syntax}</code></p>
+              <p><strong>มันทำงานอย่างไร:</strong> {step.syntaxMeaning}</p><p><strong>ทำไมต้องใช้:</strong> {step.why}</p><p><strong>Checkpoint:</strong> {step.checkpoint}</p>
+              <div className="mission-coach-actions">
+                <button type="button" disabled={index === 0} onClick={() => onStepChange?.(challenge.guide.steps[index - 1].id)}>ก่อนหน้า</button>
+                {editablePoint && <button type="button" onClick={() => onJumpToEditablePoint?.(editablePoint)}>พาไป TODO {index + 1}</button>}
+                <button type="button" disabled={index === total - 1} onClick={() => onStepChange?.(challenge.guide.steps[index + 1].id)}>ถัดไป</button>
+                <button type="button" onClick={() => onOpenGuide?.(step.id)}>ดู GUIDE เต็ม</button>
+              </div>
+            </section>
+          })()}
           <GoalCompanionTasks challengeId={challenge.id} tasks={tasks} />
           {concept && (
             <section aria-labelledby={conceptHeadingId}>
@@ -74,7 +91,7 @@ export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen }
   )
 }
 
-export default function GoalCompanion({ challenge, storage }) {
+export default function GoalCompanion({ challenge, storage, activeStepId, onStepChange, onJumpToEditablePoint, onOpenGuide }) {
   const [collapsed, setCollapsed] = useState(() => readGoalCompanionCollapsed(storage))
 
   function updateCollapsed(nextCollapsed) {
@@ -87,6 +104,10 @@ export default function GoalCompanion({ challenge, storage }) {
       collapsed={collapsed}
       onClose={() => updateCollapsed(true)}
       onOpen={() => updateCollapsed(false)}
+      activeStepId={activeStepId}
+      onStepChange={onStepChange}
+      onJumpToEditablePoint={onJumpToEditablePoint}
+      onOpenGuide={onOpenGuide}
     />
   )
 }
