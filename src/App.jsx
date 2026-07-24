@@ -33,6 +33,8 @@ import AvailableDataDock from './components/game/AvailableDataDock'
 import DataContractSheet from './components/game/DataContractSheet'
 import IslandLearningPage from './components/game/IslandLearningPage'
 import { createNextMissionHandler, guardProjectView, isBossUnlocked } from './components/game/map-model'
+import { getInitialCoachStepId } from './mission-coach'
+import { getPrimaryCoachRecovery } from './test-coach-feedback'
 
 
 function formatOutput(value) {
@@ -53,6 +55,9 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
   const [hintIndex, setHintIndex] = useState(-1)
   const [contractSheetOpen, setContractSheetOpen] = useState(false)
   const [editorExpanded, setEditorExpanded] = useState(false)
+  const [activeCoachStepId, setActiveCoachStepId] = useState(() => getInitialCoachStepId(challenge))
+  const [jumpToEditablePoint, setJumpToEditablePoint] = useState(null)
+  const [guideOpenRequest, setGuideOpenRequest] = useState(null)
   const contractTriggerRef = useRef(null)
   const lineCount = code.split('\n').length
   const contractViewModel = useMemo(
@@ -62,6 +67,7 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
     [challenge, project],
   )
   const closeContractSheet = useCallback(() => setContractSheetOpen(false), [])
+  useEffect(() => setActiveCoachStepId(getInitialCoachStepId(challenge)), [challenge])
 
   function updateCode(nextCode) {
     setCode(nextCode)
@@ -153,13 +159,16 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
           onToggleExpanded={() => setEditorExpanded((current) => !current)}
           onRun={compileAndTest}
           onReset={resetCode}
+          jumpToEditablePoint={jumpToEditablePoint}
         />
-        <BattleLog result={result} running={running} formatOutput={formatOutput} />
+        <BattleLog result={result} running={running} formatOutput={formatOutput} coachRecovery={getPrimaryCoachRecovery(result, challenge)} onOpenCoachStep={setActiveCoachStepId} />
       </div>
       {result?.passed && <section className="victory-banner" role="status"><span aria-hidden="true">✦</span><div><strong>{UI_COPY.missionCleared}</strong><h2>{UI_COPY.testsPassed}</h2><p>{getVictoryFeedback(result.newlyCompleted, project)}</p></div>{onNext && <button type="button" onClick={onNext}>{UI_COPY.nextMission} →</button>}</section>}
       <LearningTools challenge={challenge} hintIndex={hintIndex} solutionOpen={solutionOpen} onNextHint={showNextHint} onToggleSolution={() => setSolutionOpen((open) => !open)} onApplySolution={() => { updateCode(challenge.solution); setResult(null) }} />
-      <GoalCompanion challenge={challenge} />
-      <GuideLauncher challenge={challenge} guide={courseGuides[challenge.id]} />
+      {/* <GoalCompanion challenge={challenge} /> */}
+      <GoalCompanion challenge={challenge} activeStepId={activeCoachStepId} onStepChange={setActiveCoachStepId} onJumpToEditablePoint={(id) => setJumpToEditablePoint({ id, nonce: Date.now() })} onOpenGuide={(stepId) => setGuideOpenRequest({ stepId, nonce: Date.now() })} />
+      {/* <GuideLauncher challenge={challenge} guide={courseGuides[challenge.id]} /> */}
+      <GuideLauncher challenge={challenge} guide={courseGuides[challenge.id]} openRequest={guideOpenRequest} />
     </div>
   )
 }

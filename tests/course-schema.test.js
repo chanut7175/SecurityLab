@@ -220,3 +220,24 @@ test('reports duplicate and unknown Starter markers through course validation', 
     (error) => error.includes('editableRegions must follow stable TODO marker IDs'),
   ))
 })
+
+test('rejects Coach guide links that do not match a real step or editable region', () => {
+  const islands = createValidCourse()
+  const exercise = islands[0].exercises[0]
+  exercise.guide.steps = [{
+    id: 'prepare-input',
+    title: 'เตรียมข้อมูล',
+    instruction: 'อ่านข้อมูล',
+    syntax: 'String(input)',
+    syntaxMeaning: 'แปลง input เป็นข้อความ',
+    why: 'ใช้ค่าที่คาดเดาได้',
+    checkpoint: 'ได้ข้อความ',
+    editablePointId: 'missing-edit',
+  }]
+  exercise.tests[0].guideStepId = 'missing-step'
+
+  const errors = validateCourse(islands).join('\n')
+
+  assert.match(errors, /editablePointId must reference a declared editable region/)
+  assert.match(errors, /guideStepId must reference a declared guide step/)
+})

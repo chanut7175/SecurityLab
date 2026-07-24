@@ -982,3 +982,16 @@ body .game-shell .search-box input { font-size: var(--font-control); }
   color: var(--pixel-muted);
   font-size: var(--font-meta);
 }
+.mission-coach { display: grid; gap: 7px; }
+.mission-coach code { overflow-wrap: anywhere; color: var(--pixel-accent-strong); }
+.mission-coach-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+.mission-coach-actions button, .coach-recovery-action { padding: 7px 9px; border: 2px solid var(--pixel-border); color: var(--pixel-ink); background: var(--pixel-surface); font: inherit; font-weight: 700; }
+.coach-recovery-action { margin-top: 12px; }
+@media (max-width: 600px) {
+  .goal-companion { bottom: 12px; left: 8px; width: min(100vw - 16px, 440px); }
+  .goal-companion-avatar, .goal-companion-avatar-button { width: 76px; height: 76px; }
+  .goal-companion-bubble { max-width: calc(100vw - 100px); }
+  .goal-companion-bubble-body { max-height: min(52dvh, 410px); padding: 10px; }
+}
+.javascript-code-editor .coach-target-highlight { outline: 3px solid var(--pixel-warning); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .javascript-code-editor .coach-target-highlight { outline-offset: -3px; } }

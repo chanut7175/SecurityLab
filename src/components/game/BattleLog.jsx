@@ -1,6 +1,6 @@
 import { UI_COPY } from '../../ui-copy'
 
-export default function BattleLog({ result, running, formatOutput }) {
+export default function BattleLog({ result, running, formatOutput, coachRecovery, onOpenCoachStep }) {
   const diagnostics = Array.isArray(result?.contractDiagnostics) ? result.contractDiagnostics : null
 
   return (
@@ -43,7 +43,11 @@ export default function BattleLog({ result, running, formatOutput }) {
                 </article>
               ))}</div>
             </section>
-            {result.preview && (
+            {coachRecovery && (
+              <button className="coach-recovery-action" type="button" onClick={() => onOpenCoachStep?.(coachRecovery.guideStepId)}>
+                {coachRecovery.message}
+              </button>
+            )}            {result.preview && (
               <section className="battle-stage simulation-result" aria-labelledby="simulation-result-heading">
                 <h3 id="simulation-result-heading">4. Simulation Result</h3>
                 <p>{result.preview.passed ? 'ผลจริงตรงกับ Security Policy' : 'ผลจริงยังไม่ตรงกับ Security Policy'}</p>

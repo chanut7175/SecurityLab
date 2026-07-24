@@ -26,6 +26,16 @@ test('defines the approved Untrusted Input curriculum', () => {
   ))
 })
 
+test('gives Island 1 Coach steps stable edit links and syntax meanings', () => {
+  const [inputValidation, inputAllowlist] = untrustedInputIsland.exercises
+
+  assert.equal(inputValidation.guide.steps[0].id, 'prepare-input')
+  assert.equal(inputValidation.guide.steps[0].editablePointId, undefined)
+  assert.equal(inputValidation.guide.steps[1].editablePointId, 'profile-validity')
+  assert.equal(inputValidation.tests[1].guideStepId, 'combine-validation')
+  assert.match(inputAllowlist.guide.steps[2].syntaxMeaning, /true|false/)
+})
+
 test('ships secure official solutions for all five Untrusted Input Labs', () => {
   const [validate, sort, render, query, path] = untrustedInputIsland.exercises.map(solutionFor)
 

@@ -30,7 +30,7 @@ export function GuideLauncherView({ challenge, guide, open, expandedStepIds, onO
   )
 }
 
-export default function GuideLauncher({ challenge, guide }) {
+export default function GuideLauncher({ challenge, guide, openRequest }) {
   const [open, setOpen] = useState(false)
   const [expandedStepIds, setExpandedStepIds] = useState(() => getDefaultExpandedStepIds(guide))
   const launcherRef = useRef(null)
@@ -38,6 +38,13 @@ export default function GuideLauncher({ challenge, guide }) {
   useEffect(() => {
     setExpandedStepIds(getDefaultExpandedStepIds(guide))
   }, [challenge.id, guide])
+
+  useEffect(() => {
+    if (!openRequest) return
+    const index = challenge.guide?.steps?.findIndex((step) => step.id === openRequest.stepId) ?? -1
+    if (index >= 0) setExpandedStepIds(new Set([`guide-step-${index}`]))
+    setOpen(true)
+  }, [challenge.guide?.steps, openRequest])
 
   const handleClose = useCallback(() => {
     setOpen(false)
