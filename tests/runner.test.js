@@ -160,3 +160,7 @@ test('labels an opaque Worker error instead of blaming learner syntax', async ()
     error: 'Lab Runner ทำงานไม่ได้: Worker ส่ง error โดยไม่มีรายละเอียด',
   })
 })
+test('uses Vite worker syntax so the worker imports are bundled for production', () => {
+  const runner = readFileSync(new URL('../src/runner.js', import.meta.url), 'utf8')
+  assert.match(runner, /new Worker\(new URL\('\.\/runner\.worker\.js', import\.meta\.url\), \{ type: 'module' \}\)/)
+})

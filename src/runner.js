@@ -18,7 +18,7 @@ function workerErrorFailure(event, reportError) {
 }
 export function runCode({ code, functionName, tests, preview, timeout = 1500 }, dependencies = {}) {
   return new Promise((resolve) => {
-    const WorkerConstructor = dependencies.Worker ?? globalThis.Worker
+    const WorkerConstructor = dependencies.Worker
     const setTimer = dependencies.setTimeout ?? globalThis.setTimeout
     const clearTimer = dependencies.clearTimeout ?? globalThis.clearTimeout
     const reportError = dependencies.consoleError ?? globalThis.console?.error
@@ -43,7 +43,9 @@ export function runCode({ code, functionName, tests, preview, timeout = 1500 }, 
     }
 
     try {
-      worker = new WorkerConstructor(new URL('./runner.worker.js', import.meta.url), { type: 'module' })
+      worker = WorkerConstructor
+        ? new WorkerConstructor(new URL('./runner.worker.js', import.meta.url), { type: 'module' })
+        : new Worker(new URL('./runner.worker.js', import.meta.url), { type: 'module' })
       timer = setTimer(() => {
         finish({
           ok: false,
