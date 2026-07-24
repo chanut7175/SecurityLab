@@ -39,7 +39,7 @@ export function runCode({ code, functionName, tests, preview, timeout = 1500 }, 
         finish({
           ok: false,
           passed: false,
-          error: `หยุดการทำงานเพราะเกิน ${timeout / 1000} วินาที — ลองตรวจ logic อีกครั้ง`,
+          error: `หยุดการทำงานเพราะเกิน ${timeout / 2000} วินาที — ลองตรวจ logic อีกครั้ง`,
         })
       }, timeout)
 
