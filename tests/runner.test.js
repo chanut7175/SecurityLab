@@ -24,7 +24,11 @@ test('resolves the failure contract when Worker construction throws', async () =
   }
 
   const result = await settle(runCode(payload, { Worker: ThrowingWorker }))
-  assert.deepEqual(result, failure)
+  assert.deepEqual(result, {
+    ok: false,
+    passed: false,
+    error: 'Lab Runner เปิดไม่ได้: worker unavailable',
+  })
 })
 
 test('resolves the failure contract when listener setup or postMessage throws', async () => {
@@ -42,8 +46,16 @@ test('resolves the failure contract when listener setup or postMessage throws', 
     terminate() {}
   }
 
-  assert.deepEqual(await settle(runCode(payload, { Worker: ListenerThrowingWorker })), failure)
-  assert.deepEqual(await settle(runCode(payload, { Worker: PostThrowingWorker })), failure)
+  assert.deepEqual(await settle(runCode(payload, { Worker: ListenerThrowingWorker })), {
+    ok: false,
+    passed: false,
+    error: 'Lab Runner เปิดไม่ได้: listener blocked',
+  })
+  assert.deepEqual(await settle(runCode(payload, { Worker: PostThrowingWorker })), {
+    ok: false,
+    passed: false,
+    error: 'Lab Runner เปิดไม่ได้: post blocked',
+  })
 })
 
 test('resolves asynchronous Worker errors with the same failure contract', async () => {
@@ -88,4 +100,39 @@ test('reports the actual Final timeout duration', async () => {
 test('ChallengeWorkspace always clears its running state in finally', () => {
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8')
   assert.match(app, /async function compileAndTest\(\)\s*\{[\s\S]*try\s*\{[\s\S]*\}\s*finally\s*\{\s*setRunning\(false\)\s*\}/)
+})
+
+test('reports the Worker construction reason for deployment diagnosis', async () => {
+  class ThrowingWorker {
+    constructor() {
+      throw new Error('worker unavailable')
+    }
+  }
+
+  assert.deepEqual(await settle(runCode(payload, { Worker: ThrowingWorker })), {
+    ok: false,
+    passed: false,
+    error: 'Lab Runner เปิดไม่ได้: worker unavailable',
+  })
+})
+
+test('reports the Worker error event reason for deployment diagnosis', async () => {
+  class ErroringWorker {
+    constructor() {
+      this.listeners = {}
+    }
+    addEventListener(type, callback) {
+      this.listeners[type] = callback
+    }
+    postMessage() {
+      queueMicrotask(() => this.listeners.error({ message: 'Failed to load module script' }))
+    }
+    terminate() {}
+  }
+
+  assert.deepEqual(await settle(runCode(payload, { Worker: ErroringWorker })), {
+    ok: false,
+    passed: false,
+    error: 'Lab Runner ทำงานไม่ได้: Failed to load module script',
+  })
 })

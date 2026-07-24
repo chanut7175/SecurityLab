@@ -4,6 +4,10 @@ const RUNNER_FAILURE = {
   error: 'คอมไพล์ไม่สำเร็จ — ตรวจ syntax และชื่อฟังก์ชัน',
 }
 
+function runnerFailure(prefix, cause) {
+  const message = typeof cause?.message === 'string' ? cause.message.trim() : ''
+  return message ? { ...RUNNER_FAILURE, error: `${prefix}: ${message}` } : RUNNER_FAILURE
+}
 export function runCode({ code, functionName, tests, preview, timeout = 1500 }, dependencies = {}) {
   return new Promise((resolve) => {
     const WorkerConstructor = dependencies.Worker ?? globalThis.Worker
@@ -40,10 +44,10 @@ export function runCode({ code, functionName, tests, preview, timeout = 1500 }, 
       }, timeout)
 
       worker.addEventListener('message', (event) => finish(event.data))
-      worker.addEventListener('error', () => finish(RUNNER_FAILURE))
+      worker.addEventListener('error', (event) => finish(runnerFailure('Lab Runner ทำงานไม่ได้', event)))
       worker.postMessage({ code, functionName, tests, preview })
-    } catch {
-      finish(RUNNER_FAILURE)
+    } catch (error) {
+      finish(runnerFailure('Lab Runner เปิดไม่ได้', error))
     }
   })
 }
