@@ -7,7 +7,6 @@ import { diagnoseContractPaths } from './contract-diagnostics'
 import { runCode } from './runner'
 import {
   completeFinal,
-  completeLab,
   createProgressModel,
   readProgress,
   recordCorrectQuizAnswer,
@@ -19,7 +18,6 @@ import { getVictoryFeedback, UI_COPY } from './ui-copy'
 import GameShell from './components/game/GameShell'
 import { useTheme } from './hooks/useTheme'
 import WorldMap from './components/game/WorldMap'
-import QuestHeader from './components/game/QuestHeader'
 import QuestLog from './components/game/QuestLog'
 import CodeBattleConsole from './components/game/CodeBattleConsole'
 import BattleLog from './components/game/BattleLog'
@@ -32,20 +30,41 @@ import DataContractPanel from './components/game/DataContractPanel'
 import AvailableDataDock from './components/game/AvailableDataDock'
 import DataContractSheet from './components/game/DataContractSheet'
 import IslandLearningPage from './components/game/IslandLearningPage'
-import { createNextMissionHandler, guardProjectView, isBossUnlocked } from './components/game/map-model'
+import { guardProjectView, isBossUnlocked } from './components/game/map-model'
 import { getInitialCoachStepId } from './mission-coach'
 import { getPrimaryCoachRecovery } from './test-coach-feedback'
+import V3IslandLab from './components/labs/V3IslandLab'
+import { curriculumV3 } from './data/curriculum-v3'
+import {
+  createV3IslandProgress,
+  resolveV3ConceptLocation,
+  v3Islands,
+} from './data/curriculum-v3/island-course'
+import {
+  readV3Progress,
+  recordV3Completion,
+  writeV3Progress,
+} from './progress-v3'
 
 
 function formatOutput(value) {
   if (value === '') return '""'
   return value
 }
-function Dashboard({ progress, openIsland, openProject }) {
-  const activeLab = labs.find((lab) => lab.exercises.some((exercise) => !progress.completed.has(exercise.id))) ?? labs.at(-1)
+function replaceConceptInUrl(conceptId) {
+  if (!globalThis.history || !globalThis.location) return
+  const url = new URL(globalThis.location.href)
+  url.searchParams.delete('curriculum')
+  if (conceptId) url.searchParams.set('concept', conceptId)
+  else url.searchParams.delete('concept')
+  globalThis.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`)
+}
+
+function Dashboard({ islands, progress, openIsland, openProject }) {
+  const activeLab = islands.find((lab) => lab.exercises.some((exercise) => !progress.completed.has(exercise.id))) ?? islands.at(-1)
   const [selectedMissionId, setSelectedMissionId] = useState(activeLab.id)
 
-  return <WorldMap labs={labs} progress={progress} selectedId={selectedMissionId} onSelect={setSelectedMissionId} onEnterIsland={openIsland} onEnterProject={openProject} />
+  return <WorldMap labs={islands} progress={progress} selectedId={selectedMissionId} onSelect={setSelectedMissionId} onEnterIsland={openIsland} onEnterProject={openProject} />
 }
 function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, onNext, onOpenGlossary, project = false }) {
   const [code, setCode] = useState(() => readDraft(challenge.id) ?? challenge.starterCode)
@@ -172,23 +191,8 @@ function ChallengeWorkspace({ challenge, accent, isComplete, completeChallenge, 
     </div>
   )
 }
-function LabPage({ labIndex, exerciseIndex, completed, selectExercise, completeChallenge, goBack, goNextLab, onOpenGlossary }) {
-  const lab = labs[labIndex]
-  const challenge = lab.exercises[exerciseIndex]
-  function nextChallenge() {
-    if (exerciseIndex < lab.exercises.length - 1) selectExercise(exerciseIndex + 1)
-    else goNextLab()
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-  return (
-    <>
-      <QuestHeader lab={lab} exerciseIndex={exerciseIndex} completed={completed} selectExercise={selectExercise} onBack={goBack} />
-      <ChallengeWorkspace key={challenge.id} challenge={challenge} accent={lab.color} isComplete={completed.has(challenge.id)} completeChallenge={completeChallenge} onNext={nextChallenge} onOpenGlossary={onOpenGlossary} />
-    </>
-  )
-}
-function ProjectPage({ completed, completeChallenge, goBack }) {
-  const labCleared = labs.map((lab) => lab.exercises.every((exercise) => completed.has(exercise.id)))
+function ProjectPage({ islands, completed, completeChallenge, goBack }) {
+  const labCleared = islands.map((lab) => lab.exercises.every((exercise) => completed.has(exercise.id)))
   const clearedCount = labCleared.filter(Boolean).length
   return (
     <>
@@ -278,16 +282,22 @@ function GlossaryPage({ exerciseIndex, goBack, onOpenRelatedLab, onSelectTerm, s
 }
 
 export default function App() {
-  const [view, setView] = useState('map')
-  const [labIndex, setLabIndex] = useState(0)
-  const [exerciseIndex, setExerciseIndex] = useState(0)
-  const [activeIslandTab, setActiveIslandTab] = useState('overview')
+  const initialConceptLocation = useMemo(() => resolveV3ConceptLocation(), [])
+  const [view, setView] = useState(initialConceptLocation ? 'island' : 'map')
+  const [labIndex, setLabIndex] = useState(initialConceptLocation?.islandIndex ?? 0)
+  const [activeIslandTab, setActiveIslandTab] = useState(initialConceptLocation ? 'lab' : 'overview')
+  const [selectedConceptId, setSelectedConceptId] = useState(initialConceptLocation?.conceptId ?? null)
   const [glossaryTerm, setGlossaryTerm] = useState('')
   const [progressState, setProgressState] = useState(readProgress)
+  const [v3Progress, setV3Progress] = useState(() => readV3Progress(curriculumV3))
   const [apiStatus, setApiStatus] = useState({ available: null, message: 'กำลังตรวจ Training API…' })
-  const progress = useMemo(() => createProgressModel(progressState), [progressState])
+  const quizProgress = useMemo(() => createProgressModel(progressState), [progressState])
+  const progress = useMemo(
+    () => createV3IslandProgress(v3Progress, quizProgress),
+    [quizProgress, v3Progress],
+  )
   const { completed } = progress
-  const bossUnlocked = isBossUnlocked(labs, completed)
+  const bossUnlocked = isBossUnlocked(v3Islands, completed)
   const glossaryExerciseIndex = useMemo(() => createExerciseIndex(labs), [])
   const guardedView = guardProjectView(view, bossUnlocked)
   const { theme, toggleTheme } = useTheme()
@@ -295,6 +305,10 @@ export default function App() {
   useEffect(() => {
     writeProgress(progressState)
   }, [progressState])
+
+  useEffect(() => {
+    writeV3Progress(v3Progress)
+  }, [v3Progress])
 
   useEffect(() => {
     let active = true
@@ -306,33 +320,47 @@ export default function App() {
 
   function navigate(nextView) {
     if (nextView === 'glossary') setGlossaryTerm('')
+    if (nextView === 'map') {
+      setSelectedConceptId(null)
+      replaceConceptInUrl(null)
+    }
     setView(guardProjectView(nextView, bossUnlocked))
   }
 
-  function openGlossary(term) {
-    setGlossaryTerm(term)
-    setView('glossary')
-    window.scrollTo({ top: 0 })
-  }
-
   function openIsland(nextLabIndex, nextExerciseIndex = 0) {
+    void nextExerciseIndex
     setLabIndex(nextLabIndex)
-    setExerciseIndex(nextExerciseIndex)
+    setSelectedConceptId(null)
     setActiveIslandTab('overview')
+    replaceConceptInUrl(null)
     navigate('island')
     window.scrollTo({ top: 0 })
   }
 
   function openRelatedLab(target) {
     setLabIndex(target.labIndex)
-    setExerciseIndex(target.exerciseIndex)
+    setSelectedConceptId(null)
     setActiveIslandTab('lab')
+    replaceConceptInUrl(null)
     setView('island')
     window.scrollTo({ top: 0 })
   }
 
-  function completeLabChallenge(id) {
-    setProgressState((current) => completeLab(current, id))
+  function openConcept(conceptId) {
+    const location = resolveV3ConceptLocation(`?concept=${encodeURIComponent(conceptId)}`)
+    if (!location) return
+    setLabIndex(location.islandIndex)
+    setSelectedConceptId(location.conceptId)
+    setActiveIslandTab('lab')
+    replaceConceptInUrl(location.conceptId)
+    setView('island')
+    window.scrollTo({ top: 0 })
+  }
+
+  function closeConcept() {
+    setSelectedConceptId(null)
+    replaceConceptInUrl(null)
+    window.scrollTo({ top: 0 })
   }
 
   function completeFinalChallenge() {
@@ -343,24 +371,16 @@ export default function App() {
     setProgressState((current) => recordCorrectQuizAnswer(current, questionId, islandId))
   }
 
-  const goNextLab = createNextMissionHandler({
-    labIndex,
-    labCount: labs.length,
-    bossUnlocked,
-    openLab: openIsland,
-    navigate,
-  })
-
   const labContent = (
-    <LabPage
-      labIndex={labIndex}
-      exerciseIndex={exerciseIndex}
-      completed={completed}
-      selectExercise={setExerciseIndex}
-      completeChallenge={completeLabChallenge}
-      goBack={() => setActiveIslandTab('overview')}
-      goNextLab={goNextLab}
-      onOpenGlossary={openGlossary}
+    <V3IslandLab
+      island={v3Islands[labIndex]}
+      progress={v3Progress}
+      selectedConceptId={selectedConceptId}
+      onOpenConcept={openConcept}
+      onCloseConcept={closeConcept}
+      onSecureComplete={(exerciseId, compileResult) => {
+        setV3Progress((current) => recordV3Completion(current, exerciseId, compileResult))
+      }}
     />
   )
 
@@ -373,10 +393,10 @@ export default function App() {
       theme={theme}
       onToggleTheme={toggleTheme}
     >
-      {guardedView === 'map' && <Dashboard progress={progress} openIsland={openIsland} openProject={() => navigate('project')} />}
+      {guardedView === 'map' && <Dashboard islands={v3Islands} progress={progress} openIsland={openIsland} openProject={() => navigate('project')} />}
       {guardedView === 'island' && (
         <IslandLearningPage
-          island={labs[labIndex]}
+          island={v3Islands[labIndex]}
           activeTab={activeIslandTab}
           onTabChange={setActiveIslandTab}
           progress={progress}
@@ -386,7 +406,7 @@ export default function App() {
           labContent={labContent}
         />
       )}
-      {guardedView === 'project' && <ProjectPage completed={completed} completeChallenge={completeFinalChallenge} goBack={() => navigate('map')} />}
+      {guardedView === 'project' && <ProjectPage islands={v3Islands} completed={completed} completeChallenge={completeFinalChallenge} goBack={() => navigate('map')} />}
       {guardedView === 'glossary' && <GlossaryPage
         exerciseIndex={glossaryExerciseIndex}
         goBack={() => navigate(glossaryTerm ? 'island' : 'map')}

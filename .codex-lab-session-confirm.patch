@@ -1,0 +1,12 @@
+diff --git a/src/lab-session/lab-session.js b/src/lab-session/lab-session.js
+--- a/src/lab-session/lab-session.js
++++ b/src/lab-session/lab-session.js
+@@ -73,5 +73,9 @@
+         sources,
+         activeBuildId: null,
++        sourceDirty: true,
+         buildStatus: 'not-applied',
+         lastCompile: null,
++        lastTrace: null,
++        lastOutcome: null,
+         guidance: { ...state.guidance, applyPending: false },

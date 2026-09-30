@@ -1,0 +1,31 @@
+diff --git a/tests/simulation-preview.test.js b/tests/simulation-preview.test.js
+--- a/tests/simulation-preview.test.js
++++ b/tests/simulation-preview.test.js
+@@ -86,6 +86,29 @@ test('renders hostile-looking content as escaped text without an HTML sink', ()
+   assert.doesNotMatch(source, /dangerouslySetInnerHTML/)
+ })
+ 
++test('renders the inline Result Card from the latest simulator outcome', () => {
++  const html = renderToStaticMarkup(React.createElement(SimulationPreview, {
++    exercise: exerciseFor('form-database'),
++    state: {
++      ...state,
++      lastOutcome: {
++        kind: 'denied-fail',
++        expectedAllowed: false,
++        actualAllowed: true,
++        request: { payload: 'attack' },
++        requirement: 'ต้องปฏิเสธคำขอนี้',
++        databaseChanges: [],
++      },
++    },
++    disabled: false,
++    onAction() {},
++    onAdvanceTime() {},
++    onReset() {},
++  }))
++  assert.match(html, /ระบบยอมรับคำขอที่ควรปฏิเสธ/)
++  assert.match(html, /simulation-outcome-card--danger/)
++})
++
+ test('fails closed for an unknown preview family', () => {

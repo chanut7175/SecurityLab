@@ -1,0 +1,27 @@
+diff --git a/src/components/labs/FullStackLabWorkspace.jsx b/src/components/labs/FullStackLabWorkspace.jsx
+--- a/src/components/labs/FullStackLabWorkspace.jsx
++++ b/src/components/labs/FullStackLabWorkspace.jsx
+@@ -9,7 +9,8 @@
+ import { getSimulationAdapter } from '../../lab-simulations/simulation-registry'
+ import {
+   createLabSession,
++  isSecureCompletion,
+   reduceLabSession,
+ } from '../../lab-session/lab-session'
+@@ -63,11 +64,11 @@ export default function FullStackLabWorkspace({ exercise, runtime, onSecureCompl
+     })
+     dispatch({ type: 'COMPILE_RESULT', result })
+-    if (result.accepted && result.secure) onSecureComplete?.(exercise.id, result)
++    if (isSecureCompletion(result)) onSecureComplete?.(exercise.id, result)
+   }
+ 
+   async function runAction(type, payload) {
+-    if (!state.activeBuildId) return
++    if (!state.activeBuildId || state.sourceDirty) return
+     const action = { type, payload }
+@@ -127,7 +128,7 @@ export default function FullStackLabWorkspace({ exercise, runtime, onSecureCompl
+             exercise={exercise}
+             state={state}
+-            disabled={!state.activeBuildId}
++            disabled={!state.activeBuildId || state.sourceDirty}
+             onAction={runAction}

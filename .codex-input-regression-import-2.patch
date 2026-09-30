@@ -1,0 +1,8 @@
+diff --git a/src/data/curriculum-v3/chapters/untrusted-input/index.js b/src/data/curriculum-v3/chapters/untrusted-input/index.js
+--- a/src/data/curriculum-v3/chapters/untrusted-input/index.js
++++ b/src/data/curriculum-v3/chapters/untrusted-input/index.js
+@@ -1,3 +1,3 @@
+ import { createPolicyConcept } from '../../policy-concept.js'
+-import { inputValidationScenarios } from './input-validation-scenarios.js'
++import { inputValidationScenarios } from './input-validation-regression-scenarios.js'
+ 

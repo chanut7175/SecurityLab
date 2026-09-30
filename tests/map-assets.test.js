@@ -170,7 +170,7 @@ test('provides deterministic WebP desktop and 42px-class thumbnail variants', ()
   }
 })
 
-test('keeps the emitted runtime map image payload below 2.5 MiB', async () => {
+test('does not ship archived map images with the beginner course', async () => {
   const projectRoot = fileURLToPath(new URL('..', import.meta.url))
   const output = await build({
     root: projectRoot,
@@ -187,6 +187,6 @@ test('keeps the emitted runtime map image payload below 2.5 MiB', async () => {
     total + (typeof entry.source === 'string' ? Buffer.byteLength(entry.source) : entry.source.byteLength),
   0)
 
-  assert.equal(mapAssets.length, 13, mapAssets.map((entry) => entry.fileName).join(', '))
-  assert.ok(totalBytes <= 2.5 * 1024 * 1024, 'map assets emit ' + totalBytes + ' bytes')
+  assert.equal(mapAssets.length, 0, mapAssets.map((entry) => entry.fileName).join(', '))
+  assert.equal(totalBytes, 0)
 })

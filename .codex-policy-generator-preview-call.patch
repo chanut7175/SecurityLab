@@ -1,0 +1,8 @@
+diff --git a/src/data/curriculum-v3/policy-concept.js b/src/data/curriculum-v3/policy-concept.js
+--- a/src/data/curriculum-v3/policy-concept.js
++++ b/src/data/curriculum-v3/policy-concept.js
+@@ -159,3 +159,3 @@
+           previewFamily: definition.previewFamily,
+           redact: definition.redact ?? ['password', 'token', 'secret'],
+-          scenario: previewScenario(definition, scenario.context),
++          scenario: previewScenario(definition, scenario.context, allowInput),

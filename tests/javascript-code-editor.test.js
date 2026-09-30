@@ -14,7 +14,18 @@ test('configures a controlled accessible JavaScript CodeMirror editor', () => {
   assert.match(source, /indentUnit\.of\(' {2}'\)/)
   assert.match(source, /indentWithTab/)
   assert.match(source, /EditorView\.contentAttributes\.of/)
-  assert.match(source, /'aria-label': 'JavaScript code'/)
+  assert.match(source, /'aria-label': ariaLabel/)
   assert.match(source, /value=\{value\}/)
   assert.match(source, /onChange=\{onChange\}/)
+})
+
+test('supports an explicit read-only state and accessible label', () => {
+  const source = readFileSync(editorUrl, 'utf8')
+  assert.match(source, /readOnly\s*=\s*false/)
+  assert.match(source, /ariaLabel\s*=\s*'JavaScript code'/)
+  assert.match(source, /editable=\{!readOnly\}/)
+  assert.match(
+    source,
+    /EditorView\.contentAttributes\.of\(\{\s*'aria-label': ariaLabel/s,
+  )
 })

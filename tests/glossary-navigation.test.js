@@ -19,23 +19,21 @@ test('renders Related Terms between Explain Box and Available Data', () => {
 })
 
 test('opens the existing central Glossary with the selected term', () => {
-  assert.match(appSource, /function ChallengeWorkspace\(\{[^}]*onOpenGlossary/)
-  assert.match(appSource, /function LabPage\(\{[^}]*onOpenGlossary/)
   assert.match(appSource, /const \[glossaryTerm, setGlossaryTerm\] = useState\(''\)/)
-  assert.match(appSource, /function openGlossary\(term\)/)
   assert.match(appSource, /<GlossaryPage[\s\S]*?selectedTerm=\{glossaryTerm\}/)
   assert.match(appSource, /selectedHeadingRef\.current\?\.focus\(\)/)
   assert.match(appSource, /goBack=\{\(\) => navigate\(glossaryTerm \? 'island' : 'map'\)\}/)
+  assert.doesNotMatch(appSource, /function LabPage\(/)
 })
 
-test('derives Related Lab labels from exercise IDs and opens the exact mission', () => {
+test('derives Related Lab labels from exercise IDs and opens the matching island Lab', () => {
   assert.match(appSource, /createExerciseIndex\(labs\)/)
   assert.match(appSource, /resolveRelatedLab\(exerciseId, exerciseIndex\)/)
   assert.match(appSource, /target\.label/)
   assert.match(appSource, /onClick=\{\(\) => onOpenRelatedLab\(target\)\}/)
   assert.match(appSource, /function openRelatedLab\(target\)/)
   assert.match(appSource, /setLabIndex\(target\.labIndex\)/)
-  assert.match(appSource, /setExerciseIndex\(target\.exerciseIndex\)/)
+  assert.match(appSource, /setSelectedConceptId\(null\)/)
   assert.match(appSource, /setActiveIslandTab\('lab'\)/)
   assert.match(appSource, /setView\('island'\)/)
   assert.doesNotMatch(appSource, /entry\.relatedLabs\.join/)

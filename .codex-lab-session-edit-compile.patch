@@ -1,0 +1,23 @@
+diff --git a/src/lab-session/lab-session.js b/src/lab-session/lab-session.js
+--- a/src/lab-session/lab-session.js
++++ b/src/lab-session/lab-session.js
+@@ -83,7 +83,19 @@
+       return {
+         ...state,
+         sources: { ...state.sources, [action.layer]: action.source },
++        sourceDirty: true,
++        lastCompile: null,
++        lastTrace: null,
++        lastOutcome: null,
+       }
+     case 'COMPILE_START':
+-      return { ...state, compiling: true, lastCompile: null }
++      return {
++        ...state,
++        compiling: true,
++        sourceDirty: true,
++        lastCompile: null,
++        lastTrace: null,
++        lastOutcome: null,
++      }
+     case 'COMPILE_RESULT':

@@ -11,6 +11,7 @@ const css = [
 const labCss = readFileSync(new URL('../src/styles/pixel-lab.css', import.meta.url), 'utf8')
 const mapCss = readFileSync(new URL('../src/styles/pixel-map.css', import.meta.url), 'utf8')
 const tokenCss = readFileSync(new URL('../src/styles/pixel-tokens.css', import.meta.url), 'utf8')
+const fullStackCss = readFileSync(new URL('../src/styles/full-stack-lab.css', import.meta.url), 'utf8')
 
 test('defines the approved extra-large type scale', () => {
   assert.match(css, /--font-body:\s*18px/)
@@ -50,4 +51,10 @@ test('reasserts readable semantic type and Night colors after the legacy cascade
   assert.match(mapCss, /\.enter-mission\s*\{[^}]*color:\s*var\(--pixel-on-bright\)[^}]*background:\s*var\(--pixel-accent\)/)
   assert.match(mapCss, /\.mobile-quest-path button\.is-selected\s*\{[^}]*color:\s*var\(--pixel-on-bright\)/)
   assert.match(mapCss, /\.mobile-quest-path button\.is-selected small\s*\{[^}]*color:\s*var\(--pixel-on-bright\)/)
+})
+test('keeps the Full-stack Lab readable for a beginner', () => {
+  assert.match(fullStackCss, /\.full-stack-lab-brief p,[\s\S]*font-size:\s*18px/)
+  assert.match(fullStackCss, /\.javascript-code-editor[\s\S]*font-size:\s*17px/)
+  assert.match(fullStackCss, /\.rate-limit-simulation button,[\s\S]*font-size:\s*16px/)
+  assert.match(fullStackCss, /\.full-stack-editor small,[\s\S]*font-size:\s*14px/)
 })

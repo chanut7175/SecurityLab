@@ -1,0 +1,27 @@
+diff --git a/src/components/labs/LabChecks.jsx b/src/components/labs/LabChecks.jsx
+--- a/src/components/labs/LabChecks.jsx
++++ b/src/components/labs/LabChecks.jsx
+@@ -25,3 +25,3 @@ export default function LabChecks({ compileResult, buildStatus }) {
+       <h2 id="lab-checks-title">ผลการรันภารกิจ</h2>
+       <article>
+-        <h3>1. Syntax Check</h3>
++        <h3>1. ตรวจไวยากรณ์โค้ด</h3>
+         <p>
+@@ -34,3 +34,3 @@ export default function LabChecks({ compileResult, buildStatus }) {
+       </article>
+       <article>
+-        <h3>2. Runtime &amp; Sandbox Check</h3>
++        <h3>2. ตรวจการรันโค้ด</h3>
+         <p>
+@@ -43,9 +43,9 @@ export default function LabChecks({ compileResult, buildStatus }) {
+       </article>
+       <article>
+-        <h3>3. Behavior Tests</h3>
++        <h3>3. ทดสอบกรณีที่ต้องอนุญาต</h3>
+         <ResultList items={compileResult?.behaviorResults} />
+       </article>
+       <article>
+-        <h3>4. Security Tests</h3>
++        <h3>4. ทดสอบกรณีที่ต้องปฏิเสธ</h3>
+         <ResultList items={compileResult?.securityResults} />
+       </article>

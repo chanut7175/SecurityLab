@@ -33,13 +33,13 @@ export default function MissionCard({
       <div className="pixel-progress" aria-label={`ผ่านแล้ว ${done} จาก ${total} ภารกิจ`}><span style={{ width: `${percent}%` }} /></div>
       <strong>{done}/{total} COMPLETE</strong>
       {!finalMission && (
-        <div className="mission-course-progress" aria-label={`Lab ${done} จาก 5 และ Quiz ${quizDone} จาก 5`}>
-          <span>LAB <strong>{done}/5</strong></span><span>QUIZ <strong>{quizDone}/5</strong></span>
+        <div className="mission-course-progress" aria-label={`Lab ${done} จาก ${total} และ Quiz ${quizDone} จาก 5`}>
+          <span>LAB <strong>{done}/{total}</strong></span><span>QUIZ <strong>{quizDone}/5</strong></span>
         </div>
       )}
       {locked && (
         <p className="boss-lock-copy">
-          ผ่านแบบฝึก Lab 1–5 ให้ครบทั้ง 25 ข้อ แล้วประตู Final Boss จะเปิด
+          ผ่านแบบฝึก Lab 1–5 ให้ครบทั้ง 125 ข้อ แล้วประตู Final Boss จะเปิด
         </p>
       )}
       <div className="mission-skills">{mission.skills.map((skill) => <span key={skill}>{skill}</span>)}</div>

@@ -1,0 +1,10 @@
+diff --git a/src/data/curriculum-v3/policy-concept.js b/src/data/curriculum-v3/policy-concept.js
+--- a/src/data/curriculum-v3/policy-concept.js
++++ b/src/data/curriculum-v3/policy-concept.js
+@@ -1,7 +1,8 @@
+ import { createV3Concept } from './create-concept.js'
+ import {
++  defineScenarioPolicy,
+   getPreviewCases,
+   partitionScenarioCases,
+ } from './scenario-policy.js'

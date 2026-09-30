@@ -1,0 +1,11 @@
+diff --git a/src/components/labs/FullStackLabWorkspace.jsx b/src/components/labs/FullStackLabWorkspace.jsx
+--- a/src/components/labs/FullStackLabWorkspace.jsx
++++ b/src/components/labs/FullStackLabWorkspace.jsx
+@@ -127,6 +127,6 @@
+           <SimulationPreview
+             exercise={exercise}
+             state={state}
+-            disabled={!state.activeBuildId}
++            disabled={!state.activeBuildId || state.sourceDirty}
+             onAction={runAction}
+             onAdvanceTime={(milliseconds) => {

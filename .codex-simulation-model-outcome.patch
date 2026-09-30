@@ -1,0 +1,33 @@
+diff --git a/src/lab-simulations/simulation-model.js b/src/lab-simulations/simulation-model.js
+--- a/src/lab-simulations/simulation-model.js
++++ b/src/lab-simulations/simulation-model.js
+@@ -107,8 +107,19 @@ export function applySimulationOutput({ exercise, state, action, output }) {
+   const securityFindings = (context.descriptor.assertions ?? [])
+     .filter((assertion) => !compare(readPath(output, assertion.path), assertion, context))
+     .map((assertion) => ({
+       id: assertion.id,
+       severity: assertion.severity ?? 'danger',
+       message: assertion.message,
+     }))
++  const decisionAssertion = context.descriptor.assertions?.find((assertion) => (
++    assertion.path === 'allowed' && typeof assertion.expected === 'boolean'
++  ))
++  const outcome = decisionAssertion
++    ? createSimulationOutcome({
++      request: redactRequest(context.request, exercise.simulation.redact),
++      expectedAllowed: decisionAssertion.expected,
++      actualAllowed: output?.allowed === true,
++      requirement: decisionAssertion.message,
++      securityFindings,
++      databaseChanges: changes,
++    })
++    : null
+ 
+   return {
+@@ -122,6 +133,7 @@ export function applySimulationOutput({ exercise, state, action, output }) {
+       response: { status: Number(output?.status ?? 500) },
+       ui: { state: String(output?.uiState ?? (output?.allowed ? 'allowed' : 'ready')) },
+       securityFindings,
+     },
++    outcome,
+   }

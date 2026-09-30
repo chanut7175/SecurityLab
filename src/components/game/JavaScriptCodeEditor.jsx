@@ -6,18 +6,6 @@ import { indentUnit } from '@codemirror/language'
 import { oneDark } from '@codemirror/theme-one-dark'
 import { EditorView, keymap } from '@codemirror/view'
 
-const editorExtensions = [
-  javascript(),
-  indentUnit.of('  '),
-  keymap.of([indentWithTab]),
-  EditorView.contentAttributes.of({
-    'aria-label': 'JavaScript code',
-    spellcheck: 'false',
-    autocapitalize: 'off',
-    autocomplete: 'off',
-  }),
-]
-
 const basicSetup = {
   autocompletion: false,
   bracketMatching: true,
@@ -30,7 +18,25 @@ const basicSetup = {
   lineNumbers: true,
 }
 
-export default function JavaScriptCodeEditor({ value, onChange, jumpToEditablePoint }) {
+export default function JavaScriptCodeEditor({
+  value,
+  onChange,
+  jumpToEditablePoint,
+  readOnly = false,
+  ariaLabel = 'JavaScript code',
+}) {
+  const editorExtensions = [
+    javascript(),
+    indentUnit.of('  '),
+    keymap.of([indentWithTab]),
+    EditorView.editable.of(!readOnly),
+    EditorView.contentAttributes.of({
+      'aria-label': ariaLabel,
+      spellcheck: 'false',
+      autocapitalize: 'off',
+      autocomplete: 'off',
+    }),
+  ]
   const editorRef = useRef(null)
   useEffect(() => {
     const id = jumpToEditablePoint?.id
@@ -52,6 +58,7 @@ export default function JavaScriptCodeEditor({ value, onChange, jumpToEditablePo
       minHeight="340px"
       theme={oneDark}
       extensions={editorExtensions}
+      editable={!readOnly}
       basicSetup={basicSetup}
       onChange={onChange}
       onCreateEditor={(view) => { editorRef.current = view }}

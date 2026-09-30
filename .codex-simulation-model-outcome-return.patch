@@ -1,0 +1,18 @@
+diff --git a/src/lab-simulations/simulation-model.js b/src/lab-simulations/simulation-model.js
+--- a/src/lab-simulations/simulation-model.js
++++ b/src/lab-simulations/simulation-model.js
+@@ -128,12 +128,13 @@ export function applySimulationOutput({ exercise, state, action, output }) {
+   return {
+     mockDatabase: database,
+     trace: {
+       browser: { action: action.type },
+       request: redactRequest(context.request, exercise.simulation.redact),
+       backendDecision: clone(output),
+       databaseChanges: changes.length === 1 ? changes[0] : changes,
+       response: { status: Number(output?.status ?? 500) },
+       ui: { state: String(output?.uiState ?? (output?.allowed ? 'allowed' : 'ready')) },
+       securityFindings,
+     },
++    outcome,
+   }
+ }

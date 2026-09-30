@@ -1,0 +1,10 @@
+diff --git a/src/data/curriculum-v3/chapters/untrusted-input/index.js b/src/data/curriculum-v3/chapters/untrusted-input/index.js
+--- a/src/data/curriculum-v3/chapters/untrusted-input/index.js
++++ b/src/data/curriculum-v3/chapters/untrusted-input/index.js
+@@ -5,5 +5,6 @@ const contexts = ['Profile API', 'Checkout Form', 'Support Ticket', 'Partner Por
+ export const inputValidationConcept = createPolicyConcept({
+   id: 'input-validation', chapterId: 'untrusted-input', title: 'Input Validation',
+   functionBase: 'validateInput', previewFamily: 'form-database',
++  scenarios: inputValidationScenarios,
+   secureExpression: "typeof input.name === 'string' && input.name.trim().length >= 2 && Number.isInteger(input.age) && input.age >= 13",
+   allowInput: { name: 'Mock Learner', age: 20 }, denyInput: { name: 'X', age: '20' },

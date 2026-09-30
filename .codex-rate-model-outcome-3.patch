@@ -1,0 +1,23 @@
+diff --git a/src/lab-simulations/rate-limiting-model.js b/src/lab-simulations/rate-limiting-model.js
+--- a/src/lab-simulations/rate-limiting-model.js
++++ b/src/lab-simulations/rate-limiting-model.js
+@@ -60,5 +60,19 @@ export function applyRateLimitOutput({
+       message: 'Request ผ่านได้ทั้งที่ identity ยังอยู่ในช่วงล็อก',
+     })
+   }
++  const expectedAllowed = action.type === 'LOGIN_SUCCESS'
++    ? state.now >= before.lockedUntil
++    : false
++  const outcome = createSimulationOutcome({
++    request: {
++      identity: before.identity,
++      credentialsValid: action.type === 'LOGIN_SUCCESS',
++    },
++    expectedAllowed,
++    actualAllowed: output.allowed === true,
++    requirement: expectedAllowed ? 'ต้องอนุญาตให้เข้าสู่ระบบเมื่อไม่ถูกล็อก' : 'ต้องปฏิเสธคำขอที่ผิดหรืออยู่ในช่วงล็อก',
++    securityFindings,
++    databaseChanges: [{ before, after }],
++  })
+ 
+   return {

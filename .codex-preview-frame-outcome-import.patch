@@ -1,0 +1,8 @@
+diff --git a/src/components/labs/previews/PreviewFrame.jsx b/src/components/labs/previews/PreviewFrame.jsx
+--- a/src/components/labs/previews/PreviewFrame.jsx
++++ b/src/components/labs/previews/PreviewFrame.jsx
+@@ -1,3 +1,5 @@
++import SimulationOutcomeCard from '../SimulationOutcomeCard'
++
+ export default function PreviewFrame({
+   family,

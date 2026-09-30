@@ -1,0 +1,15 @@
+diff --git a/src/lab-session/lab-session.js b/src/lab-session/lab-session.js
+--- a/src/lab-session/lab-session.js
++++ b/src/lab-session/lab-session.js
+@@ -14,9 +14,11 @@
+     activeBuildId: null,
++    sourceDirty: false,
+     buildStatus: 'not-applied',
+     compiling: false,
+     lastCompile: null,
+     mockDatabase: clone(exercise.mockDatabase.seed),
+     now: exercise.simulation.scenario.now,
+     history: [],
+     lastTrace: null,
++    lastOutcome: null,
+     guidance: {

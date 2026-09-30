@@ -1,0 +1,19 @@
+diff --git a/src/data/curriculum-v3/schema.js b/src/data/curriculum-v3/schema.js
+--- a/src/data/curriculum-v3/schema.js
++++ b/src/data/curriculum-v3/schema.js
+@@ -1,3 +1,5 @@
++import { validateScenarioPolicy } from './scenario-policy.js'
++
+ export const EXERCISE_STAGES = Object.freeze([
+   'worked-example',
+   'guided-copy',
+@@ -91,5 +93,9 @@ export function validateV3Exercise(exercise) {
+   if (!object(exercise.officialSolution) || !text(exercise.officialSolution.frontend) || !text(exercise.officialSolution.backend)) {
+     errors.push('officialSolution requires frontend and backend source')
+   }
++
++  if (exercise.scenarioPolicy !== undefined) {
++    errors.push(...validateScenarioPolicy(exercise.scenarioPolicy))
++  }
+ 
+   if (exercise.stage === 'worked-example') {

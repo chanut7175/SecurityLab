@@ -1,0 +1,17 @@
+diff --git a/src/data/curriculum-v3/policy-concept.js b/src/data/curriculum-v3/policy-concept.js
+--- a/src/data/curriculum-v3/policy-concept.js
++++ b/src/data/curriculum-v3/policy-concept.js
+@@ -241,11 +241,11 @@ export function createPolicyConcept(definition) {
+         behaviorTests: groupedCases.accepted.map((item) => ({
+           id: item.id,
+-          label: item.label,
++          label: learnerCaseLabel(policy, item),
+           args: [clone(item.input)],
+           expected: decisionResult(true),
+         })),
+         securityTests: groupedCases.rejected.map((item) => ({
+           id: item.id,
+-          label: item.label,
++          label: learnerCaseLabel(policy, item),
+           args: [clone(item.input)],
+           expected: decisionResult(false),

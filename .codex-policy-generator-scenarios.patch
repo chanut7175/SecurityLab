@@ -1,0 +1,21 @@
+diff --git a/src/data/curriculum-v3/policy-concept.js b/src/data/curriculum-v3/policy-concept.js
+--- a/src/data/curriculum-v3/policy-concept.js
++++ b/src/data/curriculum-v3/policy-concept.js
+@@ -76,7 +76,14 @@
+ export function createPolicyConcept(definition) {
+-  const scenarios = definition.contexts.map((context, index) => ({
+-    id: `${definition.id}-${index + 1}`,
+-    context,
+-  }))
++  const scenarios = Array.isArray(definition.scenarios)
++    ? definition.scenarios.map((policy) => ({
++      id: policy.id,
++      context: policy.context,
++      policy,
++    }))
++    : definition.contexts.map((context, index) => ({
++      id: `${definition.id}-${index + 1}`,
++      context,
++    }))
+ 
+   return createV3Concept({

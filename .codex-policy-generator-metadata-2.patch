@@ -1,0 +1,25 @@
+diff --git a/src/data/curriculum-v3/policy-concept.js b/src/data/curriculum-v3/policy-concept.js
+--- a/src/data/curriculum-v3/policy-concept.js
++++ b/src/data/curriculum-v3/policy-concept.js
+@@ -116,10 +116,11 @@
+       return {
+         id: scenario.id,
+         title: `${index + 1}. ${definition.title} - ${scenario.context}`,
+-        story: `ฝึกตัดสินใจเรื่อง ${definition.title} ในสถานการณ์จำลอง ${scenario.context}`,
++        story: policy?.story ?? `ฝึกตัดสินใจเรื่อง ${definition.title} ในสถานการณ์จำลอง ${scenario.context}`,
+         securityDecision: definition.decision,
+         protectedAsset: definition.protectedAsset,
+         threat: definition.threat,
+         trustBoundary: definition.boundary,
+         relatedTerms: definition.terms,
++        scenarioPolicy: policy ? clone(policy) : undefined,
+         guidance: {
+@@ -130,7 +131,7 @@
+           strategy: `เริ่มจากกรณีที่ต้องปฏิเสธ แล้วใช้ข้อมูลที่เชื่อถือได้จาก ${definition.boundary}`,
+           solutionExplanation: `เฉลยใช้ policy ของ ${definition.title} แบบ fail closed และคืนผลลัพธ์ที่คาดเดาได้`,
+         },
+         rules: [
+-          ...(definition.requirements ?? []),
++          ...(policy?.requirements.map((requirement) => requirement.text) ?? definition.requirements ?? []),
+           `ต้องยอมรับตัวอย่าง: ${JSON.stringify(allowInput)}`,
+           `ต้องปฏิเสธตัวอย่าง: ${JSON.stringify(denyInput)}`,

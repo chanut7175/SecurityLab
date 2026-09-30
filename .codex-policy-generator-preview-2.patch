@@ -1,0 +1,10 @@
+diff --git a/src/data/curriculum-v3/policy-concept.js b/src/data/curriculum-v3/policy-concept.js
+--- a/src/data/curriculum-v3/policy-concept.js
++++ b/src/data/curriculum-v3/policy-concept.js
+@@ -55,4 +55,4 @@
+-function previewScenario(definition, context) {
+-  const request = { ...clone(definition.allowInput), context }
++function previewScenario(definition, context, requestOverride) {
++  const request = requestOverride ?? { ...clone(definition.allowInput), context }
+   return {
+     now: 1000,

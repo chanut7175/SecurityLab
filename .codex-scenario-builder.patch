@@ -1,0 +1,33 @@
+diff --git a/src/data/curriculum-v3/scenario-policy.js b/src/data/curriculum-v3/scenario-policy.js
+--- a/src/data/curriculum-v3/scenario-policy.js
++++ b/src/data/curriculum-v3/scenario-policy.js
+@@ -138,3 +138,30 @@ export function validateScenarioPolicy(policy) {
+ 
+   return errors
+ }
++
++export function defineScenarioPolicy({ accepted, rejected, ...definition }) {
++  const covers = definition.requirements.map((requirement) => requirement.id)
++  const cases = [
++    ...accepted.map((item, index) => ({
++      ...item,
++      id: `${definition.id}-accepted-${index + 1}`,
++      expectedAllowed: true,
++      covers,
++      previewRole: index === 0 ? 'valid' : undefined,
++    })),
++    ...rejected.map((item, index) => ({
++      ...item,
++      id: `${definition.id}-rejected-${index + 1}`,
++      expectedAllowed: false,
++      covers,
++      previewRole: index === 0 ? 'denied' : undefined,
++    })),
++  ]
++  const policy = { ...definition, cases }
++  const errors = validateScenarioPolicy(policy)
++  if (errors.length > 0) {
++    throw new Error(`Invalid Scenario Policy ${definition.id}: ${errors.join('; ')}`)
++  }
++  return policy
++}

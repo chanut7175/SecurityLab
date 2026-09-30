@@ -1,43 +1,33 @@
 # Secure Quest
 
-เกมฝึก Web Security ภาษาไทยสำหรับผู้เริ่มต้นแบบ React + Express ภายใน repo เดียว หลักสูตรใช้แนวคิด **Backend-centric, Browser-visible**: ผู้เรียนแก้ pure function ทีละจุดและเห็นเส้นทาง Browser → Request → Server → Response → Result ทันที
+คอร์สภาษาไทยสำหรับคนที่ยังไม่เคยเขียนโค้ด เริ่มจากการเขียนฟังก์ชัน JavaScript สั้น ๆ แล้วค่อยเรียนวิธีตรวจข้อมูล ตรวจสิทธิ์ และส่งข้อมูลกลับอย่างระวัง ตัวอย่างทุกข้อใช้ข้อมูลจำลอง
 
-## เนื้อหา
+## เรียนอะไรบ้าง
 
-- 5 Learning Hubs: Untrusted Input, Authentication, Authorization & Access Control, Session/Cookie/CSRF และ Secure Configuration
-- แต่ละเกาะมี 4 tabs: Overview, Theory (ไม่บังคับ), Quiz 5 ข้อ และ Lab 5 ภารกิจ
-- Quiz ให้ 10 XP เฉพาะการตอบถูกครั้งแรกต่อข้อ ผ่านที่ 4/5 แต่ไม่ใช้ล็อก Lab
-- Lab ให้ 100 XP ครั้งแรกต่อภารกิจ ข้อแรกของทุกเกาะเป็น guided example และอีก 4 ข้อเป็น practice
-- Common Mistakes ของทุกเกาะช่วยเชื่อม theory กับข้อผิดพลาดที่พบในเว็บจริง
-- Final Boss ปลดล็อกเมื่อผ่าน Lab ครบ 25/25 เท่านั้น และให้ 500 XP; XP สูงสุดทั้งหลักสูตรคือ 3,250
-- Beginner Guide, Syntax Lens, hints, เฉลย และผล automated tests รายภารกิจ
-- Security Flow แสดงผล Browser/Server simulation ด้วยข้อความปลอดภัย โดยไม่รัน HTML หรือ request จากโค้ดผู้เรียน
-- ตัวอักษรขนาดใหญ่พิเศษ: เนื้อหา 18px, Guide 19px, โค้ด 17px และ responsive game-like UI สำหรับ desktop/mobile
-- Cyber Archipelago Pixel RPG World Map และ Quest/Battle interface
-- Light/Night Mode follows the system on first use and remembers an explicit choice
-- Compile/Test statuses and all test-case labels are Thai
-- Original code-native Byte Guardian and biome emblems
-- เกาะ 6–7 และ Playground สำหรับโจมตีระบบจำลองจะเพิ่มในรอบถัดไป
+มี 5 แฟ้มคดี รวม 15 ด่านสั้น ผ่านด่านหนึ่งแล้วจึงปลดล็อกด่านถัดไป และกลับมาทบทวนด่านที่ผ่านแล้วได้ แผนที่ด่านบอกว่าด่านไหนกำลังทำ ผ่านแล้ว หรือยังไม่ปลดล็อก
+
+1. เริ่มเขียนโค้ด: ข้อมูลเข้า ฟังก์ชัน `true/false` และ `if`
+2. ตรวจข้อมูลที่รับมา: ชื่อ อายุ และค่าที่อนุญาต
+3. ดูแลการเข้าสู่ระบบ: ข้อความผิดพลาด รหัสผ่าน และการลองซ้ำ
+4. ตรวจว่าใครมีสิทธิ์: เจ้าของข้อมูล สิทธิ์แก้ไข และบทบาทผู้ดูแล
+5. ส่งข้อมูลกลับอย่างระวัง: เลือกข้อมูลที่เปิดเผยและแสดงคอมเมนต์เป็นข้อความ
+
+แต่ละด่านมีเหตุการณ์สั้น ๆ เป้าหมาย ตัวอย่างข้อมูล คำอธิบายโค้ด คำใบ้ และตัวอย่างคำตอบ ช่องเขียนโค้ดเติมวงเล็บปิดให้อัตโนมัติและบอกบรรทัดที่ไวยากรณ์ยังไม่ครบ ผู้เรียนกด **ตรวจคำตอบ** เพื่อดูว่ากรณีใดผ่านหรือยังไม่ผ่าน เมื่อผ่านแล้วมีปุ่มไปด่านถัดไป ระบบยอมรับวิธีเขียนหลายแบบเมื่อให้ผลตามโจทย์ ไม่เทียบข้อความโค้ดกับเฉลย
 
 ## เริ่มใช้งาน
+
+ต้องมี Node.js และ npm จากนั้นรัน:
 
 ```bash
 npm install
 npm run dev
 ```
 
-- Frontend: `http://localhost:5173`
-- Training API: `http://127.0.0.1:5174`
-- `npm run dev:client` เปิดเฉพาะ frontend
-- `npm run dev:server` เปิดเฉพาะ backend
+เปิด `http://localhost:5173` คอร์สปัจจุบันทำงานใน Browser โดยไม่ต้องเปิด Training API
 
-Vite ถูกล็อกไว้ที่ port 5173 และ proxy `/api` ไปยัง loopback port 5174 เพื่อไม่ให้ frontend เลื่อนไปชน backend เมื่อพอร์ตถูกใช้งานอยู่
+ความคืบหน้าและโค้ดที่แก้เก็บใน `localStorage` ของ Browser เครื่องนั้น ไม่มีบัญชีหรือการซิงก์ข้ามเครื่อง ล้างข้อมูลของเว็บไซต์แล้วความคืบหน้าจะหายไป
 
-Training API ใช้ข้อมูลจำลองใน memory เท่านั้น ไม่มี database หรือบัญชีจริง กด Reset Lab หรือ restart backend เพื่อคืนค่าเริ่มต้น
-
-XP, Quiz progress, Lab progress และ editor drafts อยู่ใน `sessionStorage`: refresh แล้วยังอยู่ แต่จะเริ่มใหม่เมื่อปิด tab นั้น ข้อมูลจึงไม่ sync ข้ามเครื่องและไม่ใช่ข้อมูลบัญชีถาวร
-
-## ตรวจสอบก่อนส่งงาน
+## ตรวจสอบก่อนปล่อย
 
 ```bash
 npm test
@@ -45,23 +35,12 @@ npm run lint
 npm run build
 ```
 
-## โครงสร้างสำคัญ
+โครงหลักของคอร์สอยู่ใน `src/beginner/course.js` ตัวตรวจคำตอบแบบจำกัดคำสั่งอยู่ใน `src/beginner/evaluator.js` ช่องเขียนโค้ดอยู่ใน `src/beginner/BeginnerCodeEditor.jsx` ข้อความช่วยเรื่องไวยากรณ์อยู่ใน `src/beginner/syntax-help.js` หน้าจออยู่ใน `src/BeginnerApp.jsx` สถานะการเรียนอยู่ใน `src/beginner/progress.js` และกฎปลดล็อกอยู่ใน `src/beginner/progression.js`
 
-- `src/data/course.js` — โครงหลักสูตร Theory, Quiz, Lab, เฉลย และ test cases
-- `src/data/course-guides.js` — Beginner Guide รายภารกิจ
-- `src/components/game/IslandHub.jsx` — Overview/Theory/Quiz/Lab navigation ของแต่ละเกาะ
-- `src/components/game/SecurityFlow.jsx` — Browser-visible preview แบบ safe text
-- `src/App.jsx` — แผนที่ เส้นทางการเรียน editor ผลทดสอบ และ progress
-- `src/progress.js` / `src/quiz.js` — progress schema, XP และกติกา first-correct
-- `src/runner-engine.js` / `src/runner.worker.js` — ตัวรัน pure JavaScript แบบจำกัดขอบเขตและมี timeout
-- `src/styles.css` — ธีมและ responsive layout
-- `server/app.js` — Express Training API และ JSON error boundary
-- `server/data.js` — mock users, documents, comments และ reset helper
-- `server/server.js` — เปิด backend ที่ port 5174
-- `src/drafts.js` — เก็บ editor draft ต่อโจทย์ใน sessionStorage
+## ขอบเขตของคอร์ส
 
-## ขอบเขตด้านความปลอดภัย
+ตัวตรวจคำตอบอ่านโค้ดเป็นโครงสร้างแล้วรองรับเฉพาะคำสั่งพื้นฐานที่ใช้ในบทเรียน ไม่เรียก `eval` หรือรันโค้ดผู้เรียนเป็น JavaScript อิสระ คอร์สนี้ไม่ได้เป็นสภาพแวดล้อมสำหรับรันโค้ดที่ไม่น่าเชื่อถือในระบบจริง
 
-โปรเจกต์นี้มี Express Training API ที่ใช้เฉพาะ mock data ใน memory แต่ไม่มี database, user account หรือ authentication จริง โค้ดผู้เรียนรันเฉพาะใน Web Worker ไม่ถูกส่งไปรันใน Express, filesystem, database หรือ shell ตัว runner จำกัดเวลา 1.5 วินาทีและปิดกั้น network/storage/global APIs รวมถึง dynamic code และ loop syntax ที่เสี่ยงค้าง อย่างไรก็ตามนี่คือ teaching sandbox ไม่ใช่ security boundary สำหรับรันโค้ดที่ไม่น่าเชื่อถือใน production
+บทเรียนเรื่องการเข้าสู่ระบบและสิทธิ์จำลองการตัดสินใจของเซิร์ฟเวอร์ เพื่อสอนหลักคิดเท่านั้น เว็บจริงต้องตรวจข้อมูล ตัวตน และสิทธิ์บนเซิร์ฟเวอร์ทุกคำขอ
 
-Progress, Quiz และ editor drafts เก็บใน `sessionStorage` เท่านั้น ข้อมูลสำคัญ การตรวจ validation, authentication, authorization, session, rate limit, headers และ secret management ต้อง enforce ที่ server/platform ในระบบจริงทุก request เสมอ
+โค้ดและหลักสูตรเดิมยังอยู่ใน repository สำหรับใช้อ้างอิง แต่ไม่ใช่หน้าคอร์สที่เปิดให้ผู้เรียนในเวอร์ชันนี้

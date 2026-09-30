@@ -1,0 +1,15 @@
+diff --git a/src/data/curriculum-v3/policy-concept.js b/src/data/curriculum-v3/policy-concept.js
+--- a/src/data/curriculum-v3/policy-concept.js
++++ b/src/data/curriculum-v3/policy-concept.js
+@@ -115,3 +115,10 @@ function legacyScenarioPolicy(definition, context, index) {
+   })
+ }
+ 
++function learnerCaseLabel(policy, item) {
++  const requirements = policy.requirements
++    .filter((requirement) => item.covers.includes(requirement.id))
++    .map((requirement) => requirement.text)
++  return `${item.label}: ${requirements.join(' / ')}`
++}
++
+ export function createPolicyConcept(definition) {

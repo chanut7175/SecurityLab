@@ -1,0 +1,8 @@
+diff --git a/src/components/labs/SimulationOutcomeCard.jsx b/src/components/labs/SimulationOutcomeCard.jsx
+--- a/src/components/labs/SimulationOutcomeCard.jsx
++++ b/src/components/labs/SimulationOutcomeCard.jsx
+@@ -1,2 +1,4 @@
++import '../../styles/simulation-outcome-card.css'
++
+ const messages = {
+   'allowed-pass': '✓ ผ่าน — ระบบยอมรับคำขอที่ถูกต้อง',

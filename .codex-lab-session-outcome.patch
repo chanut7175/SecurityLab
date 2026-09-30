@@ -1,0 +1,12 @@
+diff --git a/src/lab-session/lab-session.js b/src/lab-session/lab-session.js
+--- a/src/lab-session/lab-session.js
++++ b/src/lab-session/lab-session.js
+@@ -112,7 +112,8 @@
+     case 'SIMULATION_RESULT':
+       return {
+         ...state,
+         mockDatabase: clone(action.mockDatabase),
+         lastTrace: clone(action.trace),
+         history: [...state.history, clone(action.trace)],
++        lastOutcome: clone(action.outcome ?? null),
+       }

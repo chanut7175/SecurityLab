@@ -2,7 +2,7 @@ const TABS = [
   { id: 'overview', label: 'Overview', helper: 'เริ่มจากภาพรวม' },
   { id: 'theory', label: 'Theory', helper: 'อ่านเมื่ออยากเข้าใจเพิ่ม' },
   { id: 'quiz', label: 'Quiz', helper: '5 คำถาม · 50 XP' },
-  { id: 'lab', label: 'Lab', helper: '5 ภารกิจ · 500 XP' },
+  { id: 'lab', label: 'Lab' },
 ]
 
 export default function IslandHub({
@@ -10,6 +10,7 @@ export default function IslandHub({
   activeTab,
   onTabChange,
   labDone = 0,
+  labTotal = island.exercises.length,
   quizScore = 0,
   apiStatus,
   onBack,
@@ -29,7 +30,7 @@ export default function IslandHub({
         </div>
         <dl className="island-hub__stats" aria-label="ความคืบหน้าของเกาะ">
           <div><dt>Quiz</dt><dd>{quizScore}/5</dd></div>
-          <div><dt>Lab</dt><dd>{labDone}/5</dd></div>
+          <div><dt>Lab</dt><dd>{labDone}/{labTotal}</dd></div>
           {apiStatus && <div><dt>Training API</dt><dd>{apiStatus}</dd></div>}
         </dl>
       </header>
@@ -48,7 +49,7 @@ export default function IslandHub({
             onClick={() => onTabChange(tab.id)}
           >
             <strong>{tab.label}</strong>
-            <small>{tab.helper}</small>
+            <small>{tab.id === 'lab' ? `5 หัวข้อ · ${labTotal} แบบฝึกหัด` : tab.helper}</small>
           </button>
         ))}
       </nav>

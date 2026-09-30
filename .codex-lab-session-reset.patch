@@ -1,0 +1,36 @@
+diff --git a/src/lab-session/lab-session.js b/src/lab-session/lab-session.js
+--- a/src/lab-session/lab-session.js
++++ b/src/lab-session/lab-session.js
+@@ -112,7 +112,8 @@
+     case 'SIMULATION_RESULT':
+       return {
+         ...state,
+         mockDatabase: clone(action.mockDatabase),
+         lastTrace: clone(action.trace),
+         history: [...state.history, clone(action.trace)],
++        lastOutcome: clone(action.outcome ?? null),
+       }
+@@ -121,15 +122,20 @@
+     case 'RESET_SIMULATION':
+       return {
+         ...state,
+         mockDatabase: clone(action.exercise.mockDatabase.seed),
+         now: action.exercise.simulation.scenario.now,
+         history: [],
+         lastTrace: null,
++        lastOutcome: null,
+       }
+     case 'RESET_CODE':
+       return {
+         ...state,
+         sources: {
+           frontend: action.exercise.files.frontend.source,
+           backend: action.exercise.files.backend.source,
+         },
++        activeBuildId: null,
++        sourceDirty: true,
++        buildStatus: 'not-applied',
+         lastCompile: null,
++        lastTrace: null,
++        lastOutcome: null,
+       }

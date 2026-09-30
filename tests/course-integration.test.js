@@ -16,7 +16,7 @@ test('only the 25 Labs unlock Final Boss', () => {
 })
 
 test('App wires structured progress, runner previews, and Security Flow', () => {
-  assert.match(appSource, /completeLab\(/)
+  assert.match(appSource, /recordV3Completion\(/)
   assert.match(appSource, /completeFinal\(/)
   assert.match(appSource, /recordCorrectQuizAnswer\(/)
   assert.match(appSource, /preview:\s*challenge\.simulation\.preview/)
@@ -29,4 +29,12 @@ test('navigation and mission card describe Hubs, separate progress, and React pl
   assert.match(missionSource, /LAB/)
   assert.match(missionSource, /QUIZ/)
   assert.match(missionSource, /Learning Hub/)
+})
+test('uses the world map as the only entry to the complete v3 course', () => {
+  assert.match(appSource, /v3Islands/)
+  assert.match(appSource, /V3IslandLab/)
+  assert.match(appSource, /createV3IslandProgress/)
+  assert.doesNotMatch(appSource, /readCurriculumMode/)
+  assert.doesNotMatch(appSource, /CurriculumV3Page/)
+  assert.doesNotMatch(appSource, /mode\.version === 'v3'/)
 })

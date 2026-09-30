@@ -1,0 +1,48 @@
+diff --git a/src/data/curriculum-v3/policy-concept.js b/src/data/curriculum-v3/policy-concept.js
+--- a/src/data/curriculum-v3/policy-concept.js
++++ b/src/data/curriculum-v3/policy-concept.js
+@@ -74,6 +74,43 @@ function previewScenario(definition, context, requestOverride) {
+   }
+ }
+ 
++function fieldType(value) {
++  if (Array.isArray(value)) return 'array'
++  if (value && typeof value === 'object') return 'object'
++  if (typeof value === 'number') return 'number'
++  if (typeof value === 'boolean') return 'boolean'
++  return 'string'
++}
++
++function legacyScenarioPolicy(definition, context, index) {
++  const scenarioId = `${definition.id}-${index + 1}`
++  const valid = { ...clone(definition.allowInput), scenarioId }
++  const denied = { ...clone(definition.denyInput), scenarioId }
++  const fields = Object.entries(valid).map(([name, value]) => ({ name, type: fieldType(value) }))
++  const requirements = [
++    ...(definition.requirements ?? [definition.decision]).map((text, requirementIndex) => ({
++      id: `policy-${requirementIndex + 1}`,
++      text,
++    })),
++    { id: 'scenario', text: `scenarioId ต้องตรงกับสถานการณ์ ${context}` },
++  ]
++  return defineScenarioPolicy({
++    id: scenarioId,
++    context,
++    story: `ฝึก ${definition.title} ในสถานการณ์ ${context}`,
++    fields,
++    secureExpression: `(${definition.secureExpression}) && input.scenarioId === '${scenarioId}'`,
++    requirements,
++    accepted: [
++      { label: 'คำขอปกติที่ถูกต้อง', kind: 'normal-valid', input: valid },
++      { label: 'กรณีขอบเขตที่ประกาศ', kind: 'boundary-equal', input: valid },
++    ],
++    rejected: [
++      { label: 'คำขอที่ละเมิด policy', kind: 'policy-bypass', input: denied },
++      { label: 'สถานการณ์ไม่ตรงกัน', kind: 'boundary-below', input: { ...valid, scenarioId: 'wrong-scenario' } },
++      { label: 'ชนิด scenarioId ผิด', kind: 'wrong-type', input: { ...valid, scenarioId: index + 1 } },
++      { label: 'ไม่มี scenarioId', kind: 'missing-field', input: { ...clone(definition.allowInput) } },
++    ],
++  })
++}
++
+ export function createPolicyConcept(definition) {

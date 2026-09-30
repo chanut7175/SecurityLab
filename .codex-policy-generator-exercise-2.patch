@@ -1,0 +1,29 @@
+diff --git a/src/data/curriculum-v3/policy-concept.js b/src/data/curriculum-v3/policy-concept.js
+--- a/src/data/curriculum-v3/policy-concept.js
++++ b/src/data/curriculum-v3/policy-concept.js
+@@ -93,11 +93,22 @@
+     scenarios,
+     createExercise({ scenario, stage, index }) {
++      const policy = scenario.policy
++      const exerciseDefinition = policy
++        ? { ...definition, secureExpression: policy.secureExpression }
++        : definition
++      const groupedCases = policy
++        ? partitionScenarioCases(policy)
++        : {
++          accepted: [{ id: 'allows-valid-input', label: 'ข้อมูลที่ถูกต้องผ่าน policy', input: { ...clone(definition.allowInput), context: scenario.context } }],
++          rejected: [{ id: 'denies-hostile-input', label: 'ข้อมูลที่ไม่ปลอดภัยถูกปฏิเสธ', input: { ...clone(definition.denyInput), context: scenario.context } }],
++        }
++      const previewCases = policy ? getPreviewCases(policy) : null
+       const functionName = `${definition.functionBase}${index + 1}`
+       const frontendName = `submit${definition.functionBase}${index + 1}`
+-      const solution = secureSource(functionName, definition, stage === 'worked-example')
++      const solution = secureSource(functionName, exerciseDefinition, stage === 'worked-example')
+       const starter = stage === 'worked-example'
+         ? solution
+         : starterSource(functionName, stage)
+       const frontend = frontendSource(frontendName, scenario.context)
+-      const allowInput = { ...clone(definition.allowInput), context: scenario.context }
+-      const denyInput = { ...clone(definition.denyInput), context: scenario.context }
++      const allowInput = clone(previewCases?.valid?.input ?? groupedCases.accepted[0].input)
++      const denyInput = clone(previewCases?.denied?.input ?? groupedCases.rejected[0].input)

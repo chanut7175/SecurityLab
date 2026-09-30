@@ -1,0 +1,15 @@
+diff --git a/src/lab-session/lab-session.js b/src/lab-session/lab-session.js
+--- a/src/lab-session/lab-session.js
++++ b/src/lab-session/lab-session.js
+@@ -102,9 +102,10 @@
+       return action.result.accepted
+         ? {
+             ...state,
+             compiling: false,
++            sourceDirty: false,
+             lastCompile: action.result,
+             activeBuildId: action.result.buildId,
+-            buildStatus: action.result.secure ? 'secure' : 'insecure',
++            buildStatus: isSecureCompletion(action.result) ? 'secure' : 'insecure',
+           }
+         : { ...state, compiling: false, lastCompile: action.result }

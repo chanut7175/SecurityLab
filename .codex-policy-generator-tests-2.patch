@@ -1,0 +1,29 @@
+diff --git a/src/data/curriculum-v3/policy-concept.js b/src/data/curriculum-v3/policy-concept.js
+--- a/src/data/curriculum-v3/policy-concept.js
++++ b/src/data/curriculum-v3/policy-concept.js
+@@ -190,15 +190,15 @@
+           supportedActions: ['RUN_VALID_REQUEST', 'RUN_ATTACK_REQUEST'],
+         },
+-        behaviorTests: [{
+-          id: 'allows-valid-input',
+-          label: 'ข้อมูลที่ถูกต้องผ่าน policy',
+-          args: [allowInput],
++        behaviorTests: groupedCases.accepted.map((item) => ({
++          id: item.id,
++          label: item.label,
++          args: [clone(item.input)],
+           expected: decisionResult(true),
+-        }],
+-        securityTests: [{
+-          id: 'denies-hostile-input',
+-          label: 'ข้อมูลที่ไม่ปลอดภัยถูกปฏิเสธ',
+-          args: [denyInput],
++        })),
++        securityTests: groupedCases.rejected.map((item) => ({
++          id: item.id,
++          label: item.label,
++          args: [clone(item.input)],
+           expected: decisionResult(false),
+-        }],
++        })),
+         experimentPrompts: [

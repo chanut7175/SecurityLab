@@ -26,11 +26,18 @@ function AvatarArtwork({ className = '' }) {
 
 export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen, activeStepId, onStepChange, onJumpToEditablePoint, onOpenGuide }) {
   const title = cleanText(challenge.title)
+  const scenario = cleanText(challenge.scenario)
   const objective = cleanText(challenge.objective)
   const concept = cleanText(challenge.concept)
-  const headingId = title ? `goal-companion-title-${challenge.id ?? 'current'}` : undefined
-  const objectiveHeadingId = objective ? `goal-companion-objective-${challenge.id ?? 'current'}` : undefined
-  const conceptHeadingId = concept ? `goal-companion-concept-${challenge.id ?? 'current'}` : undefined
+  const rules = Array.isArray(challenge.rules)
+    ? challenge.rules.map(cleanText).filter(Boolean)
+    : []
+  const id = challenge.id ?? 'current'
+  const headingId = title ? `goal-companion-title-${id}` : undefined
+  const scenarioHeadingId = scenario ? `goal-companion-scenario-${id}` : undefined
+  const objectiveHeadingId = objective ? `goal-companion-objective-${id}` : undefined
+  const rulesHeadingId = rules.length > 0 ? `goal-companion-rules-${id}` : undefined
+  const conceptHeadingId = concept ? `goal-companion-concept-${id}` : undefined
   const tasks = buildGoalCompanionTasks(challenge)
 
   if (collapsed) {
@@ -58,12 +65,25 @@ export function GoalCompanionView({ challenge = {}, collapsed, onClose, onOpen, 
             <button type="button" onClick={onClose} aria-label="ปิดผู้ช่วยเป้าหมาย">×</button>
           </header>
           {title && <h2 id={headingId}>{title}</h2>}
+          {scenario && (
+            <section aria-labelledby={scenarioHeadingId}>
+              <h3 id={scenarioHeadingId}>สถานการณ์</h3><p>{scenario}</p>
+            </section>
+          )}
           {objective && (
             <section aria-labelledby={objectiveHeadingId}>
               <h3 id={objectiveHeadingId}>เป้าหมาย</h3><p>{objective}</p>
             </section>
           )}
-{(() => {
+          {rules.length > 0 && (
+            <section aria-labelledby={rulesHeadingId}>
+              <h3 id={rulesHeadingId}>เงื่อนไขที่ต้องผ่าน</h3>
+              <ul className="goal-companion-rules">
+                {rules.map((rule) => <li key={rule}>{rule}</li>)}
+              </ul>
+            </section>
+          )}
+          {(() => {
             const coach = getCoachStep(challenge, activeStepId ?? getInitialCoachStepId(challenge))
             if (!coach) return null
             const { step, index, total, editablePoint } = coach

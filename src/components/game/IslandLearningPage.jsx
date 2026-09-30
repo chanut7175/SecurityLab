@@ -2,7 +2,7 @@ import IslandHub from './IslandHub'
 import QuizPanel from './QuizPanel'
 import TheoryPanel from './TheoryPanel'
 
-function OverviewPanel({ island, labDone, quizScore, onTabChange }) {
+function OverviewPanel({ island, labDone, labTotal, quizScore, onTabChange }) {
   return (
     <div className="overview-panel">
       <header className="learning-panel-heading">
@@ -28,7 +28,7 @@ function OverviewPanel({ island, labDone, quizScore, onTabChange }) {
       <div className="overview-panel__actions">
         <button className="pixel-button" type="button" onClick={() => onTabChange('theory')}>อ่าน Theory <small>ไม่บังคับ</small></button>
         <button className="pixel-button" type="button" onClick={() => onTabChange('quiz')}>ทำ Quiz <small>{quizScore}/5</small></button>
-        <button className="pixel-button" type="button" onClick={() => onTabChange('lab')}>เข้า Lab <small>{labDone}/5</small></button>
+        <button className="pixel-button" type="button" onClick={() => onTabChange('lab')}>เข้า Lab <small>{labDone}/{labTotal}</small></button>
       </div>
     </div>
   )
@@ -45,6 +45,7 @@ export default function IslandLearningPage({
   labContent,
 }) {
   const labDone = island.exercises.filter((exercise) => progress.completed.has(exercise.id)).length
+  const labTotal = island.exercises.length
   const quizScore = progress.quizBestScores[island.id] ?? 0
 
   return (
@@ -53,11 +54,12 @@ export default function IslandLearningPage({
       activeTab={activeTab}
       onTabChange={onTabChange}
       labDone={labDone}
+      labTotal={labTotal}
       quizScore={quizScore}
       apiStatus={apiStatus.message}
       onBack={onBack}
     >
-      {activeTab === 'overview' && <OverviewPanel island={island} labDone={labDone} quizScore={quizScore} onTabChange={onTabChange} />}
+      {activeTab === 'overview' && <OverviewPanel island={island} labDone={labDone} labTotal={labTotal} quizScore={quizScore} onTabChange={onTabChange} />}
       {activeTab === 'theory' && <TheoryPanel island={island} />}
       {activeTab === 'quiz' && (
         <QuizPanel

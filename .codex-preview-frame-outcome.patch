@@ -1,0 +1,10 @@
+diff --git a/src/components/labs/previews/PreviewFrame.jsx b/src/components/labs/previews/PreviewFrame.jsx
+--- a/src/components/labs/previews/PreviewFrame.jsx
++++ b/src/components/labs/previews/PreviewFrame.jsx
+@@ -22,6 +22,7 @@ export default function PreviewFrame({
+         <strong>{familyLabel}</strong>
+       </header>
+       <div className="simulation-preview__surface">{children}</div>
++      <SimulationOutcomeCard outcome={state.lastOutcome} />
+       <section className="simulation-preview__database" aria-label="ฐานข้อมูลจำลอง">
+         <h3>Mock Database</h3>

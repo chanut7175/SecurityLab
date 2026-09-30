@@ -1,0 +1,10 @@
+diff --git a/src/lab-simulations/rate-limiting-model.js b/src/lab-simulations/rate-limiting-model.js
+--- a/src/lab-simulations/rate-limiting-model.js
++++ b/src/lab-simulations/rate-limiting-model.js
+@@ -100,5 +100,6 @@ export function applyRateLimitOutput({
+       },
+       securityFindings,
+     },
++    outcome,
+   }
+ }

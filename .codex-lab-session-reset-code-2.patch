@@ -1,0 +1,18 @@
+diff --git a/src/lab-session/lab-session.js b/src/lab-session/lab-session.js
+--- a/src/lab-session/lab-session.js
++++ b/src/lab-session/lab-session.js
+@@ -132,9 +132,14 @@
+       return {
+         ...state,
+         sources: {
+           frontend: action.exercise.files.frontend.source,
+           backend: action.exercise.files.backend.source,
+         },
++        activeBuildId: null,
++        sourceDirty: true,
++        buildStatus: 'not-applied',
+         lastCompile: null,
++        lastTrace: null,
++        lastOutcome: null,
+       }
+     case 'RESET_ALL':

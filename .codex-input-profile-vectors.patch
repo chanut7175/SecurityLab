@@ -1,0 +1,7 @@
+diff --git a/src/data/curriculum-v3/chapters/untrusted-input/input-validation-scenarios.js b/src/data/curriculum-v3/chapters/untrusted-input/input-validation-scenarios.js
+--- a/src/data/curriculum-v3/chapters/untrusted-input/input-validation-scenarios.js
++++ b/src/data/curriculum-v3/chapters/untrusted-input/input-validation-scenarios.js
+@@ -14,2 +14,2 @@
+   [{ label: 'โปรไฟล์ปกติ', kind: 'normal-valid', input: { name: 'Mock Learner', age: 20 } }, { label: 'อายุขอบล่าง', kind: 'boundary-equal', input: { name: 'Jo', age: 13 } }],
+-  [{ label: 'อายุต่ำกว่าขอบ', kind: 'boundary-below', input: { name: 'Jo', age: 12 } }, { label: 'age เป็นข้อความ', kind: 'wrong-type', input: { name: 'Jo', age: '13' } }, { label: 'ไม่มี age', kind: 'missing-field', input: { name: 'Jo' } }, { label: 'ชื่อสั้นเกิน', kind: 'policy-bypass', input: { name: 'X', age: 20 } }]),
++  [{ label: 'ชื่อตัดช่องว่างสั้นเกิน', kind: 'boundary-below', input: { name: ' X ', age: 20 } }, { label: 'อายุต่ำกว่าขอบ', kind: 'boundary-below', input: { name: 'Jo', age: 12 } }, { label: 'age เป็นข้อความ', kind: 'wrong-type', input: { name: 'Jo', age: '13' } }, { label: 'ไม่มี age', kind: 'missing-field', input: { name: 'Jo' } }, { label: 'ชื่อสั้นเกิน', kind: 'policy-bypass', input: { name: 'X', age: 20 } }]),

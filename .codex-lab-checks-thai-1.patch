@@ -1,0 +1,8 @@
+diff --git a/src/components/labs/LabChecks.jsx b/src/components/labs/LabChecks.jsx
+--- a/src/components/labs/LabChecks.jsx
++++ b/src/components/labs/LabChecks.jsx
+@@ -26,3 +26,3 @@
+       <article>
+-        <h3>1. Syntax Check</h3>
++        <h3>1. ตรวจไวยากรณ์โค้ด</h3>
+         <p>

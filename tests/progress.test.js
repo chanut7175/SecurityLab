@@ -85,7 +85,8 @@ test('App, shell, and map consume the same canonical progress model', () => {
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8')
   const shell = readFileSync(new URL('../src/components/game/GameShell.jsx', import.meta.url), 'utf8')
   const map = readFileSync(new URL('../src/components/game/WorldMap.jsx', import.meta.url), 'utf8')
-  assert.match(app, /const progress = useMemo\(\(\) => createProgressModel\(/)
+  assert.match(app, /const quizProgress = useMemo\(\(\) => createProgressModel\(/)
+  assert.match(app, /createV3IslandProgress\(v3Progress, quizProgress\)/)
   assert.match(app, /<GameShell[\s\S]*progress=\{progress\}/)
   assert.match(shell, /function GameShell\(\{ view, setView, progress,/)
   assert.match(map, /function WorldMap\(\{ labs, progress,/)
@@ -93,7 +94,7 @@ test('App, shell, and map consume the same canonical progress model', () => {
 
 test('App wires the shared guarded navigation boundary and guarded Project render', () => {
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8')
-  assert.match(app, /const bossUnlocked = isBossUnlocked\(labs, completed\)/)
+  assert.match(app, /const bossUnlocked = isBossUnlocked\(v3Islands, completed\)/)
   assert.match(app, /const guardedView = guardProjectView\(view, bossUnlocked\)/)
   assert.match(app, /function navigate\(nextView\)[\s\S]*setView\(guardProjectView\(nextView, bossUnlocked\)\)/)
   assert.match(app, /<GameShell[\s\S]*setView=\{navigate\}[\s\S]*bossUnlocked=\{bossUnlocked\}/)

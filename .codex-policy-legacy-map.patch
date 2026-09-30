@@ -1,0 +1,9 @@
+diff --git a/src/data/curriculum-v3/policy-concept.js b/src/data/curriculum-v3/policy-concept.js
+--- a/src/data/curriculum-v3/policy-concept.js
++++ b/src/data/curriculum-v3/policy-concept.js
+@@ -124,4 +124,5 @@ export function createPolicyConcept(definition) {
+     : definition.contexts.map((context, index) => ({
+       id: `${definition.id}-${index + 1}`,
+       context,
++      policy: legacyScenarioPolicy(definition, context, index),
+     }))

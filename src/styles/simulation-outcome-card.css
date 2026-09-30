@@ -1,0 +1,59 @@
+.simulation-outcome-card {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 2px solid currentColor;
+  background: var(--pixel-surface);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+
+.simulation-outcome-card--success {
+  color: var(--pixel-success);
+  background: color-mix(in srgb, var(--pixel-success) 12%, var(--pixel-surface));
+}
+
+.simulation-outcome-card--danger {
+  color: var(--pixel-danger);
+  background: color-mix(in srgb, var(--pixel-danger) 12%, var(--pixel-surface));
+}
+
+.simulation-outcome-card strong {
+  font-size: 1rem;
+}
+
+.simulation-outcome-card dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  color: var(--pixel-ink);
+}
+
+.simulation-outcome-card dl > div {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid currentColor;
+  background: var(--pixel-surface);
+}
+
+.simulation-outcome-card dt {
+  font-weight: 700;
+}
+
+.simulation-outcome-card dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.simulation-outcome-card p {
+  margin: 0;
+  color: var(--pixel-ink);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .simulation-outcome-card dl {
+    grid-template-columns: 1fr;
+  }
+}

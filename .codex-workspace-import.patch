@@ -1,0 +1,10 @@
+diff --git a/src/components/labs/FullStackLabWorkspace.jsx b/src/components/labs/FullStackLabWorkspace.jsx
+--- a/src/components/labs/FullStackLabWorkspace.jsx
++++ b/src/components/labs/FullStackLabWorkspace.jsx
+@@ -9,5 +9,6 @@
+ import { getSimulationAdapter } from '../../lab-simulations/simulation-registry'
+ import {
+   createLabSession,
++  isSecureCompletion,
+   reduceLabSession,
+ } from '../../lab-session/lab-session'

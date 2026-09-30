@@ -1,0 +1,8 @@
+diff --git a/tests/curriculum-v3-schema.test.js b/tests/curriculum-v3-schema.test.js
+--- a/tests/curriculum-v3-schema.test.js
++++ b/tests/curriculum-v3-schema.test.js
+@@ -134,3 +134,4 @@
+   const errors = validateV3Exercise(exercise)
+   assert.ok(errors.some((error) => error.includes('scenario policy id is required')))
+   assert.ok(errors.some((error) => error.includes('at least 2 accepted cases')))
++})

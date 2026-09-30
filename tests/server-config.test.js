@@ -18,12 +18,13 @@ test('Vite proxies relative API requests to the training backend', () => {
   assert.match(vite, /['"]\/api['"]\s*:\s*\{[\s\S]*target:\s*['"]http:\/\/127\.0\.0\.1:5174['"]/)
 })
 
-test('root scripts start client and server together or independently', () => {
+test('root scripts start the beginner client and keep the legacy API available', () => {
   const packageJson = JSON.parse(read('package.json'))
   assert.equal(packageJson.scripts['dev:client'], 'vite')
   assert.equal(packageJson.scripts['dev:server'], 'node --watch server/server.js')
   assert.equal(packageJson.scripts.start, 'node server/server.js')
-  assert.match(packageJson.scripts.dev, /concurrently/)
+  assert.equal(packageJson.scripts.dev, 'vite')
+  assert.match(packageJson.scripts['dev:legacy'], /concurrently/)
   assert.ok(packageJson.dependencies.express)
   assert.ok(packageJson.devDependencies.concurrently)
 })

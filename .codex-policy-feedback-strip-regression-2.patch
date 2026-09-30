@@ -1,0 +1,11 @@
+diff --git a/src/data/curriculum-v3/policy-concept.js b/src/data/curriculum-v3/policy-concept.js
+--- a/src/data/curriculum-v3/policy-concept.js
++++ b/src/data/curriculum-v3/policy-concept.js
+@@ -117,5 +117,6 @@ function learnerCaseLabel(policy, item) {
+   const requirements = policy.requirements
+     .filter((requirement) => item.covers.includes(requirement.id))
+     .map((requirement) => requirement.text)
+-  return `${item.label}: ${requirements.join(' / ')}`
++  const caseLabel = item.label.startsWith('Regression') ? 'กรณีทดสอบเงื่อนไข' : item.label
++  return `${caseLabel}: ${requirements.join(' / ')}`
+ }

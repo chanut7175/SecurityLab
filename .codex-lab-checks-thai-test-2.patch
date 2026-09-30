@@ -1,0 +1,15 @@
+diff --git a/tests/lab-checks.test.js b/tests/lab-checks.test.js
+--- a/tests/lab-checks.test.js
++++ b/tests/lab-checks.test.js
+@@ -36,7 +36,7 @@ test('renders four compile stages and an interactive insecure status', () => {
+     buildStatus: 'insecure',
+   }))
+-  assert.match(html, /1\. Syntax Check/)
+-  assert.match(html, /2\. Runtime &amp; Sandbox Check/)
+-  assert.match(html, /3\. Behavior Tests/)
+-  assert.match(html, /4\. Security Tests/)
++  assert.match(html, /1\. ตรวจไวยากรณ์โค้ด/)
++  assert.match(html, /2\. ตรวจการรันโค้ด/)
++  assert.match(html, /3\. ทดสอบกรณีที่ต้องอนุญาต/)
++  assert.match(html, /4\. ทดสอบกรณีที่ต้องปฏิเสธ/)
+   assert.match(html, /ทดลองได้ แต่ยังไม่ปลอดภัย/)

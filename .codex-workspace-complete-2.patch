@@ -1,0 +1,14 @@
+diff --git a/src/components/labs/FullStackLabWorkspace.jsx b/src/components/labs/FullStackLabWorkspace.jsx
+--- a/src/components/labs/FullStackLabWorkspace.jsx
++++ b/src/components/labs/FullStackLabWorkspace.jsx
+@@ -63,8 +63,8 @@
+     })
+     dispatch({ type: 'COMPILE_RESULT', result })
+-    if (result.accepted && result.secure) onSecureComplete?.(exercise.id, result)
++    if (isSecureCompletion(result)) onSecureComplete?.(exercise.id, result)
+   }
+ 
+   async function runAction(type, payload) {
+-    if (!state.activeBuildId) return
++    if (!state.activeBuildId || state.sourceDirty) return
+     const action = { type, payload }

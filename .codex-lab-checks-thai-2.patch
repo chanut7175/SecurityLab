@@ -1,0 +1,8 @@
+diff --git a/src/components/labs/LabChecks.jsx b/src/components/labs/LabChecks.jsx
+--- a/src/components/labs/LabChecks.jsx
++++ b/src/components/labs/LabChecks.jsx
+@@ -35,3 +35,3 @@
+       <article>
+-        <h3>2. Runtime &amp; Sandbox Check</h3>
++        <h3>2. ตรวจการรันโค้ด</h3>
+         <p>
